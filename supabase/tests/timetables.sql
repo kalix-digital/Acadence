@@ -406,10 +406,32 @@ select set_config(
 );
 set role authenticated;
 
+select test.expect_error(
+  $sql$select public.review_timetable_change_request(
+        (select id from public.timetable_change_requests where status = 'pending'),
+        true,
+        'Approved without checking conflicts')$sql$,
+  'P0001',
+  'approval is refused when no conflict report is supplied'
+);
+
 select public.review_timetable_change_request(
   (select id from public.timetable_change_requests where status = 'pending'),
   true,
-  'Moved to Tuesday to clear the lab clash.'
+  'Moved to Tuesday to clear the lab clash.',
+  '{"generatedAt":"2028-09-01T00:00:00.000Z","checkedEntries":3,"hardCount":0,"warningCount":0,"bySeverity":{"critical":0,"high":0,"medium":0,"low":0},"conflicts":[],"blocking":false}'::jsonb,
+  (select e.version_id from public.timetable_entries e
+     join public.timetable_versions v on v.id = e.version_id
+    where v.status = 'published'
+      and e.offering_id = 'bce00000-0000-4000-8000-0000000000e2')
+);
+
+select test.assert(
+  (select validation_report ->> 'checkedEntries'
+     from public.timetable_versions
+    where id = (select created_version_id from public.timetable_change_requests
+                 where status = 'approved' and created_version_id is not null)) = '3',
+  'approval stores the supplied conflict report on the version it publishes'
 );
 
 select test.assert(

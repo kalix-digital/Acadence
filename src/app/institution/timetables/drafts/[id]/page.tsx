@@ -9,6 +9,7 @@ import {
   TimetableDraftForm,
   TimetableEntryForm,
 } from "@/components/timetables/forms";
+import { ConflictReportPanel } from "@/components/timetables/conflicts";
 import { TimetableGrid } from "@/components/timetables/grid";
 import { TimetableImportPanel } from "@/components/timetables/import-panel";
 import { TimetablesBackLink, TimetablesNav, TimetableFlash } from "@/components/timetables/shell";
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/card";
 import { requireTimetableAccess } from "@/lib/timetables/access";
 import { formatSlot, weekdayLabel } from "@/lib/timetables/constants";
+import { loadDraftConflicts } from "@/lib/timetables/report";
 import {
   draftEntries,
   getDraft,
@@ -57,11 +59,12 @@ export default async function TimetableDraftPage({
   const draft = await getDraft(institutionId, id);
   if (!draft) notFound();
 
-  const [entries, lookups, offerings, versions] = await Promise.all([
+  const [entries, lookups, offerings, versions, conflicts] = await Promise.all([
     draftEntries(institutionId, draft.id),
     timetableLookups(institutionId),
     offeringsForSemester(institutionId, draft.semester_id),
     listVersions(institutionId, { semesterId: draft.semester_id }),
+    loadDraftConflicts(institutionId, draft.id),
   ]);
 
   const editing = query.entry ? entries.find((entry) => entry.id === query.entry) ?? null : null;
@@ -218,6 +221,20 @@ export default async function TimetableDraftPage({
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle>Conflict report</CardTitle>
+          <CardDescription>
+            Recomputed on the server for the version publishing would create, including the live
+            entries this draft keeps. Hard conflicts block publication; warnings need your
+            acknowledgement.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ConflictReportPanel report={conflicts?.report ?? null} />
+        </CardContent>
+      </Card>
+
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
@@ -232,7 +249,10 @@ export default async function TimetableDraftPage({
             {archived ? (
               <p className="text-xs text-muted-foreground">Restore the draft to publish it.</p>
             ) : (
-              <PublishTimetableForm draftId={draft.id} />
+              <PublishTimetableForm
+                draftId={draft.id}
+                warnings={conflicts?.report.warningCount ?? 0}
+              />
             )}
           </CardContent>
         </Card>

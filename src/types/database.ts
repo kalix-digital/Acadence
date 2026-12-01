@@ -81,6 +81,8 @@ export type InstitutionSettingsRow = {
   day_ends_at: string;
   default_max_contact_hours: number;
   allow_teaching_in_exams: boolean;
+  suitability_is_hard: boolean;
+  workload_is_hard: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -493,6 +495,19 @@ export type TimetableEntryRow = {
   updated_at: string;
 };
 
+export type LecturerAvailabilityRow = {
+  id: string;
+  institution_id: string;
+  lecturer_id: string;
+  semester_id: string;
+  day_of_week: number;
+  opens_at: string;
+  closes_at: string;
+  archived_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type TimetableChangeRequestRow = {
   id: string;
   institution_id: string;
@@ -551,6 +566,7 @@ export type Database = {
       timetable_versions: Table<TimetableVersionRow>;
       timetable_entries: Table<TimetableEntryRow>;
       timetable_change_requests: Table<TimetableChangeRequestRow>;
+      lecturer_availability: Table<LecturerAvailabilityRow>;
     };
     Views: Record<string, never>;
     Functions: {
@@ -628,7 +644,13 @@ export type Database = {
         Returns: string;
       };
       review_timetable_change_request: {
-        Args: { p_request_id: string; p_approve: boolean; p_note?: string | null };
+        Args: {
+          p_request_id: string;
+          p_approve: boolean;
+          p_note?: string | null;
+          p_report?: Record<string, unknown>;
+          p_expected_version?: string | null;
+        };
         Returns: string | null;
       };
     };

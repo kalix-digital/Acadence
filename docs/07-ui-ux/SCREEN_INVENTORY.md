@@ -1,6 +1,6 @@
 # Acadence — Screen Inventory
 
-> **Document ID:** UX-SCR-001 · **Version:** 1.5 · **Status:** Phases 1–6 implemented; remainder planned · **Date:** 2026-11-28 · **Owner:** Design
+> **Document ID:** UX-SCR-001 · **Version:** 1.6 · **Status:** Phases 1–7 implemented; remainder planned · **Date:** 2026-11-29 · **Owner:** Design
 > **Related:** [Design System](DESIGN_SYSTEM.md) · [PRD](../03-requirements/PRD.md) · [Roadmap](../10-implementation/IMPLEMENTATION_ROADMAP.md)
 
 ## 1. Route map
@@ -42,11 +42,12 @@
 | `/institution/facilities/bookings` | Ad-hoc bookings and cancellation | Facilities admin, dept admin | 5 | **Implemented** |
 | `/institution/facilities/utilisation` | Booked over available hours per room | Facilities admin | 5 | **Implemented** |
 | `/institution/timetables` | Drafts per semester and published version summary | Dept/faculty admin | 6 | **Implemented** |
-| `/institution/timetables/drafts/[id]` | Draft week grid (drag and drop), entry editor, publish, duplicate, CSV import | Dept/faculty admin | 6 | **Implemented** |
+| `/institution/timetables/drafts/[id]` | Draft week grid (drag and drop), entry editor, conflict report, publish with warning acknowledgement, duplicate, CSV import | Dept/faculty admin | 6–7 | **Implemented** |
 | `/institution/timetables/views` | Department, faculty, lecturer, group and room views with day/week filters | Scoped admin | 6 | **Implemented** |
 | `/institution/timetables/versions` | Published version history and archive | Scoped admin | 6 | **Implemented** |
-| `/institution/timetables/versions/[id]` | Immutable version snapshot | Scoped admin | 6 | **Implemented** |
-| `/institution/timetables/requests` | Change request review and decisions | Dept/faculty admin | 6 | **Implemented** |
+| `/institution/timetables/versions/[id]` | Immutable version snapshot and its stored conflict report | Scoped admin | 6–7 | **Implemented** |
+| `/institution/timetables/availability` | Lecturer availability windows per semester | Dept/faculty admin | 7 | **Implemented** |
+| `/institution/timetables/requests` | Change request review, conflict report and decisions | Dept/faculty admin | 6–7 | **Implemented** |
 | `/faculty` | Faculty dashboard | Faculty admin | 15 | Planned |
 | `/faculty/timetables` | Faculty timetables and approvals — served by `/institution/timetables` views | Faculty admin | 6 | Merged into `/institution/timetables` |
 | `/department` | Department dashboard | Dept admin | 15 | Planned |
@@ -88,3 +89,5 @@ Every screen must include:
 | 1.2 | 2026-11-25 | Design | Added the Phase 4 academic screens; students, offerings, lecturers and calendar moved to Phase 4b |
 | 1.3 | 2026-11-27 | Design | Marked the Phase 4b people, offering and calendar screens implemented |
 | 1.4 | 2026-11-27 | Design | Replaced the single planned `/institution/rooms` row with the seven Phase 5 facilities screens |
+| 1.5 | 2026-11-29 | Design | Timetable draft, version, availability and change-request screens marked implemented |
+| 1.6 | 2026-11-29 | Design | Change-request review now shows the conflict report and warning acknowledgement |

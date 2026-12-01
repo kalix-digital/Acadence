@@ -3,29 +3,21 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireTimetableAccess, requireTimetableReader } from "@/lib/timetables/access";
-import {
-  draftEntries,
-  getDraft,
-  liveVersion,
-  offeringsForSemester,
-  timetableLookups,
-  versionEntries,
-} from "@/lib/timetables/data";
+import { getDraft, offeringsForSemester, timetableLookups } from "@/lib/timetables/data";
 import {
   buildTimetableImport,
   IDLE_TIMETABLE_IMPORT,
   type TimetableImportState,
 } from "@/lib/timetables/import";
-import { validateTimetable, type ConflictEntry } from "@/lib/timetables/conflicts";
-import { weekdayLabel } from "@/lib/timetables/constants";
+import { loadChangeRequestConflicts, loadDraftConflicts } from "@/lib/timetables/report";
 import {
   parseChangeRequest,
+  parseLecturerAvailability,
   parseTimetableDraft,
   parseTimetableEntry,
 } from "@/lib/timetables/validation";
 import type { FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
-import type { CalendarEventRow, RoomAvailabilityRow, SemesterRow } from "@/types/database";
 
 type DbError = { code?: string; message: string };
 
@@ -293,112 +285,6 @@ export async function moveTimetableEntryAction(input: {
 // ---------------------------------------------------------------------------
 // Publishing
 // ---------------------------------------------------------------------------
-async function conflictContext(institutionId: string, draftId: string) {
-  const draft = await getDraft(institutionId, draftId);
-  if (!draft) return null;
-
-  const lookups = await timetableLookups(institutionId);
-  const semester = lookups.semesters.find((row) => row.id === draft.semester_id);
-  if (!semester) return null;
-
-  const [offerings, draftRows, live, availability, events] = await Promise.all([
-    offeringsForSemester(institutionId, draft.semester_id),
-    draftEntries(institutionId, draft.id),
-    liveVersion(institutionId, draft.semester_id),
-    curateAvailability(institutionId, draft.semester_id),
-    curateEvents(institutionId, semester.sessionId),
-  ]);
-
-  const liveRows = live ? await versionEntries(institutionId, live.id) : [];
-  const facultyOf = new Map(lookups.departments.map((row) => [row.id, row.facultyId]));
-
-  // The new version keeps the live version's rows outside this draft's scope.
-  const carried = liveRows.filter((row) => {
-    if (draft.department_id) return row.department_id !== draft.department_id;
-    if (draft.faculty_id) {
-      return !row.department_id || facultyOf.get(row.department_id) !== draft.faculty_id;
-    }
-    return false;
-  });
-
-  const toConflict = (row: (typeof draftRows)[number]): ConflictEntry => ({
-    id: row.id,
-    label: `${row.offeringLabel} ${weekdayLabel(row.day_of_week)} ${row.starts_at.slice(0, 5)}`,
-    offering_id: row.offering_id,
-    lecturer_id: row.lecturer_id,
-    room_id: row.room_id,
-    group_id: row.group_id,
-    day_of_week: row.day_of_week,
-    starts_at: row.starts_at,
-    ends_at: row.ends_at,
-  });
-
-  return {
-    draft,
-    semester,
-    entries: [...carried, ...draftRows].map(toConflict),
-    rooms: lookups.rooms.map((room) => ({
-      id: room.id,
-      name: room.name,
-      capacity: room.capacity,
-      archived_at: room.archivedAt,
-    })),
-    offerings: offerings.map((offering) => ({
-      id: offering.id,
-      expected_size: offering.expectedSize,
-      archived_at: offering.archivedAt,
-    })),
-    availability,
-    settings: {
-      working_days: lookups.settings?.working_days ?? [1, 2, 3, 4, 5],
-      day_starts_at: lookups.settings?.day_starts_at ?? "08:00:00",
-      day_ends_at: lookups.settings?.day_ends_at ?? "18:00:00",
-      allow_teaching_in_exams: lookups.settings?.allow_teaching_in_exams ?? false,
-    },
-    events,
-  };
-}
-
-async function curateAvailability(institutionId: string, semesterId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("room_availability")
-    .select("*")
-    .eq("institution_id", institutionId)
-    .eq("semester_id", semesterId)
-    .is("archived_at", null);
-  if (error) {
-    console.error("[timetables] availability", error.message);
-    return [] as RoomAvailabilityRow[];
-  }
-  return (data ?? []) as RoomAvailabilityRow[];
-}
-
-async function curateEvents(institutionId: string, sessionId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("calendar_events")
-    .select("*")
-    .eq("institution_id", institutionId)
-    .eq("session_id", sessionId);
-  if (error) {
-    console.error("[timetables] calendar events", error.message);
-    return [] as CalendarEventRow[];
-  }
-  return (data ?? []) as CalendarEventRow[];
-}
-
-function semesterFrom(
-  semester: Awaited<ReturnType<typeof timetableLookups>>["semesters"][number],
-): Pick<SemesterRow, "teaching_starts_on" | "teaching_ends_on" | "exam_starts_on" | "exam_ends_on"> {
-  return {
-    teaching_starts_on: semester.teachingStartsOn,
-    teaching_ends_on: semester.teachingEndsOn,
-    exam_starts_on: semester.examStartsOn,
-    exam_ends_on: semester.examEndsOn,
-  };
-}
-
 export async function publishTimetableAction(
   _previous: FormState,
   formData: FormData,
@@ -409,31 +295,39 @@ export async function publishTimetableAction(
 
   const draftId = String(formData.get("draftId") ?? "");
   const summary = String(formData.get("summary") ?? "").trim();
+  const acknowledged = String(formData.get("acknowledge") ?? "") === "1";
   if (!draftId) return { status: "error", message: "Choose a draft to publish." };
 
-  const candidate = await conflictContext(institutionId, draftId);
+  // Recompute on the server from the database; a stale browser result is
+  // never trusted (FR-CONF-007). The transaction that follows is serialised
+  // per semester by the publish function (FR-CONF-008).
+  const candidate = await loadDraftConflicts(institutionId, draftId);
   if (!candidate) {
     return { status: "error", message: "That draft or its semester no longer exists." };
   }
 
-  const issues = validateTimetable({
-    entries: candidate.entries,
-    rooms: candidate.rooms,
-    offerings: candidate.offerings,
-    availability: candidate.availability,
-    settings: candidate.settings,
-    semester: semesterFrom(candidate.semester),
-    events: candidate.events,
-  });
+  const { report } = candidate;
 
-  if (issues.length > 0) {
-    const shown = issues.slice(0, 5).map((issue) => `• ${issue.message}`);
-    const extra = issues.length > 5 ? `\n…and ${issues.length - 5} more.` : "";
+  if (report.blocking) {
+    const shown = report.conflicts
+      .filter((conflict) => conflict.hard)
+      .slice(0, 5)
+      .map((conflict) => `• ${conflict.title}: ${conflict.explanation}`);
+    const extra = report.hardCount > 5 ? `\n…and ${report.hardCount - 5} more.` : "";
     return {
       status: "error",
-      message: `Publishing is blocked by ${issues.length} hard ${
-        issues.length === 1 ? "issue" : "issues"
+      message: `Publishing is blocked by ${report.hardCount} hard ${
+        report.hardCount === 1 ? "conflict" : "conflicts"
       }:\n${shown.join("\n")}${extra}`,
+    };
+  }
+
+  if (report.warningCount > 0 && !acknowledged) {
+    return {
+      status: "error",
+      message: `This draft has ${report.warningCount} warning${
+        report.warningCount === 1 ? "" : "s"
+      }. Review the conflict report and tick “Publish with warnings” to continue.`,
     };
   }
 
@@ -441,7 +335,7 @@ export async function publishTimetableAction(
   const { error } = await supabase.rpc("publish_timetable_draft", {
     p_draft_id: candidate.draft.id,
     p_change_summary: summary || `Published ${candidate.draft.title}`,
-    p_report: { issues: 0, checkedAt: new Date().toISOString() },
+    p_report: report,
   });
 
   if (error) return dbError("publish", error);
@@ -453,7 +347,12 @@ export async function publishTimetableAction(
   revalidatePath("/institution/facilities/utilisation");
   return {
     status: "success",
-    message: "Published. The previous version is superseded and remains in history.",
+    message:
+      report.warningCount > 0
+        ? `Published with ${report.warningCount} recorded warning${
+            report.warningCount === 1 ? "" : "s"
+          }. The previous version is superseded and remains in history.`
+        : "Published. The previous version is superseded and remains in history.",
   };
 }
 
@@ -515,6 +414,86 @@ export async function archiveTimetableVersionAction(formData: FormData) {
 
   revalidatePath("/institution/timetables/versions");
   redirect("/institution/timetables/versions?updated=archived");
+}
+
+// ---------------------------------------------------------------------------
+// Lecturer availability
+// ---------------------------------------------------------------------------
+export async function saveLecturerAvailabilityAction(
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const context = await requireTimetableAccess();
+  const institutionId = context.membership.institutionId;
+  if (!institutionId) return { status: "error", message: "No active institution selected." };
+
+  const parsed = parseLecturerAvailability(formData);
+  if (!parsed.ok) return invalid(parsed.errors);
+
+  const supabase = await createClient();
+  const values = {
+    lecturer_id: parsed.data.lecturerId,
+    semester_id: parsed.data.semesterId,
+    day_of_week: parsed.data.dayOfWeek,
+    opens_at: parsed.data.opensAt,
+    closes_at: parsed.data.closesAt,
+  };
+
+  const { error } = parsed.data.id
+    ? await supabase
+        .from("lecturer_availability")
+        .update(values)
+        .eq("id", parsed.data.id)
+        .eq("institution_id", institutionId)
+    : await supabase
+        .from("lecturer_availability")
+        .insert({ ...values, institution_id: institutionId });
+
+  if (error) {
+    if (error.code === "23P01" || error.code === "P0001") {
+      return {
+        status: "error",
+        message: "This lecturer already has an availability window that overlaps that time.",
+        fieldErrors: { opensAt: "Choose a time outside the existing window." },
+      };
+    }
+    return dbError("lecturer availability", error);
+  }
+
+  revalidatePath("/institution/timetables/availability");
+  return {
+    status: "success",
+    message: parsed.data.id ? "Availability window updated." : "Availability window added.",
+  };
+}
+
+export async function archiveLecturerAvailabilityAction(formData: FormData) {
+  const context = await requireTimetableAccess();
+  const institutionId = context.membership.institutionId;
+  const id = String(formData.get("id") ?? "");
+  const archived = String(formData.get("archived") ?? "1") !== "0";
+
+  if (!institutionId || !id) redirect("/institution/timetables/availability?error=invalid");
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("lecturer_availability")
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq("id", id)
+    .eq("institution_id", institutionId);
+
+  if (error) {
+    redirect(
+      `/institution/timetables/availability?error=${encodeURIComponent(
+        error.code === "42501"
+          ? "Your role cannot change this lecturer's availability."
+          : "That window could not be updated.",
+      )}`,
+    );
+  }
+
+  revalidatePath("/institution/timetables/availability");
+  redirect(`/institution/timetables/availability?updated=${archived ? "archived" : "restored"}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -648,30 +627,96 @@ export async function submitChangeRequestAction(formData: FormData) {
   redirect("/lecturer/timetable?updated=requested");
 }
 
+function reviewError(message: string): never {
+  redirect(`/institution/timetables/requests?error=${encodeURIComponent(message)}`);
+}
+
+function flashCount(noun: string, count: number) {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+/**
+ * Approval publishes a new live version, so it runs the same conflict
+ * validation as `publishTimetableAction` before it writes anything: the report
+ * is recomputed on the server from the live version with the proposal applied,
+ * hard conflicts refuse the approval, warnings need an explicit acknowledgement
+ * and the stored report becomes the version's snapshot (FR-CONF-007/010).
+ */
 export async function reviewChangeRequestAction(formData: FormData) {
   const context = await requireTimetableAccess();
-  if (!context.membership.institutionId) redirect("/institution/timetables/requests?error=invalid");
+  const institutionId = context.membership.institutionId;
+  if (!institutionId) redirect("/institution/timetables/requests?error=invalid");
 
   const requestId = String(formData.get("id") ?? "");
   const approve = String(formData.get("approve") ?? "") === "1";
+  const acknowledged = String(formData.get("acknowledge") ?? "") === "1";
   const note = String(formData.get("note") ?? "").trim();
 
   if (!requestId) redirect("/institution/timetables/requests?error=invalid");
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("review_timetable_change_request", {
-    p_request_id: requestId,
-    p_approve: approve,
-    p_note: note || null,
-  });
 
-  if (error) {
-    redirect(
-      `/institution/timetables/requests?error=${encodeURIComponent(
+  if (!approve) {
+    const { error } = await supabase.rpc("review_timetable_change_request", {
+      p_request_id: requestId,
+      p_approve: false,
+      p_note: note || null,
+    });
+
+    if (error) {
+      reviewError(
         error.code === "P0001" || error.code === "42501"
           ? error.message
           : "That change request could not be reviewed.",
-      )}`,
+      );
+    }
+
+    revalidatePath("/institution/timetables/requests");
+    revalidatePath("/lecturer/timetable");
+    redirect("/institution/timetables/requests?updated=rejected");
+  }
+
+  const candidate = await loadChangeRequestConflicts(institutionId, requestId);
+  if (!candidate) {
+    reviewError(
+      "That change request can no longer be applied: it was already reviewed, or the entry has left the live timetable.",
+    );
+  }
+
+  const { report } = candidate;
+
+  if (report.blocking) {
+    const shown = report.conflicts
+      .filter((conflict) => conflict.hard)
+      .slice(0, 5)
+      .map((conflict) => `${conflict.title}: ${conflict.explanation}`);
+    const extra = report.hardCount > 5 ? ` and ${flashCount("more", report.hardCount - 5)}` : "";
+    reviewError(
+      `Approving is blocked by ${flashCount("hard conflict", report.hardCount)}. ${shown.join(
+        " ",
+      )}${extra}. Reject the request and ask for a different slot.`,
+    );
+  }
+
+  if (report.warningCount > 0 && !acknowledged) {
+    reviewError(
+      `This approval would publish ${flashCount("warning", report.warningCount)}. Review the conflict report and tick “Publish with warnings” to continue.`,
+    );
+  }
+
+  const { error } = await supabase.rpc("review_timetable_change_request", {
+    p_request_id: requestId,
+    p_approve: true,
+    p_note: note || null,
+    p_report: report,
+    p_expected_version: candidate.versionId,
+  });
+
+  if (error) {
+    reviewError(
+      error.code === "P0001" || error.code === "42501"
+        ? error.message
+        : "That change request could not be approved.",
     );
   }
 
@@ -679,5 +724,9 @@ export async function reviewChangeRequestAction(formData: FormData) {
   revalidatePath("/institution/timetables/versions");
   revalidatePath("/institution/timetables/views");
   revalidatePath("/lecturer/timetable");
-  redirect(`/institution/timetables/requests?updated=${approve ? "approved" : "rejected"}`);
+  redirect(
+    `/institution/timetables/requests?updated=${
+      report.warningCount > 0 ? "approved-warnings" : "approved"
+    }`,
+  );
 }

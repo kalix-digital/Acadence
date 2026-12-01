@@ -5,6 +5,7 @@ const SECTIONS = [
   { href: "/institution/timetables", label: "Drafts", key: "overview" },
   { href: "/institution/timetables/views", label: "Timetable views", key: "views" },
   { href: "/institution/timetables/versions", label: "Version history", key: "versions" },
+  { href: "/institution/timetables/availability", label: "Lecturer availability", key: "availability" },
   { href: "/institution/timetables/requests", label: "Change requests", key: "requests" },
 ];
 
@@ -50,6 +51,8 @@ const UPDATED_MESSAGES: Record<string, string> = {
   restored: "Restored.",
   requested: "Change request submitted. An administrator will review it.",
   approved: "Change approved and published as a new version.",
+  "approved-warnings":
+    "Change approved and published as a new version. The warnings it was approved with are stored on that version.",
   rejected: "Change request rejected. The timetable is unchanged.",
 };
 

@@ -142,6 +142,49 @@ export function parseTimetableEntry(formData: FormData): Validated<TimetableEntr
 }
 
 // ---------------------------------------------------------------------------
+// Lecturer availability
+// ---------------------------------------------------------------------------
+export type LecturerAvailabilityInput = {
+  id: string | null;
+  lecturerId: string;
+  semesterId: string;
+  dayOfWeek: number;
+  opensAt: string;
+  closesAt: string;
+};
+
+export function parseLecturerAvailability(
+  formData: FormData,
+): Validated<LecturerAvailabilityInput> {
+  const errors: FieldErrors = {};
+  const id = text(formData, "id") || null;
+
+  const lecturerId =
+    requiredUuid(text(formData, "lecturerId"), errors, "lecturerId", "Choose the lecturer.") ?? "";
+  const semesterId =
+    requiredUuid(text(formData, "semesterId"), errors, "semesterId", "Choose the semester.") ?? "";
+
+  const dayOfWeek = Number(text(formData, "dayOfWeek"));
+  if (!Number.isInteger(dayOfWeek) || dayOfWeek < 1 || dayOfWeek > 7) {
+    errors.dayOfWeek = "Choose a weekday.";
+  }
+
+  const opensAt = text(formData, "opensAt").slice(0, 5);
+  const closesAt = text(formData, "closesAt").slice(0, 5);
+  if (!TIME_PATTERN.test(opensAt)) errors.opensAt = "Choose a valid opening time.";
+  if (!TIME_PATTERN.test(closesAt)) errors.closesAt = "Choose a valid closing time.";
+  if (
+    TIME_PATTERN.test(opensAt) &&
+    TIME_PATTERN.test(closesAt) &&
+    minutes(closesAt) <= minutes(opensAt)
+  ) {
+    errors.closesAt = "The window must close after it opens, on the same day.";
+  }
+
+  return result({ id, lecturerId, semesterId, dayOfWeek, opensAt, closesAt }, errors);
+}
+
+// ---------------------------------------------------------------------------
 // Change requests
 // ---------------------------------------------------------------------------
 export type ChangeRequestInput = {

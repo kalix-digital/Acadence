@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import type {
   InstitutionSettingsRow,
+  LecturerAvailabilityRow,
   TimetableChangeRequestRow,
   TimetableDraftRow,
   TimetableEntryRow,
@@ -225,6 +226,209 @@ export async function offeringsForSemester(
       archivedAt: row.archived_at,
     };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Conflict inputs (Phase 7)
+// ---------------------------------------------------------------------------
+export type ConflictLookups = {
+  rooms: {
+    id: string;
+    name: string;
+    code: string;
+    capacity: number;
+    room_type: string;
+    archived_at: string | null;
+  }[];
+  courses: {
+    id: string;
+    code: string;
+    title: string;
+    required_room_type: string;
+    required_features: string[];
+    archived_at: string | null;
+  }[];
+  roomFeatures: { room_id: string; name: string }[];
+  roomAvailability: {
+    room_id: string;
+    day_of_week: number;
+    opens_at: string;
+    closes_at: string;
+    archived_at: string | null;
+  }[];
+  lecturerAvailability: {
+    lecturer_id: string;
+    day_of_week: number;
+    opens_at: string;
+    closes_at: string;
+    archived_at: string | null;
+  }[];
+};
+
+/**
+ * Everything the conflict engine needs beyond the entries themselves. One
+ * round trip per table keeps the publish path predictable.
+ */
+export async function conflictLookups(
+  institutionId: string,
+  semesterId: string,
+): Promise<ConflictLookups> {
+  const supabase = await createClient();
+  const [rooms, courses, features, links, roomAvailability, lecturerAvailability] =
+    await Promise.all([
+      supabase
+        .from("rooms")
+        .select("id, name, code, capacity, room_type, archived_at")
+        .eq("institution_id", institutionId),
+      supabase
+        .from("courses")
+        .select("id, code, title, required_room_type, required_features, archived_at")
+        .eq("institution_id", institutionId),
+      supabase
+        .from("room_features")
+        .select("id, name, archived_at")
+        .eq("institution_id", institutionId),
+      supabase
+        .from("room_feature_links")
+        .select("room_id, feature_id, archived_at")
+        .eq("institution_id", institutionId)
+        .is("archived_at", null),
+      supabase
+        .from("room_availability")
+        .select("room_id, day_of_week, opens_at, closes_at, archived_at")
+        .eq("institution_id", institutionId)
+        .eq("semester_id", semesterId)
+        .is("archived_at", null),
+      supabase
+        .from("lecturer_availability")
+        .select("lecturer_id, day_of_week, opens_at, closes_at, archived_at")
+        .eq("institution_id", institutionId)
+        .eq("semester_id", semesterId)
+        .is("archived_at", null),
+    ]);
+
+  for (const [scope, outcome] of [
+    ["rooms", rooms],
+    ["courses", courses],
+    ["room features", features],
+    ["room feature links", links],
+    ["room availability", roomAvailability],
+    ["lecturer availability", lecturerAvailability],
+  ] as const) {
+    if (outcome.error) fail(scope, outcome.error.message);
+  }
+
+  const featureNames = new Map(
+    ((features.data ?? []) as { id: string; name: string; archived_at: string | null }[])
+      .filter((row) => !row.archived_at)
+      .map((row) => [row.id, row.name]),
+  );
+
+  return {
+    rooms: (rooms.data ?? []) as ConflictLookups["rooms"],
+    courses: (
+      (courses.data ?? []) as {
+        id: string;
+        code: string;
+        title: string;
+        required_room_type: string;
+        required_features: string[];
+        archived_at: string | null;
+      }[]
+    ).map((row) => ({ ...row, required_features: row.required_features ?? [] })),
+    roomFeatures: ((links.data ?? []) as { room_id: string; feature_id: string }[])
+      .map((row) => ({ room_id: row.room_id, name: featureNames.get(row.feature_id) ?? "" }))
+      .filter((row) => row.name),
+    roomAvailability: (roomAvailability.data ?? []) as ConflictLookups["roomAvailability"],
+    lecturerAvailability: (lecturerAvailability.data ?? []) as ConflictLookups["lecturerAvailability"],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Lecturer availability (Phase 7)
+// ---------------------------------------------------------------------------
+export type LecturerAvailabilityDetail = LecturerAvailabilityRow & {
+  lecturerName: string;
+  semesterName: string;
+  sessionName: string;
+};
+
+export async function listLecturerAvailability(
+  institutionId: string,
+  params: { semesterId?: string; lecturerId?: string } = {},
+): Promise<LecturerAvailabilityDetail[]> {
+  const supabase = await createClient();
+
+  let query = supabase
+    .from("lecturer_availability")
+    .select("*")
+    .eq("institution_id", institutionId);
+  if (params.semesterId) query = query.eq("semester_id", params.semesterId);
+  if (params.lecturerId) query = query.eq("lecturer_id", params.lecturerId);
+
+  const [outcome, lecturers, semesters, sessions] = await Promise.all([
+    query.order("day_of_week").order("opens_at").limit(200),
+    supabase
+      .from("lecturers")
+      .select("id, title, first_name, last_name")
+      .eq("institution_id", institutionId),
+    supabase.from("semesters").select("id, name, session_id").eq("institution_id", institutionId),
+    supabase.from("academic_sessions").select("id, name").eq("institution_id", institutionId),
+  ]);
+
+  if (outcome.error) fail("lecturer availability", outcome.error.message);
+  for (const [scope, result] of [
+    ["lecturers", lecturers],
+    ["semesters", semesters],
+    ["academic sessions", sessions],
+  ] as const) {
+    if (result.error) fail(scope, result.error.message);
+  }
+
+  const lecturerNames = new Map(
+    (
+      (lecturers.data ?? []) as {
+        id: string;
+        title: string | null;
+        first_name: string;
+        last_name: string;
+      }[]
+    ).map((row) => [
+      row.id,
+      [row.title, `${row.first_name} ${row.last_name}`.trim()].filter(Boolean).join(" "),
+    ]),
+  );
+  const sessionNames = new Map(
+    ((sessions.data ?? []) as { id: string; name: string }[]).map((row) => [row.id, row.name]),
+  );
+  const semesterRows = new Map(
+    ((semesters.data ?? []) as { id: string; name: string; session_id: string }[]).map((row) => [
+      row.id,
+      row,
+    ]),
+  );
+
+  return ((outcome.data ?? []) as LecturerAvailabilityRow[]).map((row) => {
+    const semester = semesterRows.get(row.semester_id);
+    return {
+      ...row,
+      lecturerName: lecturerNames.get(row.lecturer_id) ?? "Lecturer",
+      semesterName: semester?.name ?? "—",
+      sessionName: semester ? sessionNames.get(semester.session_id) ?? "—" : "—",
+    };
+  });
+}
+
+export async function getLecturerAvailability(institutionId: string, id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lecturer_availability")
+    .select("*")
+    .eq("institution_id", institutionId)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) fail("lecturer availability window", error.message);
+  return (data as LecturerAvailabilityRow | null) ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -669,6 +873,18 @@ export async function listChangeRequests(
       reviewerName: row.reviewed_by ? names.get(row.reviewed_by) ?? "Member" : null,
     };
   });
+}
+
+export async function getChangeRequest(institutionId: string, id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("timetable_change_requests")
+    .select("*")
+    .eq("institution_id", institutionId)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) fail("change request", error.message);
+  return (data as TimetableChangeRequestRow | null) ?? null;
 }
 
 export async function pendingRequestForEntry(institutionId: string, entryId: string) {

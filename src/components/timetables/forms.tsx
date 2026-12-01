@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import {
   duplicateTimetableDraftAction,
   publishTimetableAction,
+  saveLecturerAvailabilityAction,
   saveTimetableDraftAction,
   saveTimetableEntryAction,
   submitChangeRequestAction,
@@ -392,7 +393,13 @@ export function TimetableEntryForm({
 // ---------------------------------------------------------------------------
 // Publish and duplicate
 // ---------------------------------------------------------------------------
-export function PublishTimetableForm({ draftId }: { draftId: string }) {
+export function PublishTimetableForm({
+  draftId,
+  warnings,
+}: {
+  draftId: string;
+  warnings: number;
+}) {
   const [state, formAction] = useActionState(publishTimetableAction, IDLE_FORM_STATE);
 
   return (
@@ -412,10 +419,26 @@ export function PublishTimetableForm({ draftId }: { draftId: string }) {
           className="h-9"
         />
       </Field>
+      {warnings > 0 && (
+        <label className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+          <input
+            type="checkbox"
+            name="acknowledge"
+            value="1"
+            required
+            className="mt-0.5 size-4 accent-[var(--primary)]"
+          />
+          <span>
+            Publish with {warnings} warning{warnings === 1 ? "" : "s"}. The warnings are stored
+            with the version so the decision stays visible.
+          </span>
+        </label>
+      )}
       <SubmitButton>Publish version</SubmitButton>
       <p className="text-xs text-muted-foreground">
-        Publishing validates every hard rule first. On success the current live version becomes
-        superseded and is kept unchanged in history.
+        Publishing recomputes every conflict on the server. Hard conflicts block it; warnings
+        need an explicit acknowledgement. The current live version becomes superseded and is kept
+        unchanged in history.
       </p>
     </form>
   );
@@ -449,6 +472,104 @@ export function DuplicateTimetableDraftForm({
       <p className="text-xs text-muted-foreground">
         Offerings are re-matched by course code, lecturers by staff number, rooms and groups by
         code. Rows that cannot be matched are skipped and reported.
+      </p>
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Lecturer availability
+// ---------------------------------------------------------------------------
+export function LecturerAvailabilityForm({
+  record,
+  lecturers,
+  semesters,
+  defaultSemesterId,
+}: {
+  record?: RecordValues;
+  lecturers: Choice[];
+  semesters: Choice[];
+  defaultSemesterId?: string;
+}) {
+  const [state, formAction] = useActionState(saveLecturerAvailabilityAction, IDLE_FORM_STATE);
+  const errors = state.fieldErrors ?? {};
+  const id = str(record, "id");
+
+  return (
+    <form action={formAction} className="space-y-4">
+      {id && <input type="hidden" name="id" value={id} />}
+      <FormMessage state={state} />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field htmlFor="availabilityLecturer" label="Lecturer" error={errors.lecturerId}>
+          <select
+            id="availabilityLecturer"
+            name="lecturerId"
+            defaultValue={str(record, "lecturer_id")}
+            className={selectClass}
+            required
+          >
+            <option value="">Choose a lecturer</option>
+            <Options items={lecturers} />
+          </select>
+        </Field>
+
+        <Field htmlFor="availabilitySemester" label="Semester" error={errors.semesterId}>
+          <select
+            id="availabilitySemester"
+            name="semesterId"
+            defaultValue={str(record, "semester_id") || defaultSemesterId || ""}
+            className={selectClass}
+            required
+          >
+            <option value="">Choose a semester</option>
+            <Options items={semesters} />
+          </select>
+        </Field>
+
+        <Field htmlFor="availabilityDay" label="Weekday" error={errors.dayOfWeek}>
+          <select
+            id="availabilityDay"
+            name="dayOfWeek"
+            defaultValue={String(record?.day_of_week ?? 1)}
+            className={selectClass}
+          >
+            {WEEKDAYS.map((day) => (
+              <option key={day.value} value={day.value}>
+                {day.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field htmlFor="availabilityOpens" label="Available from" error={errors.opensAt}>
+            <Input
+              id="availabilityOpens"
+              name="opensAt"
+              type="time"
+              defaultValue={formatClock(str(record, "opens_at"))}
+              className="h-9"
+              required
+            />
+          </Field>
+          <Field htmlFor="availabilityCloses" label="Available until" error={errors.closesAt}>
+            <Input
+              id="availabilityCloses"
+              name="closesAt"
+              type="time"
+              defaultValue={formatClock(str(record, "closes_at"))}
+              className="h-9"
+              required
+            />
+          </Field>
+        </div>
+      </div>
+
+      <SubmitButton>{id ? "Save window" : "Add window"}</SubmitButton>
+      <p className="text-xs text-muted-foreground">
+        Windows of one lecturer may not overlap on the same day. With no window at all a lecturer
+        is treated as unconstrained; once a window exists, an entry outside it blocks publication.
       </p>
     </form>
   );

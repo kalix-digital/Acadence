@@ -1,6 +1,6 @@
 # Acadence — Technical Implementation Roadmap
 
-> **Document ID:** IMP-001 · **Version:** 1.9 · **Status:** Active · **Date:** 2026-11-28 · **Owner:** Engineering Lead
+> **Document ID:** IMP-001 · **Version:** 2.0 · **Status:** Active · **Date:** 2026-11-29 · **Owner:** Engineering Lead
 > **Related:** [SRS](../03-requirements/SRS.md) · [Architecture](../04-architecture/SYSTEM_ARCHITECTURE.md) · [Testing](../09-testing/TESTING_STRATEGY.md) · [Screen Inventory](../07-ui-ux/SCREEN_INVENTORY.md)
 
 ## 1. Delivery rules
@@ -22,7 +22,7 @@
 | 4b | People, groups, offerings & calendar | **Complete** (merged to `main`; hosted verification pending) | Students, lecturers, cohort groups, course offerings, academic calendar, CSV imports |
 | 5 | Classroom & facilities | **Complete** (merged to `main`; hosted verification pending) | Buildings, rooms, features, availability, bookings without overlap, utilisation |
 | 6 | Timetable management | **Complete** (awaiting approval; hosted verification pending) | Drafts, grid editing, publish, immutable versions, personal views, change requests |
-| 7 | Conflict detection | Not started | All conflict kinds, severity, explanations, publication block, concurrency safety |
+| 7 | Conflict detection | **Complete** (awaiting approval; hosted verification pending) | All conflict kinds, severity, explanations, publication block, concurrency safety |
 | 8 | Timetable generation | Not started | Feasible drafts from constraints, unsatisfiable reporting, cancellable runs |
 | 9 | Lecturer workload | Not started | Derived hours, limits, warnings, reports, approvals |
 | 10 | Academic calendar | Not started | Calendar CRUD, scheduling exclusions, ICS |
@@ -272,7 +272,7 @@
 
 **Not yet implemented**
 
-- Conflict severity, soft warnings, explanations, suggested resolutions and the conflict report screen (Phase 7). Phase 6 blocks on every issue it finds instead of ranking them.
+- Conflict severity, soft warnings, explanations, suggested resolutions and the conflict report screen — delivered in Phase 7 (§5.5).
 - Notifications on publication or change approval (Phase 11); the activity trail records the events.
 - Room suitability (room type and feature matching), lecturer availability windows and workload limits at publication (Phases 7 and 9).
 - Published timetable entries are not yet part of the facilities utilisation numerator, which still counts ad-hoc bookings only; joining the two needs a shared occupancy view.
@@ -285,6 +285,53 @@
 - `npm run lint` — pass, no warnings.
 - `npm run build` — pass; the six institution routes and both personal timetable routes are dynamic.
 - Not verified: no hosted Supabase project is attached, so no screen has been exercised signed in; the grid has not been driven in a browser.
+
+## 5.5 Phase 7 report (delivered)
+
+| Field | Value |
+| --- | --- |
+| Scope | Server-side conflict engine with severity, explanations and ranked suggestions; lecturer availability; weekly workload check; conflict report for drafts and published versions; serialised publication. |
+| Migration | `20261129120000_timetable_conflicts.sql` |
+| Tests | `scripts/conflict-test.ts`, `supabase/tests/timetable_conflicts.sql` |
+
+**Decisions applied before implementation**
+
+| Open question | Decision |
+| --- | --- |
+| OQ-038 | Fixed severity tiers. Overlaps, capacity, room availability, hours, exam occurrences, archived references and lecturer unavailability always block; suitability and workload warn by default and each institution may raise them to blocking. |
+| OQ-039 | New `lecturer_availability` table with weekly windows per lecturer per semester. No window means unconstrained. |
+| OQ-040 | Weekly contact hours against `default_max_contact_hours`; warnings by default, blocking when configured. |
+| OQ-041 | The full report is stored in `timetable_versions.validation_report`; drafts recompute it live and again at publication. |
+| OQ-042 | Up to three ranked suggestions per conflict with impact notes; nothing is applied automatically. |
+| OQ-043 | Soft warnings need an explicit acknowledgement before publication. |
+| OQ-044 | Per-semester advisory lock inside the publish transaction plus server revalidation. |
+
+**Implemented**
+
+- **Detection (FR-CONF-001…004).** `src/lib/timetables/conflicts.ts` is a pure, dependency-free engine. It reports room, lecturer and group overlaps, capacity against the offering's expected size, room type and feature suitability, lecturer unavailability, weekly workload above the institution limit, entries outside working days or teaching hours, occurrences inside the exam period, and archived or missing references.
+- **Severity (FR-CONF-005).** Every conflict carries a severity (`critical`, `high`, `medium`, `low`) and a `hard` flag. Core rules are always hard; suitability and workload follow `institution_settings.suitability_is_hard` and `workload_is_hard`. Only those two settings exist, so no configuration can publish an overlap.
+- **Explanations (FR-CONF-006).** Each conflict names the entries involved and the lecturer, room, group, capacity or date behind it, in plain language rather than a code.
+- **Suggestions (FR-CONF-009).** Room suggestions respect capacity, room type, required features, availability and existing bookings; slot suggestions keep the duration, stay inside teaching hours, room availability and lecturer windows, and avoid room/lecturer/group clashes. Group overlaps also offer a split-group note. Suggestions are capped at three and never applied automatically.
+- **Report (FR-CONF-010).** The draft screen shows the report for the version publishing would create, including carried live entries. The publish action recomputes it server-side; the stored copy appears on the version screen.
+- **Publication (FR-CONF-007/008).** Hard conflicts block with a readable list. Warnings require the acknowledgement checkbox and are recorded with the version. `publish_timetable_draft_internal` takes `pg_advisory_xact_lock` on the semester, so concurrent publications serialise; the exclusion constraints remain the last guard. Change-request approval publishes a version too, so it runs the same check: `loadChangeRequestConflicts` scores the live version with the proposal applied, the approval is refused on hard conflicts or an unacknowledged warning, and the report is stored with the new version. `review_timetable_change_request` rejects a call without a report or with a stale expected live version.
+- **Lecturer availability.** New `/institution/timetables/availability` screen for weekly windows, with the same archive/restore behaviour as room availability and RLS scoped to the lecturer's department.
+- **Screens.** Conflict report panel on the draft and version screens, warning acknowledgement in the publish form, a conflict report and warning acknowledgement beside each waiting change request, and the availability screen in the timetable navigation.
+
+**Not yet implemented**
+
+- Per-kind severity configuration beyond the two documented switches; the tiers for core rules are deliberately not institution-configurable.
+- One-click application of a suggestion, or automatic re-solving (Phase 8 generation owns automated placement).
+- Travelling time between rooms, lecturer preference weights and soft "spread across the week" heuristics.
+- Conflict report export or a cross-semester conflict dashboard.
+- Notifications when publication is blocked or a version is published with warnings (Phase 11).
+
+**Verification performed**
+
+- `npm run test:conflicts` — 14 scenarios pass: clean timetable; room, lecturer and group overlaps; capacity with a larger-room suggestion; suitability as warning and as block; lecturer unavailability with a suggested declared window; no-window unconstrained case; workload warning and block; exam-period occurrence; outside teaching day and non-teaching day; archived room; suggestion cap and contents; holiday week suppressing the exam warning.
+- `npm run db:test` — eight migrations apply and all seven suites pass. Phase 7 adds checks for the conflict-policy defaults and switches, availability window overlap rejection and archival, `closes_at > opens_at`, lecturer read-only access, department-scope refusal for another department's lecturer, own-department writes, anonymous denial, the stored report snapshot (counts and conflict array), the advisory lock in the publish function, and the published entry surviving publication.
+- `npm run lint` — pass, no warnings.
+- `npm run build` — pass; the new availability route builds alongside the existing timetable routes.
+- Not verified: no hosted Supabase project, so no screen has been exercised signed in and no conflict has been triggered against a live database. Concurrency was verified structurally (the lock is in the publishing transaction) rather than by racing two live sessions.
 
 ## 6. Project structure
 
@@ -377,3 +424,5 @@ acadence/
 | 1.7 | 2026-11-27 | Engineering | Utilisation numerator clipped to the teaching-day availability used by the denominator, with out-of-scope bookings reported as excluded; Phase 5 committed |
 | 1.8 | 2026-11-27 | Engineering | Phase 5 merged to `main` |
 | 1.9 | 2026-11-28 | Engineering | Phase 6 timetable drafts, grid editing, publication, immutable versions, scoped views, import and change requests reported complete pending approval |
+| 2.0 | 2026-11-29 | Engineering | Phase 7 conflict engine, severity tiers, explanations, ranked suggestions, lecturer availability, stored reports and serialised publication reported complete pending approval |
+| 2.1 | 2026-11-29 | Engineering | Change-request approval now validates and stores its conflict report before publishing, and refuses a report-free or stale approval |

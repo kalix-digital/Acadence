@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ConflictReportPanel } from "@/components/timetables/conflicts";
 import { TimetableGrid } from "@/components/timetables/grid";
 import { TimetablesBackLink, TimetablesNav } from "@/components/timetables/shell";
 import { TimetableStatusBadge, TimetableTable } from "@/components/timetables/ui";
@@ -17,6 +18,7 @@ import {
   timetableLookups,
   versionEntries,
 } from "@/lib/timetables/data";
+import { versionConflictReport } from "@/lib/timetables/report";
 
 export const metadata: Metadata = { title: "Timetable version" };
 
@@ -80,6 +82,11 @@ export default async function TimetableVersionPage({
           <CardDescription>{version.change_summary}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div>
+            <p className="mb-2 text-xs font-medium">Conflict report at publication</p>
+            <ConflictReportPanel report={versionConflictReport(version)} />
+          </div>
+
           <TimetableGrid
             entries={entries.map((entry) => ({
               id: entry.id,
