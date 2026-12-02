@@ -199,7 +199,8 @@
 | FR-AUTH-* | 2 | Auth integration + RLS tests |
 | FR-INST-*, FR-ACAD-*, FR-ROOM-* | 3–5 | CRUD integration + isolation tests |
 | FR-TT-*, FR-CONF-* | 6–7 | Conflict unit tests + publication integration |
-| FR-GEN-*, FR-WL-* | 8–9 | Engine property tests + workload calculations |
+| FR-GEN-* | 8 | Engine property tests, run lifecycle integration and unplaced publication tests |
+| FR-WL-* | 9 | Workload calculations |
 | FR-CAL-*, FR-NOT-*, FR-ATT-* | 10–12 | Calendar rules, delivery, attendance imports |
 | FR-AI-*, FR-DOC-* | 13–14 | Prompt/credit handling with mocked provider |
 | FR-AN-*, FR-SUB-* | 15–16 | Metric correctness + limit enforcement |
@@ -210,3 +211,4 @@
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
 | 1.0 | 2026-11-23 | Engineering | Initial SRS |
+| 1.1 | 2026-12-02 | Engineering | Noted the Phase 8 generation implementation and its test areas in traceability |

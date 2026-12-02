@@ -48,6 +48,8 @@
 | `/institution/timetables/versions/[id]` | Immutable version snapshot and its stored conflict report | Scoped admin | 6–7 | **Implemented** |
 | `/institution/timetables/availability` | Lecturer availability windows per semester | Dept/faculty admin | 7 | **Implemented** |
 | `/institution/timetables/requests` | Change request review, conflict report and decisions | Dept/faculty admin | 6–7 | **Implemented** |
+| `/institution/timetables/generate` | Start a generation run for a semester and scope; recent runs with status, progress and result | Dept/faculty admin | 8 | **Implemented** |
+| `/institution/timetables/generate/[runId]` | Resumable progress, cancel, soft-score breakdown, unplaced offerings and blocking constraints, generated draft link | Dept/faculty admin | 8 | **Implemented** |
 | `/faculty` | Faculty dashboard | Faculty admin | 15 | Planned |
 | `/faculty/timetables` | Faculty timetables and approvals — served by `/institution/timetables` views | Faculty admin | 6 | Merged into `/institution/timetables` |
 | `/department` | Department dashboard | Dept admin | 15 | Planned |
@@ -91,3 +93,4 @@ Every screen must include:
 | 1.4 | 2026-11-27 | Design | Replaced the single planned `/institution/rooms` row with the seven Phase 5 facilities screens |
 | 1.5 | 2026-11-29 | Design | Timetable draft, version, availability and change-request screens marked implemented |
 | 1.6 | 2026-11-29 | Design | Change-request review now shows the conflict report and warning acknowledgement |
+| 1.7 | 2026-12-02 | Design | Added the generation start and run-monitor screens |

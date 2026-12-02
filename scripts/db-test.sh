@@ -75,3 +75,6 @@ echo "running timetable tests"
 
 echo "running timetable conflict tests"
 "${PSQL[@]}" -d "$DB" -f supabase/tests/timetable_conflicts.sql
+
+echo "running timetable generation tests"
+"${PSQL[@]}" -d "$DB" -f supabase/tests/timetable_generation.sql

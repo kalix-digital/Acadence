@@ -153,6 +153,8 @@ Phase 6 is implemented as Next.js Server Actions plus database functions, like t
 | `POST` | `/api/v1/institutions/{id}/workloads/{semesterId}/submit` | Submit for approval |
 | `POST` | `/api/v1/institutions/{id}/workloads/{semesterId}/approve` | Approve |
 
+Phase 8 is implemented as Server Actions plus database functions, consistent with Phases 6–7. `startGenerationAction` loads the engine's input for the chosen semester and scope, stores it with a seed and `ENGINE_VERSION` through `create_scheduling_run(semester, department, faculty, seed, engine_version, input)`, and opens the run page. `advanceGenerationAction(runId)` schedules one bounded chunk with `scheduleChunk`, saves progress and the checkpoint through `record_scheduling_progress(run_id, progress, state)`, and on the last chunk calls `complete_scheduling_run(run_id, result, unplaced, title)`, which writes a new draft and its entries. `cancelGenerationAction` calls `cancel_scheduling_run(run_id)`; a run saved mid-chunk resumes from `state`, so closing the page is not data loss. `fail_scheduling_run` records an engine or write failure. Runs are read-only to `authenticated`; only these definer functions write them. The engine is pure (`src/lib/scheduling/engine.ts`) and returns entries, unplaced offerings with blocking reasons, and a 0–100 soft score. A completed run never publishes: the generated draft still goes through the Phase 7 conflict report and the publish function, and publishing is refused while a recorded unplaced offering has no entry (FR-GEN-002/004/005).
+
 ### 3.6 Calendar, attendance, notifications (Phases 10–12)
 
 | Method | Path | Purpose |

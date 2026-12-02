@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 const SECTIONS = [
   { href: "/institution/timetables", label: "Drafts", key: "overview" },
+  { href: "/institution/timetables/generate", label: "Generation", key: "generate" },
   { href: "/institution/timetables/views", label: "Timetable views", key: "views" },
   { href: "/institution/timetables/versions", label: "Version history", key: "versions" },
   { href: "/institution/timetables/availability", label: "Lecturer availability", key: "availability" },

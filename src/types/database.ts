@@ -445,6 +445,7 @@ export type RoomBookingRow = {
 
 export type TimetableStatus = "draft" | "validated" | "published" | "superseded" | "archived";
 export type ChangeRequestStatus = "pending" | "approved" | "rejected" | "withdrawn";
+export type SchedulingRunStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
 
 export type TimetableDraftRow = {
   id: string;
@@ -508,6 +509,31 @@ export type LecturerAvailabilityRow = {
   updated_at: string;
 };
 
+export type SchedulingRunRow = {
+  id: string;
+  institution_id: string;
+  semester_id: string;
+  department_id: string | null;
+  faculty_id: string | null;
+  status: SchedulingRunStatus;
+  seed: number;
+  engine_version: string;
+  input: Record<string, unknown>;
+  state: Record<string, unknown>;
+  result: Record<string, unknown> | null;
+  unplaced: { offering_id: string; label: string; reason: string; blocking: string[] }[];
+  progress: number;
+  draft_id: string | null;
+  created_by: string | null;
+  cancel_requested: boolean;
+  error: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  duration_ms: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type TimetableChangeRequestRow = {
   id: string;
   institution_id: string;
@@ -567,6 +593,7 @@ export type Database = {
       timetable_entries: Table<TimetableEntryRow>;
       timetable_change_requests: Table<TimetableChangeRequestRow>;
       lecturer_availability: Table<LecturerAvailabilityRow>;
+      scheduling_runs: Table<SchedulingRunRow>;
     };
     Views: Record<string, never>;
     Functions: {
@@ -653,6 +680,38 @@ export type Database = {
         };
         Returns: string | null;
       };
+      create_scheduling_run: {
+        Args: {
+          p_semester: string;
+          p_department: string | null;
+          p_faculty: string | null;
+          p_seed: number;
+          p_engine_version: string;
+          p_input: Record<string, unknown>;
+        };
+        Returns: string;
+      };
+      record_scheduling_progress: {
+        Args: { p_run_id: string; p_progress: number; p_state: Record<string, unknown> };
+        Returns: boolean;
+      };
+      cancel_scheduling_run: {
+        Args: { p_run_id: string };
+        Returns: SchedulingRunStatus;
+      };
+      complete_scheduling_run: {
+        Args: {
+          p_run_id: string;
+          p_result: Record<string, unknown>;
+          p_unplaced: Record<string, unknown>[];
+          p_title: string;
+        };
+        Returns: string;
+      };
+      fail_scheduling_run: {
+        Args: { p_run_id: string; p_error: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       institution_status: InstitutionStatus;
@@ -667,6 +726,7 @@ export type Database = {
       booking_status: BookingStatus;
       timetable_status: TimetableStatus;
       change_request_status: ChangeRequestStatus;
+      scheduling_run_status: SchedulingRunStatus;
     };
     CompositeTypes: Record<string, never>;
   };

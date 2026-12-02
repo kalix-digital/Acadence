@@ -75,6 +75,7 @@ erDiagram
   rooms ||--o{ timetable_entries : hosts
   lecturers ||--o{ timetable_entries : teaches_at
   timetable_entries ||--o{ timetable_change_requests : amended_by
+  scheduling_runs ||--o| timetable_drafts : produces
   lecturers ||--o{ lecturer_workloads : assessed
   semesters ||--o{ calendar_events : annotates
   course_offerings ||--o{ attendance_sessions : meets
@@ -142,6 +143,7 @@ erDiagram
 | `timetable_entries` | `id`, `institution_id`, `draft_id`, `version_id`, `department_id`, `offering_id`, `lecturer_id`, `room_id`, `group_id`, `day_of_week`, `starts_at time`, `ends_at time`, `is_fixed`, `notes` | Exactly one container (`num_nonnulls(draft_id, version_id) = 1`); `ends_at > starts_at`; overlap exclusions per container (§5); offering optional only for fixed entries; published rows immutable by trigger and RLS (OQ-032) |
 | `timetable_change_requests` | `id`, `institution_id`, `entry_id`, `requested_by`, `proposed jsonb`, `reason`, `status`, `reviewed_by`, `reviewed_at`, `review_note`, `created_version_id` | One `pending` request per entry (partial unique); `proposed` holds the day, times and optional room; written only through the definer functions (OQ-036) |
 | `lecturer_availability` | `id`, `institution_id`, `lecturer_id`, `semester_id`, `day_of_week`, `opens_at time`, `closes_at time`, `archived_at` | Windows of one lecturer may not overlap on a day (exclusion over the `timerange`); `closes_at > opens_at`; archived windows release their slot; no window means unconstrained (OQ-039) |
+| `scheduling_runs` | `id`, `institution_id`, `semester_id`, `department_id`, `faculty_id`, `status`, `seed`, `engine_version`, `input jsonb`, `state jsonb`, `result jsonb`, `unplaced jsonb`, `progress`, `draft_id`, `created_by`, `cancel_requested`, `error`, `started_at`, `completed_at`, `duration_ms` | At most one of department/faculty; `input`, `seed`, `engine_version` and scope are immutable by trigger, and a finished run's result cannot change; `state` is the resumable chunk checkpoint; `draft_id` is the draft a completed run wrote; no direct writes for `authenticated` (functions only, OQ-051) |
 
 ### 4.5 Workload, calendar, attendance
 
@@ -218,6 +220,8 @@ alter table timetable_entries
 ```
 
 Requires `create extension if not exists btree_gist;` and the `timerange` type over `time`.
+
+A generated draft is written by `complete_scheduling_run(run_id, result, unplaced, title)` after the engine's resumable chunks finish. It inserts a new `timetable_drafts` row in the run's scope and the result's entries through the normal validation trigger, so the same semester, scope and exclusion rules apply. The run's `unplaced` list is the safety gate: `publish_timetable_draft_internal` refuses a draft while any completed run that produced it still lists an offering with no entry in that draft. Adding the missing slot releases the block, and nothing about a run touches a published version.
 
 Publishing is one function call, `publish_timetable_draft(draft_id, summary, report)`, run as a single transaction: it takes a per-semester advisory lock (`pg_advisory_xact_lock` on the semester id), locks the live version, marks it `superseded`, inserts the new version with `status = 'published'` and the supplied report, and copies the live rows outside the draft's scope plus the draft's rows. The partial unique index and the version-entry exclusions are checked in that same transaction, so two simultaneous publications cannot both win, and a failure leaves no new version behind. The caller recomputes the conflict report immediately before the call; the stored report is what the version screen shows. Change-request approval publishes through the same function and is held to the same rule: `review_timetable_change_request(p_request_id, p_approve, p_note, p_report, p_expected_version)` refuses an approval without a report, refuses one whose `p_expected_version` is no longer the live version, and passes the report into `publish_timetable_draft_internal` so the approved version carries the checks that were actually run.
 
@@ -336,3 +340,4 @@ Phase 3 extends this with `supabase/tests/institution_management.sql`: invitatio
 | 1.5 | 2026-11-28 | Engineering | Phase 6 timetables: `timetable_status` and `change_request_status`, scoped drafts, one live version per semester, entries with draft-or-version containers and six overlap exclusions, change requests, the publish/duplicate/review functions and the timetable scope helper |
 | 1.6 | 2026-11-29 | Engineering | Phase 7 conflicts: `suitability_is_hard` and `workload_is_hard` settings, `lecturer_availability` with its no-overlap exclusion and scoped RLS, the report snapshot on versions, and the per-semester advisory lock in publication |
 | 1.7 | 2026-11-29 | Engineering | Change-request approval now requires the conflict report and the live version it scored, stores the report on the version it publishes, and exposes only the validated five-argument function |
+| 1.8 | 2026-12-02 | Engineering | Phase 8 generation: `scheduling_runs` with its immutable input/seed/engine version, the progress/cancel/complete/fail lifecycle functions, the unplaced-offering publication guard, and the `scheduling_run_status` enum |

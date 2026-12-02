@@ -1,6 +1,6 @@
 # Acadence — Assumptions and Open Questions Register
 
-> **Document ID:** GOV-ASM-001 · **Version:** 1.4 · **Status:** Open (twenty items closed) · **Date:** 2026-11-27 · **Owner:** Product
+> **Document ID:** GOV-ASM-001 · **Version:** 1.8 · **Status:** Open (twenty-seven items closed) · **Date:** 2026-12-02 · **Owner:** Product
 > **Related:** [Documentation Index](../README.md) · [PRD](../03-requirements/PRD.md) · [Roadmap](../10-implementation/IMPLEMENTATION_ROADMAP.md)
 
 This register lists every decision that cannot yet be made from available evidence. Nothing here is implemented as an assumption: the affected feature either stays configurable or waits for the decision.
@@ -62,6 +62,13 @@ This register lists every decision that cannot yet be made from available eviden
 | OQ-042 | How deep should suggested resolutions go? | Resolution usefulness vs automation risk | Phase 7 | **Closed** — ranked suggestions with impact notes, no auto-apply |
 | OQ-043 | What happens when a draft has only soft warnings at publication? | Publishing friction vs recorded risk | Phase 7 | **Closed** — publish with explicit acknowledgement |
 | OQ-044 | How are concurrent publications stopped from creating a conflicting live version? | FR-CONF-008 correctness | Phase 7 | **Closed** — per-semester lock plus server revalidation |
+| OQ-045 | The schema has no session count or length; how is weekly teaching demand derived? | Generation input, workload consistency | Phase 8 | **Closed** — lead lecturer contact hours, else course units, in blocks of at most two hours |
+| OQ-046 | The architecture describes a queued, cancellable job but the stack has no worker; where does the engine run? | FR-GEN-005 progress and cancellation | Phase 8 | **Closed** — resumable server steps over a persisted run row |
+| OQ-047 | What does a successful generation run produce? | Publication safety, draft model | Phase 8 | **Closed** — a new scoped draft; never a published version |
+| OQ-048 | What should an unsatisfiable run return, and may a partial draft publish? | FR-GEN-002, publication safety | Phase 8 | **Closed** — partial draft with blocking constraints; publication blocked until each unplaced offering has a slot |
+| OQ-049 | An offering can have several groups and lecturers; how is it scheduled? | Entry shape, conflict detection | Phase 8 | **Closed** — one entry per group with the lead lecturer |
+| OQ-050 | Which soft criteria should the engine optimise, and how configurable are they? | FR-GEN-003 score meaning | Phase 8 | **Closed** — four fixed, documented criteria and weights; no preferred-slot data exists |
+| OQ-051 | How should runs be stored so they can be inspected and reproduced? | FR-GEN-004 reproducibility | Phase 8 | **Closed** — immutable run with input snapshot, seed and engine version |
 
 ## How to close an item
 
@@ -109,6 +116,13 @@ This register lists every decision that cannot yet be made from available eviden
 | OQ-042 | Suggestions are computed deterministically on the server, capped at three per conflict, and never applied automatically. They name the alternative room or slot and explain the trade-off; slot suggestions respect room and lecturer availability and existing bookings, and room suggestions respect capacity and suitability. | 2026-11-29 | [Roadmap §5.5](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
 | OQ-043 | A draft with no hard conflict but one or more warnings publishes only after the administrator ticks an explicit acknowledgement. The warnings are stored in the version report and the success message states their count. | 2026-11-29 | [Roadmap §5.5](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
 | OQ-044 | Publication takes `pg_advisory_xact_lock` on the semester id inside the publishing transaction, so two publications for one semester serialise on version numbering, supersession and the union copy. The conflict report is recomputed server-side immediately before the call, and the exclusion constraints still reject overlapping published rows. | 2026-11-29 | [Database §5](../05-database/DATABASE_DESIGN.md) |
+| OQ-045 | Weekly demand is the maximum contact hours recorded on the offering's lecturer assignments in `course_offering_lecturers`, else `courses.units` as hours. It is split into teaching blocks of at most 120 minutes on the institution's slot grid, so 90 minutes becomes 60 + 30. | 2026-12-02 | [Roadmap §5.6](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
+| OQ-046 | Generation runs on the server as resumable chunks over a persisted `scheduling_runs` row. Each step schedules a bounded number of offerings, stores progress and a checkpoint, and returns; the run page drives the loop and can cancel between steps. No worker or queue is added in Phase 8. | 2026-12-02 | [Database §4.4](../05-database/DATABASE_DESIGN.md) |
+| OQ-047 | A successful run creates a new draft in the run's scope and writes its entries there. It never publishes; the draft still goes through the Phase 7 conflict report and the explicit acknowledgement before an administrator publishes it. | 2026-12-02 | [Roadmap §5.6](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
+| OQ-048 | An offering that cannot satisfy the hard constraints is left out of the entry set and recorded with its reason and blocking constraints. The run completes with a partial draft. Publishing that draft is refused while any recorded unplaced offering still has no entry; adding the missing slot, by generating again or by hand, releases the block. | 2026-12-02 | [Database §5](../05-database/DATABASE_DESIGN.md) |
+| OQ-049 | Each linked student group gets its own entry for every demand block, all with the lead lecturer (the `lead` assignment, else the earliest assignment, else the coordinator). An offering with no lead lecturer is reported unplaced instead of producing an unstaffed class. | 2026-12-02 | [Roadmap §5.6](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
+| OQ-050 | Soft criteria are fixed and documented: sessions spread across days (35%), gaps in a group's day (25%), compact lecturer days (20%) and right-sized rooms (20%). They only change the reported 0–100 score, never feasibility. Preferred slots are not modelled because no data source exists; configurable weights wait for that data. | 2026-12-02 | [Roadmap §5.6](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
+| OQ-051 | Each run stores its engine version, seed, complete input snapshot, checkpoint state, result and unplaced list. Input, seed and engine version are protected by a trigger, and a finished run cannot change its result. Replaying the same snapshot and seed reproduces the plan. | 2026-12-02 | [Database §4.4](../05-database/DATABASE_DESIGN.md) |
 
 ## Revision history
 
@@ -122,3 +136,4 @@ This register lists every decision that cannot yet be made from available eviden
 | 1.5 | 2026-11-27 | Product | Clarified OQ-031 after a review: the numerator is clipped to the same teaching days and windows as the denominator, and out-of-scope bookings are reported as excluded |
 | 1.6 | 2026-11-28 | Product | Closed OQ-007 (teaching-only timetables) and OQ-032 … OQ-037 (weekly entry pattern, one live version per semester, Phase 6 publication checks, grid editing, change-request republishing, import and duplication conventions) for Phase 6 |
 | 1.7 | 2026-11-29 | Product | Closed OQ-038 … OQ-044 (severity tiers, lecturer availability, weekly workload check, report snapshot, ranked suggestions, publish with acknowledgement, serialised publication) for Phase 7 |
+| 1.8 | 2026-12-02 | Product | Closed OQ-045 … OQ-051 (weekly demand, resumable server execution, draft-only output, unplaced publication guard, one entry per group with the lead lecturer, fixed soft criteria, immutable replayable runs) for Phase 8 |

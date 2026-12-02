@@ -1,6 +1,6 @@
 # Acadence — Technical Implementation Roadmap
 
-> **Document ID:** IMP-001 · **Version:** 2.0 · **Status:** Active · **Date:** 2026-11-29 · **Owner:** Engineering Lead
+> **Document ID:** IMP-001 · **Version:** 2.2 · **Status:** Active · **Date:** 2026-12-02 · **Owner:** Engineering Lead
 > **Related:** [SRS](../03-requirements/SRS.md) · [Architecture](../04-architecture/SYSTEM_ARCHITECTURE.md) · [Testing](../09-testing/TESTING_STRATEGY.md) · [Screen Inventory](../07-ui-ux/SCREEN_INVENTORY.md)
 
 ## 1. Delivery rules
@@ -23,7 +23,7 @@
 | 5 | Classroom & facilities | **Complete** (merged to `main`; hosted verification pending) | Buildings, rooms, features, availability, bookings without overlap, utilisation |
 | 6 | Timetable management | **Complete** (awaiting approval; hosted verification pending) | Drafts, grid editing, publish, immutable versions, personal views, change requests |
 | 7 | Conflict detection | **Complete** (awaiting approval; hosted verification pending) | All conflict kinds, severity, explanations, publication block, concurrency safety |
-| 8 | Timetable generation | Not started | Feasible drafts from constraints, unsatisfiable reporting, cancellable runs |
+| 8 | Timetable generation | **Complete** (awaiting approval; hosted verification pending) | Feasible drafts from constraints, unsatisfiable reporting, cancellable runs |
 | 9 | Lecturer workload | Not started | Derived hours, limits, warnings, reports, approvals |
 | 10 | Academic calendar | Not started | Calendar CRUD, scheduling exclusions, ICS |
 | 11 | Notifications | Not started | In-app + email, preferences, tenant-safe recipients |
@@ -333,6 +333,53 @@
 - `npm run build` — pass; the new availability route builds alongside the existing timetable routes.
 - Not verified: no hosted Supabase project, so no screen has been exercised signed in and no conflict has been triggered against a live database. Concurrency was verified structurally (the lock is in the publishing transaction) rather than by racing two live sessions.
 
+## 5.6 Phase 8 report (delivered)
+
+| Field | Value |
+| --- | --- |
+| Scope | Automatic timetable generation into a scoped draft; hard-constraint enforcement; unplaced-offering reporting; resumable, cancellable runs; replayable run history; soft score. |
+| Migration | `20261202120000_timetable_generation.sql` |
+| Engine | `src/lib/scheduling/engine.ts` (pure, deterministic) |
+| Tests | `scripts/scheduling-test.ts`, `supabase/tests/timetable_generation.sql` |
+
+**Decisions applied before implementation**
+
+| Open question | Decision |
+| --- | --- |
+| OQ-045 | Weekly demand is the maximum contact hours on the offering's lecturer assignments, else `courses.units` as hours, split into blocks of at most 120 minutes on the slot grid. |
+| OQ-046 | The engine runs as resumable Server Action chunks over a persisted run row; each step stores progress and a checkpoint, and the page can cancel between steps. No worker is introduced. |
+| OQ-047 | A completed run creates a new draft in its scope and never publishes. |
+| OQ-048 | Unplaceable offerings are omitted and reported with blocking constraints; the draft stays partial and publication is refused until each has a slot. |
+| OQ-049 | One entry per linked student group with the lead lecturer; no lead lecturer means the offering is unplaced. |
+| OQ-050 | Fixed soft criteria and weights: spread across days 35%, group gaps 25%, compact lecturer days 20%, room fit 20%. |
+| OQ-051 | Runs are immutable snapshots (input, seed, engine version, result, unplaced list) and can be replayed exactly. |
+
+**Implemented**
+
+- **Engine (FR-GEN-001/002/003).** `src/lib/scheduling/engine.ts` is pure and dependency-free. It orders offerings by constraint pressure, places each demand block greedily with a bounded three-pass repair, and checks lecturer, room and group overlap, capacity, room type and features, room availability, lecturer availability, working days and hours, fixed entries and kept published entries. Soft criteria only affect the 0–100 score. The same input and seed always produce the same plan.
+- **Resumable execution (FR-GEN-005).** `scheduleChunk` schedules a bounded number of offerings and returns a serialisable checkpoint. `startGenerationAction` snapshots the input, `advanceGenerationAction` drives one chunk per call, `cancelGenerationAction` stops the run, and reopening the run page resumes from the stored checkpoint. Progress is persisted on the run.
+- **Input and replay (FR-GEN-004).** `scheduling_runs` stores the engine version, seed, complete `SchedulingInput`, checkpoint state, result and unplaced list. A trigger protects the snapshot and freezes a finished run, and direct table writes are denied to `authenticated`; only the lifecycle functions write.
+- **Draft output (OQ-047).** `complete_scheduling_run` creates a new draft in the run's scope and inserts the result through the Phase 6 entry validation trigger, so semester, scope and overlap rules are the same as for hand editing. No version is touched.
+- **Unsatisfiable input (FR-GEN-002).** The result lists each unplaced offering with a reason and up to three blocking constraints (capacity/suitability, availability, remaining clashes, demand spread). `publish_timetable_draft_internal` refuses a generated draft while a recorded unplaced offering has no entry; adding the slot releases the block.
+- **Screens.** `/institution/timetables/generate` starts a run and lists recent runs; `/institution/timetables/generate/[runId]` shows live progress, cancellation, the soft-score breakdown, unplaced constraints and a link to the generated draft. Generation is in the timetable navigation.
+
+**Not yet implemented**
+
+- OR-Tools or any external solver; ADR-004 still defers it until Phase 19 benchmarks justify it (FR-GEN-006 is conditional).
+- Preferred-slot preferences and configurable soft weights; no preferred-slot data source exists, so the four criteria are fixed.
+- Automatic repair across offerings after a failure (the engine retries the same offering three ways, but does not move previously placed offerings to make room for a later one).
+- A resumable background worker, retry policy, or queue: a failed chunk is recorded, and the run is restarted by the user.
+- Fixed entries inside the scope are copied into the draft and constrain placement, but are not deducted from an offering's weekly demand.
+- Generation notifications and scheduled generation (Phase 11).
+
+**Verification performed**
+
+- `npm run test:scheduling` — pass. Ten scenario groups: weekly demand and block splitting, a feasible semester with suitability and the lead lecturer, determinism with the same seed, chunked execution matching a one-shot run, result and score bounds, lecturer availability blocking, capacity rejection, an unstaffed offering, fixed entries copied and respected, and kept published entries constraining the plan with no overlap.
+- `npm run db:test` — pass. All nine migrations apply and all eight suites pass. Phase 8 adds run creation with its input and seed, progress checkpoints, completion writing a draft with no version, direct-write denial, immutable input and seed, the unplaced-offering publication guard releasing after a manual slot, cancellation refusing completion, and role, tenant and anonymous boundaries.
+- `npm run lint` — pass, no warnings.
+- `npm run build` — pass; `/institution/timetables/generate` and `/institution/timetables/generate/[runId]` build with the existing timetable routes.
+- Not verified: no hosted Supabase project, so no generation screen has been exercised signed in and no engine has been run against a real semester. The 500-entry/60-second NFR is not benchmarked; the chunk size keeps each step bounded, but no timing was measured.
+
 ## 6. Project structure
 
 ```
@@ -404,7 +451,7 @@ acadence/
 | 5 | FR-ROOM-001…007 | `/institution/facilities*` |
 | 6 | FR-TT-001…012 | `/institution/timetables*`, `/lecturer/timetable`, `/student/timetable` |
 | 7 | FR-CONF-001…010 | conflict report, publish dialog |
-| 8 | FR-GEN-001…006 | generation run screens |
+| 8 | FR-GEN-001…006 | `/institution/timetables/generate`, `/institution/timetables/generate/[runId]` |
 | 9 | FR-WL-001…004 | `/department/workloads` |
 | 10–12 | FR-CAL, FR-NOT, FR-ATT | `/shared/calendar`, notifications, attendance |
 | 13–14 | FR-AI-*, FR-DOC-* | `/student/study`, document history |
@@ -426,3 +473,4 @@ acadence/
 | 1.9 | 2026-11-28 | Engineering | Phase 6 timetable drafts, grid editing, publication, immutable versions, scoped views, import and change requests reported complete pending approval |
 | 2.0 | 2026-11-29 | Engineering | Phase 7 conflict engine, severity tiers, explanations, ranked suggestions, lecturer availability, stored reports and serialised publication reported complete pending approval |
 | 2.1 | 2026-11-29 | Engineering | Change-request approval now validates and stores its conflict report before publishing, and refuses a report-free or stale approval |
+| 2.2 | 2026-12-02 | Engineering | Phase 8 timetable generation: pure deterministic engine, resumable runs, immutable input/seed/result snapshots, new scoped drafts, unplaced-offering publication guard, generation screens and tests reported complete pending approval |
