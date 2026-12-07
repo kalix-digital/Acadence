@@ -1,6 +1,6 @@
 # Acadence — Technical Implementation Roadmap
 
-> **Document ID:** IMP-001 · **Version:** 2.2 · **Status:** Active · **Date:** 2026-12-02 · **Owner:** Engineering Lead
+> **Document ID:** IMP-001 · **Version:** 2.3 · **Status:** Active · **Date:** 2026-12-02 · **Owner:** Engineering Lead
 > **Related:** [SRS](../03-requirements/SRS.md) · [Architecture](../04-architecture/SYSTEM_ARCHITECTURE.md) · [Testing](../09-testing/TESTING_STRATEGY.md) · [Screen Inventory](../07-ui-ux/SCREEN_INVENTORY.md)
 
 ## 1. Delivery rules
@@ -24,7 +24,7 @@
 | 6 | Timetable management | **Complete** (awaiting approval; hosted verification pending) | Drafts, grid editing, publish, immutable versions, personal views, change requests |
 | 7 | Conflict detection | **Complete** (awaiting approval; hosted verification pending) | All conflict kinds, severity, explanations, publication block, concurrency safety |
 | 8 | Timetable generation | **Complete** (awaiting approval; hosted verification pending) | Feasible drafts from constraints, unsatisfiable reporting, cancellable runs |
-| 9 | Lecturer workload | Not started | Derived hours, limits, warnings, reports, approvals |
+| 9 | Lecturer workload | **Complete** (awaiting approval; hosted verification pending) | Derived hours, limits, warnings, reports, approvals |
 | 10 | Academic calendar | Not started | Calendar CRUD, scheduling exclusions, ICS |
 | 11 | Notifications | Not started | In-app + email, preferences, tenant-safe recipients |
 | 12 | Attendance | Not started | Records, import, corrections, history, statistics |
@@ -380,6 +380,46 @@
 - `npm run build` — pass; `/institution/timetables/generate` and `/institution/timetables/generate/[runId]` build with the existing timetable routes.
 - Not verified: no hosted Supabase project, so no generation screen has been exercised signed in and no engine has been run against a real semester. The 500-entry/60-second NFR is not benchmarked; the chunk size keeps each step bounded, but no timing was measured.
 
+## 5.7 Phase 9 report (delivered)
+
+| Field | Value |
+| --- | --- |
+| Scope | Lecturer workload: contact hours from the published timetable, non-teaching hours, three-scope limits, department submission with institution approval, overload warnings and reports. |
+| Migration | `20261203120000_lecturer_workload.sql` |
+| Logic | `src/lib/workloads/calc.ts`, `src/lib/workloads/data.ts` |
+| Tests | `scripts/workload-test.ts`, `supabase/tests/workloads.sql` |
+
+**Decisions applied before implementation**
+
+| Open question | Decision |
+| --- | --- |
+| OQ-052 | Contact hours are derived from the live published version (teaching weeks, holidays excluded); non-teaching hours are entered manually. |
+| OQ-053 | Limits resolve lecturer > faculty > institution. |
+| OQ-054 | The published version is the official basis; a draft is shown provisionally. |
+| OQ-055 | Non-teaching hours are editable while draft or rejected, frozen once submitted or approved. |
+| OQ-056 | Department admins submit; institution admins approve or reject with a reason; approval snapshots both rows. |
+| OQ-057 | Approval records the accepted load but does not gate publication. |
+| OQ-058 | Overload blocks only when `workload_is_hard`; 90%+ is flagged as approaching. |
+| OQ-059 | Lecturers see their own row; admins see scoped data; students see none. |
+
+**Implemented**
+
+- **Schema.** `workload_limits`, `lecturer_workloads`, `workload_submissions` with `workload_status` enum, `resolve_workload_limit`, `set_workload_limit`, `save_non_teaching_hours`, `submit_workload`, `review_workload`, scoped RLS and grants.
+- **Pure logic.** `src/lib/workloads/calc.ts` computes contact hours from published entries and teaching weeks, resolves limits, builds rows and summaries, and flags approaching/overloaded lecturers.
+- **Data layer.** `src/lib/workloads/data.ts` loads lookups, published entries, holidays and stored rows, and produces the department and lecturer views.
+- **Conflict engine.** `src/lib/timetables/conflicts.ts` now uses resolved per-lecturer limits instead of only the institution default.
+- **Screens.** `/institution/workloads` for the report, non-teaching hours, submission and approval; `/lecturer/workload` for the lecturer's own figures.
+- **Capabilities and navigation.** `manage_workload` extended to department admins; `view_own_workload` added for admins and lecturers.
+
+**Verification performed**
+
+- `npm run test:workloads` — pass. Workload rules assertions.
+- `npm run test:conflicts` — pass. Fourteen conflict scenarios.
+- `npm run db:test` — pass. All migrations apply and all suites pass, including workloads.
+- `npm run lint` — pass, no warnings.
+- `npm run build` — pass; `/institution/workloads` and `/lecturer/workload` build.
+- Not verified: no hosted Supabase project, so the screens have not been exercised signed in.
+
 ## 6. Project structure
 
 ```
@@ -452,7 +492,7 @@ acadence/
 | 6 | FR-TT-001…012 | `/institution/timetables*`, `/lecturer/timetable`, `/student/timetable` |
 | 7 | FR-CONF-001…010 | conflict report, publish dialog |
 | 8 | FR-GEN-001…006 | `/institution/timetables/generate`, `/institution/timetables/generate/[runId]` |
-| 9 | FR-WL-001…004 | `/department/workloads` |
+| 9 | FR-WL-001…004 | `/institution/workloads`, `/lecturer/workload` |
 | 10–12 | FR-CAL, FR-NOT, FR-ATT | `/shared/calendar`, notifications, attendance |
 | 13–14 | FR-AI-*, FR-DOC-* | `/student/study`, document history |
 | 15–16 | FR-AN-*, FR-SUB-* | `/shared/analytics`, `/platform/plans` |
@@ -474,3 +514,4 @@ acadence/
 | 2.0 | 2026-11-29 | Engineering | Phase 7 conflict engine, severity tiers, explanations, ranked suggestions, lecturer availability, stored reports and serialised publication reported complete pending approval |
 | 2.1 | 2026-11-29 | Engineering | Change-request approval now validates and stores its conflict report before publishing, and refuses a report-free or stale approval |
 | 2.2 | 2026-12-02 | Engineering | Phase 8 timetable generation: pure deterministic engine, resumable runs, immutable input/seed/result snapshots, new scoped drafts, unplaced-offering publication guard, generation screens and tests reported complete pending approval |
+| 2.3 | 2026-12-02 | Engineering | Phase 9 lecturer workload: contact hours from the published timetable, manual non-teaching hours, three-scope limits, department submission with institution approval, approval snapshot, conflict-engine integration, workload screens and tests reported complete pending approval |

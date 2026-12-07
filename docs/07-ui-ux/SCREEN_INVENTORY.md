@@ -54,7 +54,9 @@
 | `/faculty/timetables` | Faculty timetables and approvals — served by `/institution/timetables` views | Faculty admin | 6 | Merged into `/institution/timetables` |
 | `/department` | Department dashboard | Dept admin | 15 | Planned |
 | `/department/timetables` | Draft grid, conflicts, publish — served by `/institution/timetables` | Dept admin | 6–7 | Merged into `/institution/timetables` |
-| `/department/workloads` | Workload review | Dept admin | 9 | Planned |
+| `/department/workloads` | Workload review — served by `/institution/workloads` | Dept admin | 9 | Merged into `/institution/workloads` |
+| `/institution/workloads` | Department workload report, non-teaching hours, submission and approval | Dept/faculty/institution admin | 9 | **Implemented** |
+| `/lecturer/workload` | Own workload figures, limit and approval status | Lecturer | 9 | **Implemented** |
 | `/lecturer` | Lecturer dashboard | Lecturer | 15 | Planned |
 | `/lecturer/timetable` | Personal timetable and change requests | Lecturer | 6 | **Implemented** |
 | `/lecturer/requests` | Change requests — handled inline on the personal timetable | Lecturer | 6 | Merged into `/lecturer/timetable` |

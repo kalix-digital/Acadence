@@ -77,6 +77,12 @@ export default async function LecturerTimetablePage({
           {semester ? `${semester.sessionName} · ${semester.name}` : "this semester"}. Only the
           live version is shown; superseded versions stay in the institution&apos;s history.
         </p>
+        <Link
+          href={`/lecturer/workload${semesterId ? `?semester=${semesterId}` : ""}`}
+          className="mt-2 inline-block text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          View my workload
+        </Link>
       </div>
 
       {params.updated && MESSAGES[params.updated] && (

@@ -92,6 +92,12 @@ export type ConflictContext = {
     closes_at: string;
     archived_at: string | null;
   }[];
+  /**
+   * Effective weekly limit per lecturer, already resolved from the lecturer,
+   * faculty and institution overrides (Phase 9). Missing entries fall back to
+   * `settings.default_max_contact_hours`.
+   */
+  lecturerLimits: { lecturer_id: string; max_contact_hours: number }[];
   settings: {
     working_days: number[];
     day_starts_at: string;
@@ -682,8 +688,10 @@ function checkOverlaps(engine: Engine) {
 // Weekly workload
 // ---------------------------------------------------------------------------
 function checkWorkload(engine: Engine) {
-  const limit = engine.context.settings.default_max_contact_hours;
-  if (!limit || limit <= 0) return;
+  const defaultLimit = engine.context.settings.default_max_contact_hours;
+  const overrides = new Map(
+    engine.context.lecturerLimits.map((limit) => [limit.lecturer_id, limit.max_contact_hours]),
+  );
 
   const byLecturer = new Map<string, ConflictEntry[]>();
   for (const entry of engine.context.entries) {
@@ -694,6 +702,9 @@ function checkWorkload(engine: Engine) {
   }
 
   for (const [lecturerId, entries] of byLecturer) {
+    const limit = overrides.get(lecturerId) ?? defaultLimit;
+    if (!limit || limit <= 0) continue;
+
     const weeklyMinutes = entries.reduce(
       (total, entry) => total + Math.max(0, minutes(entry.ends_at) - minutes(entry.starts_at)),
       0,

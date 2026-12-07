@@ -1,5 +1,6 @@
 import { teachingWeeks } from "@/lib/academics/calendar";
 import { createClient } from "@/lib/supabase/server";
+import { resolveLimitFor, type WorkloadLimit } from "@/lib/workloads/calc";
 import type {
   CalendarEventRow,
   SemesterRow,
@@ -82,6 +83,7 @@ type ReportBase = {
   conflict: Awaited<ReturnType<typeof conflictLookups>>;
   weeks: TimetableWeek[];
   settings: ConflictContext["settings"];
+  lecturerLimits: ConflictContext["lecturerLimits"];
 };
 
 /** Everything a report needs that does not depend on the candidate rows. */
@@ -90,11 +92,27 @@ async function reportBase(institutionId: string, semesterId: string): Promise<Re
   const semester = lookups.semesters.find((row) => row.id === semesterId);
   if (!semester) return null;
 
-  const [offerings, conflict, events] = await Promise.all([
+  const supabase = await createClient();
+  const [offerings, conflict, events, limitRows, lecturerRows] = await Promise.all([
     offeringsForSemester(institutionId, semesterId),
     conflictLookups(institutionId, semesterId),
     calendarWeeks(institutionId, semester.sessionId),
+    supabase
+      .from("workload_limits")
+      .select("faculty_id, lecturer_id, max_contact_hours")
+      .eq("institution_id", institutionId),
+    supabase
+      .from("lecturers")
+      .select("id, department_id")
+      .eq("institution_id", institutionId),
   ]);
+
+  if (limitRows.error) {
+    console.error("[timetables] workload limits", limitRows.error.message);
+  }
+  if (lecturerRows.error) {
+    console.error("[timetables] lecturer departments", lecturerRows.error.message);
+  }
 
   const settings = lookups.settings
     ? {
@@ -120,7 +138,22 @@ async function reportBase(institutionId: string, semesterId: string): Promise<Re
     holiday: week.holiday,
   }));
 
-  return { semester, lookups, offerings, conflict, weeks, settings };
+  // Workload conflicts use the same resolved limits as the workload report
+  // (Phase 9), so a faculty or lecturer override changes both surfaces.
+  const facultyOfDepartment = new Map(lookups.departments.map((row) => [row.id, row.facultyId]));
+  const lecturerLimits = (
+    (lecturerRows.data ?? []) as { id: string; department_id: string }[]
+  ).map((lecturer) => ({
+    lecturer_id: lecturer.id,
+    max_contact_hours: resolveLimitFor(
+      lecturer.id,
+      facultyOfDepartment.get(lecturer.department_id) ?? null,
+      (limitRows.data ?? []) as WorkloadLimit[],
+      settings.default_max_contact_hours,
+    ),
+  }));
+
+  return { semester, lookups, offerings, conflict, weeks, settings, lecturerLimits };
 }
 
 function contextFrom(base: ReportBase, entries: ConflictEntry[]): ConflictContext {
@@ -148,6 +181,7 @@ function contextFrom(base: ReportBase, entries: ConflictEntry[]): ConflictContex
     })),
     lecturerAvailability: base.conflict.lecturerAvailability,
     roomAvailability: base.conflict.roomAvailability,
+    lecturerLimits: base.lecturerLimits,
     settings: base.settings,
     semester: {
       exam_starts_on: base.semester.examStartsOn,

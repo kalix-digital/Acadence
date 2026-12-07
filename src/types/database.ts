@@ -534,6 +534,48 @@ export type SchedulingRunRow = {
   updated_at: string;
 };
 
+export type WorkloadStatus = "draft" | "submitted" | "approved" | "rejected";
+
+export type WorkloadLimitRow = {
+  id: string;
+  institution_id: string;
+  faculty_id: string | null;
+  lecturer_id: string | null;
+  max_contact_hours: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type LecturerWorkloadRow = {
+  id: string;
+  institution_id: string;
+  semester_id: string;
+  department_id: string;
+  lecturer_id: string;
+  non_teaching_hours: number;
+  contact_hours: number;
+  limit_hours: number;
+  teaching_weeks: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type WorkloadSubmissionRow = {
+  id: string;
+  institution_id: string;
+  semester_id: string;
+  department_id: string;
+  status: WorkloadStatus;
+  snapshot: Record<string, unknown>[];
+  submitted_by: string | null;
+  submitted_at: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type TimetableChangeRequestRow = {
   id: string;
   institution_id: string;
@@ -594,6 +636,9 @@ export type Database = {
       timetable_change_requests: Table<TimetableChangeRequestRow>;
       lecturer_availability: Table<LecturerAvailabilityRow>;
       scheduling_runs: Table<SchedulingRunRow>;
+      workload_limits: Table<WorkloadLimitRow>;
+      lecturer_workloads: Table<LecturerWorkloadRow>;
+      workload_submissions: Table<WorkloadSubmissionRow>;
     };
     Views: Record<string, never>;
     Functions: {
@@ -712,6 +757,44 @@ export type Database = {
         Args: { p_run_id: string; p_error: string };
         Returns: undefined;
       };
+      resolve_workload_limit: {
+        Args: { p_institution: string; p_lecturer: string };
+        Returns: number;
+      };
+      auth_can_manage_workload: {
+        Args: { p_institution: string; p_department?: string | null; p_faculty?: string | null };
+        Returns: boolean;
+      };
+      auth_can_review_workload: {
+        Args: { p_institution: string };
+        Returns: boolean;
+      };
+      save_non_teaching_hours: {
+        Args: { p_semester: string; p_lecturer: string; p_hours: number };
+        Returns: undefined;
+      };
+      submit_workload: {
+        Args: { p_semester: string; p_department: string; p_rows: Record<string, unknown>[] };
+        Returns: WorkloadStatus;
+      };
+      review_workload: {
+        Args: {
+          p_semester: string;
+          p_department: string;
+          p_approve: boolean;
+          p_note?: string | null;
+        };
+        Returns: WorkloadStatus;
+      };
+      set_workload_limit: {
+        Args: {
+          p_institution: string;
+          p_faculty: string | null;
+          p_lecturer: string | null;
+          p_max_hours: number | null;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       institution_status: InstitutionStatus;
@@ -727,6 +810,7 @@ export type Database = {
       timetable_status: TimetableStatus;
       change_request_status: ChangeRequestStatus;
       scheduling_run_status: SchedulingRunStatus;
+      workload_status: WorkloadStatus;
     };
     CompositeTypes: Record<string, never>;
   };

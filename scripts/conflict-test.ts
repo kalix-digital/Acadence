@@ -104,6 +104,7 @@ function baseContext(): ConflictContext {
       },
     ],
     roomAvailability: [...availability(ROOM_A), ...availability(ROOM_B)],
+    lecturerLimits: [],
     settings: {
       working_days: [1, 2, 3, 4, 5],
       day_starts_at: "08:00:00",

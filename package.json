@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:conflicts": "node --experimental-strip-types --no-warnings scripts/conflict-test.ts",
+    "test:workloads": "node --experimental-strip-types --no-warnings scripts/workload-test.ts",
     "test:scheduling": "node --experimental-strip-types --no-warnings scripts/scheduling-test.ts",
     "db:test": "bash scripts/db-test.sh"
   },

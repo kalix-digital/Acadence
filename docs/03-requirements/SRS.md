@@ -116,10 +116,14 @@
 
 | ID | Priority | Requirement |
 | --- | --- | --- |
-| FR-WL-001 | M | Contact hours are derived from timetable entries per lecturer per semester. |
-| FR-WL-002 | M | Configurable limits per institution, faculty or lecturer produce overload warnings. |
-| FR-WL-003 | M | Workload report lists lecturers, hours, limits and utilisation with department filters. |
-| FR-WL-004 | S | Department admins submit workload for approval; Institution Admin approves. |
+| FR-WL-001 | M | Contact hours are derived from the live published timetable per lecturer per semester (teaching weeks, holidays excluded); non-teaching hours are entered manually. |
+| FR-WL-002 | M | Configurable limits per institution, faculty or lecturer produce overload warnings; the most specific scope wins. |
+| FR-WL-003 | M | Workload report lists lecturers, contact and non-teaching hours, limits and utilisation with department filters. |
+| FR-WL-004 | S | Department admins submit a department workload for approval; an Institution Admin approves or rejects it with a reason; approval snapshots the accepted figures. |
+| FR-WL-005 | S | Non-teaching hours are editable while the record is a draft or rejected and frozen once submitted or approved. |
+| FR-WL-006 | S | Approval records the accepted load but does not gate publication; the conflict report still gates it. |
+| FR-WL-007 | S | An overload is blocking only when `workload_is_hard`; a lecturer at 90% or more of their limit is flagged as approaching. |
+| FR-WL-008 | S | Lecturers see only their own row; admins see scoped data; students see none. |
 
 ## 9. Calendar (Phase 10)
 

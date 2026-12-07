@@ -1,6 +1,6 @@
 # Acadence — Assumptions and Open Questions Register
 
-> **Document ID:** GOV-ASM-001 · **Version:** 1.8 · **Status:** Open (twenty-seven items closed) · **Date:** 2026-12-02 · **Owner:** Product
+> **Document ID:** GOV-ASM-001 · **Version:** 1.9 · **Status:** Open (forty items closed) · **Date:** 2026-12-02 · **Owner:** Product
 > **Related:** [Documentation Index](../README.md) · [PRD](../03-requirements/PRD.md) · [Roadmap](../10-implementation/IMPLEMENTATION_ROADMAP.md)
 
 This register lists every decision that cannot yet be made from available evidence. Nothing here is implemented as an assumption: the affected feature either stays configurable or waits for the decision.
@@ -69,6 +69,14 @@ This register lists every decision that cannot yet be made from available eviden
 | OQ-049 | An offering can have several groups and lecturers; how is it scheduled? | Entry shape, conflict detection | Phase 8 | **Closed** — one entry per group with the lead lecturer |
 | OQ-050 | Which soft criteria should the engine optimise, and how configurable are they? | FR-GEN-003 score meaning | Phase 8 | **Closed** — four fixed, documented criteria and weights; no preferred-slot data exists |
 | OQ-051 | How should runs be stored so they can be inspected and reproduced? | FR-GEN-004 reproducibility | Phase 8 | **Closed** — immutable run with input snapshot, seed and engine version |
+| OQ-052 | Are contact hours derived from the live published timetable or entered manually? | Workload accuracy, drift from teaching | Phase 9 | **Closed** — derived from the live published version (teaching weeks, holidays excluded); non-teaching hours entered manually |
+| OQ-053 | How are workload limits resolved across institution, faculty and lecturer? | Overload warnings, override scope | Phase 9 | **Closed** — lecturer > faculty > institution, most specific wins |
+| OQ-054 | Which timetable version is the official workload basis? | Stability of an approved report | Phase 9 | **Closed** — published version is official; a draft is shown provisionally |
+| OQ-055 | Who enters non-teaching hours, and when are they editable? | Data entry, submission lock | Phase 9 | **Closed** — department admin enters them while draft or rejected; frozen once submitted or approved |
+| OQ-056 | What is the approval scope and shape of a workload submission? | Governance, audit | Phase 9 | **Closed** — department-level submission; institution admin approves or rejects with a reason |
+| OQ-057 | Does approval gate timetable publication? | Publication workflow | Phase 9 | **Closed** — approval records the accepted load but does not gate publication; the conflict report still gates it |
+| OQ-058 | When is an overload blocking rather than a warning? | Publication safety | Phase 9 | **Closed** — blocking only when `workload_is_hard`; 90%+ of the limit is flagged as approaching |
+| OQ-059 | Who may see workload data? | Privacy, RLS | Phase 9 | **Closed** — lecturers see their own row; admins see scoped data; students see none |
 
 ## How to close an item
 
@@ -123,6 +131,14 @@ This register lists every decision that cannot yet be made from available eviden
 | OQ-049 | Each linked student group gets its own entry for every demand block, all with the lead lecturer (the `lead` assignment, else the earliest assignment, else the coordinator). An offering with no lead lecturer is reported unplaced instead of producing an unstaffed class. | 2026-12-02 | [Roadmap §5.6](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
 | OQ-050 | Soft criteria are fixed and documented: sessions spread across days (35%), gaps in a group's day (25%), compact lecturer days (20%) and right-sized rooms (20%). They only change the reported 0–100 score, never feasibility. Preferred slots are not modelled because no data source exists; configurable weights wait for that data. | 2026-12-02 | [Roadmap §5.6](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
 | OQ-051 | Each run stores its engine version, seed, complete input snapshot, checkpoint state, result and unplaced list. Input, seed and engine version are protected by a trigger, and a finished run cannot change its result. Replaying the same snapshot and seed reproduces the plan. | 2026-12-02 | [Database §4.4](../05-database/DATABASE_DESIGN.md) |
+| OQ-052 | Contact hours are derived from the live published timetable: each weekly entry counts once per teaching occurrence of its weekday, with holiday dates removed. Non-teaching hours (research, administration, supervision, marking) are entered manually per lecturer. The database stores the figures captured at submission so an approved report cannot drift when the timetable changes. | 2026-12-02 | [Database §4.5](../05-database/DATABASE_DESIGN.md) |
+| OQ-053 | Workload limits resolve by scope, most specific wins: lecturer override, then faculty override, then `institution_settings.default_max_contact_hours` (default 20). Limits are stored in `workload_limits` (one row per faculty or lecturer, never both); institution admins set any scope, faculty admins set their own faculty and its lecturers, department admins set none. | 2026-12-02 | [Database §4.5](../05-database/DATABASE_DESIGN.md) |
+| OQ-054 | The published version is the official workload basis; a draft, when present, is shown provisionally and labelled as such. Contact hours are computed server-side from the published version before submission. | 2026-12-02 | [Roadmap §5.7](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
+| OQ-055 | Non-teaching hours may be entered while the department's record is a draft or was rejected, and are frozen once submitted or approved. | 2026-12-02 | [Roadmap §5.7](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
+| OQ-056 | A workload is submitted per department and semester by a department admin. An institution admin approves or rejects it; rejection requires a reason. Approval snapshots both lecturer rows so the accepted figures survive later timetable changes. | 2026-12-02 | [Database §4.5](../05-database/DATABASE_DESIGN.md) |
+| OQ-057 | Approval records the accepted load but does not gate publication. Publication is still controlled by the conflict report, where `workload_is_hard` decides whether an overload is blocking. | 2026-12-02 | [Roadmap §5.7](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
+| OQ-058 | An overload is a warning by default and becomes blocking only when `institution_settings.workload_is_hard` is true. A lecturer at 90% or more of their limit is flagged as approaching. | 2026-12-02 | [Roadmap §5.7](../10-implementation/IMPLEMENTATION_ROADMAP.md) |
+| OQ-059 | Visibility follows scope: a lecturer sees only their own row; faculty and institution admins see the departments in their scope; department admins see their department; students see none. RLS enforces this on `lecturer_workloads`, `workload_submissions` and `workload_limits`. | 2026-12-02 | [Database §4.5](../05-database/DATABASE_DESIGN.md) |
 
 ## Revision history
 
@@ -137,3 +153,4 @@ This register lists every decision that cannot yet be made from available eviden
 | 1.6 | 2026-11-28 | Product | Closed OQ-007 (teaching-only timetables) and OQ-032 … OQ-037 (weekly entry pattern, one live version per semester, Phase 6 publication checks, grid editing, change-request republishing, import and duplication conventions) for Phase 6 |
 | 1.7 | 2026-11-29 | Product | Closed OQ-038 … OQ-044 (severity tiers, lecturer availability, weekly workload check, report snapshot, ranked suggestions, publish with acknowledgement, serialised publication) for Phase 7 |
 | 1.8 | 2026-12-02 | Product | Closed OQ-045 … OQ-051 (weekly demand, resumable server execution, draft-only output, unplaced publication guard, one entry per group with the lead lecturer, fixed soft criteria, immutable replayable runs) for Phase 8 |
+| 1.9 | 2026-12-02 | Product | Closed OQ-052 … OQ-059 (contact hours from the published timetable, three-scope limits, published basis, non-teaching entry window, department submission with institution approval, approval not gating publication, overload blocking rule, workload visibility) for Phase 9 |

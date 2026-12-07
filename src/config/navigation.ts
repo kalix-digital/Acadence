@@ -9,6 +9,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   Library,
+  Scale,
   ScrollText,
   Settings,
   Sparkles,
@@ -84,6 +85,12 @@ export const navigation: NavSection[] = [
         icon: Sparkles,
         capability: "manage_timetables",
         phase: 8,
+      },
+      {
+        label: "Lecturer Workload",
+        href: "/institution/workloads",
+        icon: Scale,
+        capability: "manage_workload",
       },
       {
         label: "Classrooms & Facilities",

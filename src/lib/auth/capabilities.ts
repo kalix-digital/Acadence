@@ -14,7 +14,8 @@ export type Capability =
   | "view_audit"
   | "manage_platform"
   | "use_ai_assistant"
-  | "view_own_timetable";
+  | "view_own_timetable"
+  | "view_own_workload";
 
 /**
  * Single source of truth for what a role may do. The database enforces the
@@ -42,6 +43,7 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "manage_billing",
     "view_audit",
     "view_own_timetable",
+    "view_own_workload",
   ],
   faculty_admin: [
     "view_institution_dashboard",
@@ -52,15 +54,18 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "manage_workload",
     "view_analytics",
     "view_own_timetable",
+    "view_own_workload",
   ],
   department_admin: [
     "view_institution_dashboard",
     "manage_academics",
     "manage_timetables",
+    "manage_workload",
     "view_analytics",
     "view_own_timetable",
+    "view_own_workload",
   ],
-  lecturer: ["view_own_timetable", "use_ai_assistant"],
+  lecturer: ["view_own_timetable", "view_own_workload", "use_ai_assistant"],
   student: ["view_own_timetable", "use_ai_assistant"],
 };
 
