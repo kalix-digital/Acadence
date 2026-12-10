@@ -24,11 +24,15 @@ insert into public.institutions (id, name, slug, status) values
   ('33333333-3333-3333-3333-333333333333', 'Gamma University', 'gamma-university', 'active'),
   ('44444444-4444-4444-4444-444444444444', 'Delta College',    'delta-college',    'pending');
 
+-- Phase 9.5: setup is platform-owned by default; these tests exercise the
+-- institution administrator path, so they opt into self-service first.
+update public.institutions set self_service_setup = true;
+
 insert into public.institution_memberships (institution_id, user_id, role, status, accepted_at) values
   ('33333333-3333-3333-3333-333333333333', 'bbbbbbbb-0000-0000-0000-000000000001', 'institution_admin', 'active', now()),
   ('33333333-3333-3333-3333-333333333333', 'bbbbbbbb-0000-0000-0000-000000000002', 'lecturer',          'active', now()),
   ('44444444-4444-4444-4444-444444444444', 'bbbbbbbb-0000-0000-0000-000000000003', 'institution_admin', 'active', now()),
-  (null,                                    'bbbbbbbb-0000-0000-0000-000000000006', 'platform_admin',    'active', now());
+  (null,                                    'bbbbbbbb-0000-0000-0000-000000000006', 'super_admin',    'active', now());
 
 select test.assert(
   (select email from public.profiles where id = 'bbbbbbbb-0000-0000-0000-000000000001') = 'admin.g@gamma.test',
@@ -156,9 +160,9 @@ $$;
 do $$
 begin
   perform public.create_invitation(
-    '33333333-3333-3333-3333-333333333333', 'nobody@example.test', 'platform_admin'
+    '33333333-3333-3333-3333-333333333333', 'nobody@example.test', 'super_admin'
   );
-  raise exception 'FAIL: platform_admin was invited through an institution';
+  raise exception 'FAIL: super_admin was invited through an institution';
 exception
   when insufficient_privilege then null;
 end;

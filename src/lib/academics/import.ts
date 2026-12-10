@@ -59,6 +59,7 @@ export type ImportPreview = {
 
 export type StudentImportPayload = {
   matric_number: string;
+  jamb_registration_number: string | null;
   first_name: string;
   last_name: string;
   email: string | null;
@@ -105,6 +106,13 @@ const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 const STUDENT_HEADERS: Record<string, string[]> = {
   matric_number: ["matric_number", "matric", "matric_no", "matricno", "matriculation_number"],
+  jamb_registration_number: [
+    "jamb_registration_number",
+    "jamb",
+    "jamb_number",
+    "jamb_reg_no",
+    "jamb_registration_no",
+  ],
   first_name: ["first_name", "firstname", "given_name"],
   last_name: ["last_name", "lastname", "surname", "family_name"],
   programme_code: ["programme_code", "programme", "program", "programme code"],
@@ -288,16 +296,21 @@ export function buildImport(params: {
       const entrySession = cell(cells, positions, "entry_session");
       const entrySessionId = entrySession ? sessions.get(entrySession.toUpperCase()) ?? null : null;
       const status = statusOf(cell(cells, positions, "status"), STUDENT_STATUSES, "active");
+      const jamb = cell(cells, positions, "jamb_registration_number").toUpperCase();
 
       if (!programmeCode) errors.push("Programme code is required.");
       else if (!programmeId) errors.push(`Unknown programme code "${programmeCode}".`);
       if (level === null) errors.push("Level must be 100–900 in steps of 100.");
+      if (jamb && !/^[A-Za-z0-9][A-Za-z0-9/_-]{5,29}$/.test(jamb)) {
+        errors.push("JAMB registration number is not valid.");
+      }
       if (entrySession && !entrySessionId) errors.push(`Unknown session "${entrySession}".`);
       if (status === null) errors.push("Status must be active, graduated, withdrawn or suspended.");
 
       if (errors.length === 0 && programmeId && level !== null && status) {
         payloads.push({
           matric_number: identifier,
+          jamb_registration_number: jamb || null,
           first_name: firstName,
           last_name: lastName,
           email: email || null,

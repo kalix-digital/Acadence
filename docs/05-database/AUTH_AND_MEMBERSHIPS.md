@@ -1,6 +1,6 @@
 # Acadence — Authentication, Memberships and RLS
 
-> **Document ID:** DBD-002 · **Version:** 1.3 · **Status:** Implemented and tested (Phases 2–4) · **Date:** 2026-11-25 · **Owner:** Engineering
+> **Document ID:** DBD-002 · **Version:** 1.4 · **Status:** Implemented and tested (Phases 2–9.5) · **Date:** 2026-12-10 · **Owner:** Engineering
 > **Related:** [Database Design](DATABASE_DESIGN.md) · [Architecture](../04-architecture/SYSTEM_ARCHITECTURE.md) · [ADR-003](../13-adr/ADR-003-rls-multi-tenancy.md) · [Roadmap](../10-implementation/IMPLEMENTATION_ROADMAP.md)
 
 This document describes how Phase 2 implements authentication, institution memberships and the tenant isolation boundary. It is the reference for every later module: no table is added without RLS and a tenant helper.
@@ -12,6 +12,7 @@ This document describes how Phase 2 implements authentication, institution membe
 | `supabase/migrations/20261123120000_tenancy_core.sql` | Enums (`institution_status`, `membership_role`, `membership_status`), `institutions`, `institution_settings`, `profiles`, `institution_memberships`, `updated_at` trigger, profile-on-signup trigger, tenant helper functions, grants |
 | `supabase/migrations/20261123120100_tenancy_rls.sql` | RLS enabled and policies for all four tables; `accept_invitation(uuid)` definer RPC |
 | `supabase/migrations/20261124120000_institution_management.sql` | `profiles.email` backfill, `institution_invitations`, `institution_activity`, definer triggers for the activity trail, institution status/slug guard, `create_invitation`, `invitation_preview`, `accept_invitation_token`, RLS and grants |
+| `supabase/migrations/20261204120000_signups_platform_roles_notices.sql` | Phase 9.5: platform roles `super_admin`/`platform_staff`, `pending_approval` membership status, `institutions.self_service_setup`, `students.jamb_registration_number`, `signup_requests`, `lecture_notices`, `approve_signup_request`, `reject_signup_request`, `post_lecture_notice`, `list_active_institutions`, `institution_can_self_serve`, `auth_can_read_lecture_notice`, setup guards, RLS and grants |
 
 Migrations are additive and idempotent where PostgreSQL allows (`create table if not exists`, `drop policy if exists`). Apply them with the Supabase CLI against a project or a local stack:
 
@@ -27,23 +28,26 @@ supabase db push
 - `auth.users` owns credentials and sessions. Supabase Auth is the only writer.
 - `public.profiles` holds display data, one row per auth user, created by the `on_auth_user_created` trigger. Users may edit only their own row.
 - `public.institution_memberships` is the **authoritative role record**. A user's role is never stored on `profiles`, so changing a role never requires touching identity data.
-- Role is scoped to an institution. `institution_id` is `NULL` only for `platform_admin`, enforced by `memberships_institution_required`.
-- A partial unique index (`memberships_one_platform_role`) allows at most one platform-admin membership per user.
+- Role is scoped to an institution. `institution_id` is `NULL` only for `super_admin` and `platform_staff`, enforced by `memberships_institution_required`.
+- A partial unique index (`memberships_one_platform_role`) allows at most one platform membership per user, whichever of the two platform roles it is.
+- `institutions.self_service_setup` (default `false`) decides whether the institution's own administrators may change its academic structure and facilities. Platform staff may always change them.
 - `faculty_id` and `department_id` narrow a membership to a scope; at most one may be set.
 
 ### Roles
 
 | Role | Tenant scope | Purpose |
 | --- | --- | --- |
-| `platform_admin` | All institutions | Platform provisioning and cross-tenant support |
-| `support_operator` | Read-only cross-tenant | Diagnose issues without changing academic data |
-| `institution_admin` | One institution | Institution configuration, members, billing |
+| `super_admin` | All institutions | Approves and provisions institutions, manages platform roles, runs setup for any tenant |
+| `platform_staff` | All institutions | Runs academic structure, sessions, facilities, timetable generation and rosters for any tenant |
+| `institution_admin` | One institution | Publishes timetables, approves workload, branding, billing, members; setup only when self-service is on |
 | `faculty_admin` | One faculty | Faculty-level academic and scheduling administration |
 | `department_admin` | One department | Department courses, groups and timetables |
 | `lecturer` | Own teaching | Personal timetable, workload, AI assistant |
 | `student` | Own enrolment | Personal timetable, AI assistant |
 
-Membership `status` (`invited`, `active`, `suspended`, `revoked`) is separate from role: only `active` memberships grant access. `accepted_at` records invitation acceptance.
+Membership `status` (`invited`, `active`, `pending_approval`, `suspended`, `revoked`) is separate from role: only `active` memberships grant access. `accepted_at` records invitation acceptance. `pending_approval` marks a sign-up claim that staff have not reviewed yet.
+
+Platform actors satisfy the tenant policies without a policy rewrite: for `super_admin` and `platform_staff`, `auth_role()` reports `institution_admin` and `auth_institution_ids()` reports every institution.
 
 ## 3. Helper functions
 
@@ -54,7 +58,8 @@ All helpers are `SECURITY DEFINER` with `search_path = public` so policies never
 | `auth_institution_ids()` | Active institution IDs for the current user |
 | `auth_role(institution)` | The caller's active role inside one institution |
 | `auth_department_ids(institution)` | Department scope IDs for the caller |
-| `is_platform_admin()` | Whether the caller holds an active platform membership |
+| `is_platform_admin()` | Whether the caller holds an active platform membership (either platform role) |
+| `auth_is_super_admin()` | Whether the caller is the active `super_admin` |
 
 Use `(select auth.uid())` in policies rather than a bare `auth.uid()` so PostgreSQL evaluates it once per statement.
 
@@ -111,7 +116,17 @@ RLS on `institution_invitations` allows select/insert/update/delete only to plat
 
 Email delivery uses Resend when `RESEND_API_KEY` is configured (`EMAIL_FROM` overrides the sender). Without a key the invitation is still created and the one-time link is returned to the inviter — the fallback is explicit in the UI, never a silent failure.
 
-### 4.3 Academic scopes (Phase 4)
+### 4.3 Sign-up, claims and setup ownership (Phase 9.5)
+
+- `public.signup_requests` holds unauthenticated applications: `institution`, `lecturer` and `student`. No table grants `anon` a read or write; the three `SECURITY DEFINER` commands are the only entry points and are granted to `anon`.
+- `approve_signup_request(uuid)` and `reject_signup_request(uuid)` are restricted to `manage_signups` holders (`super_admin`, `platform_staff`). Only the super admin may approve an `institution` request: it creates the tenant and makes the applicant its `institution_admin`.
+- A roster claim is matched on staff number, matriculation number or the institution-unique `students.jamb_registration_number`. Approval links the auth user and creates the membership; a claim never grants access before approval.
+- `guard_institution_setup` triggers run `SECURITY INVOKER` on the structural tables, so `current_user` is the API role. They refuse writes from an institution member when `self_service_setup` is false, and never block platform actors or migrations.
+- `post_lecture_notice(...)` is open to the lead lecturer of an offering and to department and institution administrators. A notice records a dated occurrence and never changes a published timetable; `auth_can_read_lecture_notice()` limits reads to that offering's students and staff.
+
+The UI follows the same rules: the academics and facilities screens read the flag from `getAuthContext().selfServiceSetup` and replace every create, edit, archive and import control with a notice when setup is platform-owned. `/platform/institutions/new` and the status controls redirect or hide for `platform_staff`.
+
+### 4.4 Academic scopes (Phase 4)
 
 Academic records repeat the tenant rule and add one level of role scope. Reads are open to every active member of the institution; writes go through `public.can_manage_academic_unit(p_institution, p_faculty, p_department)`:
 
@@ -128,9 +143,9 @@ DELETE is deliberately absent: no academic table has a DELETE policy, and `authe
 
 ## 5. Application session flow
 
-1. `src/proxy.ts` (Next.js 16 proxy convention, formerly middleware) calls `updateSession`, which asks Supabase Auth to revalidate the cookie and returns the user.
+1. `src/proxy.ts` (Next.js 16 proxy convention, formerly middleware) calls `updateSession`, which asks Supabase Auth to revalidate the cookie and returns the user. Approved sign-ups land on `/onboarding`, which forwards them to `/platform` or their workspace.
 2. Unauthenticated requests to `/institution`, `/platform`, `/lecturer`, `/student` or `/no-access` are redirected to `/sign-in?next=…`.
-3. Authenticated requests to `/sign-in` or `/forgot-password` are redirected to `/institution`.
+3. Authenticated requests to `/sign-in` or `/forgot-password` are redirected to `/onboarding`.
 4. `requireUser()` resolves the user; `requireMember()` additionally requires an active membership and redirects membership-less users to `/no-access`; `requireCapability()` guards a specific permission.
 5. `getAuthContext()` loads all active memberships with their institution, selects the primary membership, and derives capabilities from `ROLE_CAPABILITIES`.
 
@@ -142,6 +157,8 @@ The proxy refreshes cookies but never authorises data access on its own: RLS rem
 | --- | --- |
 | `/` | Public landing page |
 | `/sign-in`, `/forgot-password`, `/reset-password` | Public (redirect away when signed in) |
+| `/sign-up`, `/sign-up/institution`, `/sign-up/lecturer`, `/sign-up/student` | Public applications and roster claims |
+| `/onboarding` | Signed in; shows the review state of the applicant's request |
 | `/auth/callback`, `/auth/confirm` | Public route handlers that establish a session from an email link |
 | `/institution` | Active member of an institution |
 | `/no-access` | Signed in, no active membership |
@@ -195,3 +212,4 @@ Verified on PostgreSQL 16.15: all four migrations apply with `ON_ERROR_STOP=1`, 
 | 1.1 | 2026-11-24 | Engineering | Removed membership policy recursion via `accept_invitation`; added isolation tests and disposable-Postgres verification |
 | 1.2 | 2026-11-25 | Engineering | Added Phase 3 invitation tokens, activity trail, status guard and their isolation suite |
 | 1.3 | 2026-11-25 | Engineering | Added Phase 4 academic write scopes, composite tenant keys, archive-only removal and the academic suite |
+| 1.4 | 2026-12-10 | Engineering | Phase 9.5: `super_admin`/`platform_staff` split, `pending_approval`, sign-up requests and claims, JAMB identity, self-service setup guard, lecture notices, and matching UI gates |

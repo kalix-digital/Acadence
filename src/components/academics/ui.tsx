@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { Archive, ArchiveRestore, Pencil, Search } from "lucide-react";
 import { archiveAcademicRecordAction } from "@/app/institution/academics/actions";
+import { useSetupMode } from "@/components/setup/setup-mode";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -132,6 +135,7 @@ export function AcademicTable({
   editParam?: string;
 }) {
   const basePath = ACADEMIC_ENTITIES[entity].path;
+  const { canConfigure } = useSetupMode();
 
   return (
     <Table>
@@ -140,7 +144,7 @@ export function AcademicTable({
           {columns.map((column) => (
             <TableHead key={column}>{column}</TableHead>
           ))}
-          <TableHead className="text-right">Actions</TableHead>
+          {canConfigure && <TableHead className="text-right">Actions</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -151,6 +155,7 @@ export function AcademicTable({
                 {cell}
               </TableCell>
             ))}
+            {canConfigure && (
             <TableCell className="text-right">
               <div className="flex items-center justify-end gap-1">
                 {row.archived && (
@@ -178,6 +183,7 @@ export function AcademicTable({
                 </form>
               </div>
             </TableCell>
+            )}
           </TableRow>
         ))}
       </TableBody>

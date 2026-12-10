@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requirePlatformAdmin } from "@/lib/auth/require";
+import { requirePlatformAdmin, requirePlatformSuperAdmin } from "@/lib/auth/require";
 import type { FormState } from "@/lib/forms";
 import { issueInvitation } from "@/lib/institutions/invitations";
 import {
@@ -23,7 +23,7 @@ export async function createInstitutionAction(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const context = await requirePlatformAdmin();
+  const context = await requirePlatformSuperAdmin();
   const parsed = parseInstitutionProfile(formData);
 
   if (!parsed.ok) {
@@ -71,7 +71,7 @@ export async function createInstitutionAction(
 }
 
 export async function changeInstitutionStatusAction(formData: FormData) {
-  await requirePlatformAdmin();
+  await requirePlatformSuperAdmin();
 
   const institutionId = String(formData.get("institutionId") ?? "");
   const status = String(formData.get("status") ?? "") as InstitutionStatus;
@@ -97,6 +97,33 @@ export async function changeInstitutionStatusAction(formData: FormData) {
   }
 
   redirect(`/platform/institutions/${institutionId}?updated=status`);
+}
+
+export async function setSelfServiceSetupAction(formData: FormData) {
+  await requirePlatformAdmin();
+
+  const institutionId = String(formData.get("institutionId") ?? "");
+  const enabled = String(formData.get("selfServiceSetup") ?? "") === "on";
+
+  if (!institutionId) {
+    redirect("/platform/institutions?error=Choose%20an%20institution.");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("institutions")
+    .update({ self_service_setup: enabled })
+    .eq("id", institutionId);
+
+  revalidatePath(`/platform/institutions/${institutionId}`);
+
+  if (error) {
+    redirect(
+      `/platform/institutions/${institutionId}?error=${encodeURIComponent("The setup flag could not be changed.")}`,
+    );
+  }
+
+  redirect(`/platform/institutions/${institutionId}?updated=setup`);
 }
 
 export async function inviteInstitutionAdminAction(

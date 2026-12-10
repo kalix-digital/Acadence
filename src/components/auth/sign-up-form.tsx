@@ -1,0 +1,244 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { Loader2 } from "lucide-react";
+import { signUpAction, type SignUpState } from "@/app/(auth)/sign-up/actions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { INSTITUTION_TYPES } from "@/types/database";
+
+const initialState: SignUpState = { status: "idle" };
+
+const selectClass =
+  "h-10 w-full rounded-xl border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
+
+export type SignUpKind = "institution" | "lecturer" | "student";
+
+const COPY: Record<SignUpKind, { heading: string; blurb: string; submit: string }> = {
+  institution: {
+    heading: "Register your institution",
+    blurb:
+      "Tell us who you are. A platform super admin approves the institution before it goes live, then the Acadence team sets up your structure.",
+    submit: "Apply for an institution account",
+  },
+  lecturer: {
+    heading: "Lecturer sign-up",
+    blurb:
+      "Your staff number must already be on your institution's roster. You will be linked once the institution approves the claim.",
+    submit: "Request lecturer access",
+  },
+  student: {
+    heading: "Student sign-up",
+    blurb:
+      "Use the matriculation number on your student record. If it is not there yet, give your JAMB registration number instead.",
+    submit: "Request student access",
+  },
+};
+
+function Field({
+  htmlFor,
+  label,
+  hint,
+  error,
+  children,
+}: {
+  htmlFor: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className="text-sm font-medium">
+        {label}
+      </label>
+      {children}
+      {hint && !error && <p className="text-[0.7rem] text-muted-foreground">{hint}</p>}
+      {error && <p className="text-[0.7rem] text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+export function SignUpForm({
+  kind,
+  configured,
+  institutions,
+}: {
+  kind: SignUpKind;
+  configured: boolean;
+  institutions: { id: string; name: string }[];
+}) {
+  const [state, formAction, pending] = useActionState(signUpAction, initialState);
+  const copy = COPY[kind];
+  const errors = state.fieldErrors ?? {};
+
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold tracking-tight">{copy.heading}</h1>
+      <p className="mt-1.5 text-sm text-muted-foreground">{copy.blurb}</p>
+
+      <form action={formAction} className="mt-7 space-y-4">
+        <input type="hidden" name="kind" value={kind} />
+
+        <Field htmlFor="fullName" label="Full name" error={errors.fullName}>
+          <Input id="fullName" name="fullName" autoComplete="name" required className="h-10 rounded-xl" />
+        </Field>
+
+        <Field
+          htmlFor="email"
+          label="Personal email address"
+          hint="This is your login. It does not have to be a school address."
+          error={errors.email}
+        >
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            className="h-10 rounded-xl"
+          />
+        </Field>
+
+        <Field
+          htmlFor="password"
+          label="Password"
+          hint="At least 10 characters."
+          error={errors.password}
+        >
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            required
+            className="h-10 rounded-xl"
+          />
+        </Field>
+
+        {kind === "institution" ? (
+          <>
+            <Field htmlFor="institutionName" label="Institution name" error={errors.institutionName}>
+              <Input id="institutionName" name="institutionName" required className="h-10 rounded-xl" />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                htmlFor="institutionSlug"
+                label="Short address"
+                hint="Optional; we derive it from the name."
+                error={errors.institutionSlug}
+              >
+                <Input
+                  id="institutionSlug"
+                  name="institutionSlug"
+                  placeholder="unilag"
+                  className="h-10 rounded-xl font-mono text-sm"
+                />
+              </Field>
+              <Field htmlFor="institutionType" label="Type" error={errors.institutionType}>
+                <select id="institutionType" name="institutionType" className={selectClass} defaultValue="university">
+                  {INSTITUTION_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type.charAt(0).toUpperCase() + type.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <Field htmlFor="phone" label="Phone" hint="Optional.">
+              <Input id="phone" name="phone" type="tel" className="h-10 rounded-xl" />
+            </Field>
+          </>
+        ) : (
+          <>
+            <Field htmlFor="institutionId" label="Institution" error={errors.institutionId}>
+              <select id="institutionId" name="institutionId" required className={selectClass} defaultValue="">
+                <option value="" disabled>
+                  Choose your institution
+                </option>
+                {institutions.map((institution) => (
+                  <option key={institution.id} value={institution.id}>
+                    {institution.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+
+            <Field
+              htmlFor="identifier"
+              label={kind === "student" ? "Matriculation number" : "Staff number"}
+              hint="Exactly as it appears on your institution's roster."
+              error={errors.identifier}
+            >
+              <Input
+                id="identifier"
+                name="identifier"
+                required
+                className="h-10 rounded-xl font-mono text-sm uppercase"
+              />
+            </Field>
+
+            {kind === "student" && (
+              <Field
+                htmlFor="alternateIdentifier"
+                label="JAMB registration number"
+                hint="Only needed if your matriculation number is not on the roster yet."
+                error={errors.alternateIdentifier}
+              >
+                <Input
+                  id="alternateIdentifier"
+                  name="alternateIdentifier"
+                  className="h-10 rounded-xl font-mono text-sm uppercase"
+                />
+              </Field>
+            )}
+          </>
+        )}
+
+        {state.status === "error" && state.message && (
+          <p
+            role="alert"
+            className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            {state.message}
+          </p>
+        )}
+
+        {state.status === "success" && state.message && (
+          <p
+            role="status"
+            className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300"
+          >
+            {state.message}
+          </p>
+        )}
+
+        <Button type="submit" disabled={pending || !configured} className="h-10 w-full rounded-xl">
+          {pending && <Loader2 className="animate-spin" />}
+          {copy.submit}
+        </Button>
+
+        {!configured && (
+          <p className="rounded-xl border border-chart-5/30 bg-chart-5/10 px-3 py-2 text-xs text-chart-5">
+            Supabase is not configured. Add your project URL and anon key to
+            <span className="font-mono"> .env.local</span> to enable sign-up.
+          </p>
+        )}
+      </form>
+
+      <p className="mt-6 text-xs text-muted-foreground">
+        Already have an account?{" "}
+        <Link href="/sign-in" className="underline-offset-4 hover:text-foreground hover:underline">
+          Sign in
+        </Link>
+        . Another kind of account?{" "}
+        <Link href="/sign-up" className="underline-offset-4 hover:text-foreground hover:underline">
+          Choose again
+        </Link>
+        .
+      </p>
+    </div>
+  );
+}

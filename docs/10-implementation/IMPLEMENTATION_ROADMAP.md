@@ -1,6 +1,6 @@
 # Acadence — Technical Implementation Roadmap
 
-> **Document ID:** IMP-001 · **Version:** 2.3 · **Status:** Active · **Date:** 2026-12-02 · **Owner:** Engineering Lead
+> **Document ID:** IMP-001 · **Version:** 2.4 · **Status:** Active · **Date:** 2026-12-07 · **Owner:** Engineering Lead
 > **Related:** [SRS](../03-requirements/SRS.md) · [Architecture](../04-architecture/SYSTEM_ARCHITECTURE.md) · [Testing](../09-testing/TESTING_STRATEGY.md) · [Screen Inventory](../07-ui-ux/SCREEN_INVENTORY.md)
 
 ## 1. Delivery rules
@@ -25,6 +25,7 @@
 | 7 | Conflict detection | **Complete** (awaiting approval; hosted verification pending) | All conflict kinds, severity, explanations, publication block, concurrency safety |
 | 8 | Timetable generation | **Complete** (awaiting approval; hosted verification pending) | Feasible drafts from constraints, unsatisfiable reporting, cancellable runs |
 | 9 | Lecturer workload | **Complete** (awaiting approval; hosted verification pending) | Derived hours, limits, warnings, reports, approvals |
+| 9.5 | Sign-up, platform roles & lecture notices | **Complete** (awaiting approval; hosted verification pending) | Institution/lecturer/student sign-up with review, matric/JAMB identity, super-admin/platform-staff tiers, exclusive setup with self-service opt-in, per-occurrence lecture notices |
 | 10 | Academic calendar | Not started | Calendar CRUD, scheduling exclusions, ICS |
 | 11 | Notifications | Not started | In-app + email, preferences, tenant-safe recipients |
 | 12 | Attendance | Not started | Records, import, corrections, history, statistics |
@@ -420,6 +421,40 @@
 - `npm run build` — pass; `/institution/workloads` and `/lecturer/workload` build.
 - Not verified: no hosted Supabase project, so the screens have not been exercised signed in.
 
+## 5.8 Phase 9.5 report (delivered)
+
+| Item | Decision |
+| --- | --- |
+| Scope | Public sign-up with approval, the platform role split, the 70% shift of setup work, and lecture hold/cancel notices. |
+| OQ-060 | Open sign-up for lecturers and students; institutions apply and are activated by a super admin. Invitations stay as an alternative. |
+| OQ-061 | Matric number identifies a student; JAMB number is the fallback. `students.jamb_registration_number` is nullable and unique per institution. |
+| OQ-062 | Personal email is the credential; the roster identifier is evidence for the claim, never a username. |
+| OQ-063 | Sign-up creates a pending request; staff approval matches it to the roster and links the account. |
+| OQ-064 | `super_admin` above `platform_staff`; platform memberships carry no institution. |
+| OQ-065 | Platform staff run structure, sessions, facilities, generation/conflict triage and roster imports; the institution keeps publishing, workload approval, branding/billing, its own members, roster corrections and read-only access. |
+| OQ-066 | Setup is exclusive to platform staff; `institutions.self_service_setup` is the opt-in flag and a trigger enforces it. |
+| OQ-067 | Platform staff open any tenant from the platform institution screen; every row is still decided by RLS. |
+| OQ-068 | Platform actions are attributed in the tenant's activity trail; no impersonation is introduced. |
+| OQ-070 … OQ-075 | Notices are per dated occurrence, separate from the published version, restricted to the class audience, validated against weekday and teaching window, and shown in-app. |
+| OQ-079 | Delivered as Phase 9.5, before Phase 10, in one change set. |
+
+**Implemented**
+
+- **Migration** `20261204120000_signups_platform_roles_notices.sql`: renames the platform roles, splits them into two tiers, adds `self_service_setup`, `students.jamb_registration_number`, `signup_requests`, `lecture_notices`, the approval commands, the setup guard and its triggers, and the notice audience helper.
+- **Approval commands.** `approve_signup_request` creates a tenant (super admin only) or links a roster record and membership (institution admin or platform staff); `reject_signup_request` records the note. Both coalesce the role check to `false`, so a non-member can never fall through a NULL guard.
+- **Platform scope.** `auth_institution_ids()` and `auth_role()` treat platform actors as tenant administrators for every existing policy; `is_platform_actor()` and `is_platform_super_admin()` split the tiers. The Phase 2 membership constraint and unique index now cover both platform roles.
+- **Screens.** `/sign-up` with institution, lecturer and student forms (the institution and personal-email credentials, roster identifier, optional JAMB fallback), `/onboarding` status page, `/platform/signups` review queue, `/institution/claims` review queue, `/student` dashboard with lecture notices, notices on `/student/timetable`, and the posting form on `/lecturer/timetable`. Platform institution screens gain “Open this tenant” and the self-service toggle.
+- **Capabilities and navigation.** `approve_institutions`, `manage_signups`, `import_roster` and `post_lecture_notice` were added; platform staff hold the tenant setup capabilities; institution admins keep publish, workload, branding, members and read-only; sign-up queues appear in both navigations.
+- **JAMB identity.** The student form, CSV import (`jamb_registration_number` column and aliases), validation and duplicate message now carry the fallback identifier.
+
+**Verification performed**
+
+- `bash scripts/db-test.sh` — pass. All eleven migrations apply and all ten suites pass, including the new `signups_and_notices.sql`: metadata → pending request, claimant-only visibility, super-admin-only institution approval, lecturer claim by staff number, student claim by JAMB fallback, cross-tenant refusal, the setup gate with its opt-in flag, platform-staff tenant access, and notice author/audience/date rules with the published entry unchanged.
+- `npm run test:conflicts`, `npm run test:workloads`, `npm run test:scheduling` — pass.
+- `npm run lint` — pass, no warnings.
+- `npm run build` — pass; `/sign-up/*`, `/onboarding`, `/platform/signups`, `/institution/claims` and `/student` are in the route table.
+- Not verified: no hosted Supabase project, so none of the new screens has been exercised signed in, and no email was sent. Invitation email still needs a live Resend key.
+
 ## 6. Project structure
 
 ```
@@ -429,14 +464,15 @@ acadence/
 ├── src/
 │   ├── app/
 │   │   ├── (public)/           public landing page
-│   │   ├── (auth)/             sign-in, forgot/reset password, auth actions
+│   │   ├── (auth)/             sign-in, sign-up (institution/lecturer/student), reset, auth actions
 │   │   ├── auth/               callback + confirm route handlers
 │   │   ├── institution/        dashboard, members/invitations, settings,
 │   │   │                       academics/ (campuses, faculties, departments,
 │   │   │                       sessions, programmes, courses, curriculum)
 │   │   ├── invite/[token]/     public invitation acceptance
 │   │   ├── no-access/          signed-in account without a membership
-│   │   ├── platform/           platform overview, institutions, provisioning
+│   │   ├── platform/           platform overview, institutions, provisioning, sign-up queue
+│   │   ├── onboarding/         application status for a signed-in applicant
 │   │   ├── lecturer/           planned (guarded)
 │   │   ├── student/            planned (guarded)
 │   │   └── api/v1/             planned: integrations and webhooks
@@ -493,6 +529,7 @@ acadence/
 | 7 | FR-CONF-001…010 | conflict report, publish dialog |
 | 8 | FR-GEN-001…006 | `/institution/timetables/generate`, `/institution/timetables/generate/[runId]` |
 | 9 | FR-WL-001…004 | `/institution/workloads`, `/lecturer/workload` |
+| 9.5 | FR-AUTH-011…014, FR-INST-011…013, FR-NOT-001…004 | `/sign-up*`, `/onboarding`, `/platform/signups`, `/institution/claims`, `/student`, `/lecturer/timetable` |
 | 10–12 | FR-CAL, FR-NOT, FR-ATT | `/shared/calendar`, notifications, attendance |
 | 13–14 | FR-AI-*, FR-DOC-* | `/student/study`, document history |
 | 15–16 | FR-AN-*, FR-SUB-* | `/shared/analytics`, `/platform/plans` |
@@ -514,4 +551,5 @@ acadence/
 | 2.0 | 2026-11-29 | Engineering | Phase 7 conflict engine, severity tiers, explanations, ranked suggestions, lecturer availability, stored reports and serialised publication reported complete pending approval |
 | 2.1 | 2026-11-29 | Engineering | Change-request approval now validates and stores its conflict report before publishing, and refuses a report-free or stale approval |
 | 2.2 | 2026-12-02 | Engineering | Phase 8 timetable generation: pure deterministic engine, resumable runs, immutable input/seed/result snapshots, new scoped drafts, unplaced-offering publication guard, generation screens and tests reported complete pending approval |
+| 2.4 | 2026-12-07 | Engineering | Phase 9.5 sign-up, platform role tiers, the 70% setup shift, student identity by matric/JAMB with personal-email login, the self-service setup flag and per-occurrence lecture notices reported complete pending approval |
 | 2.3 | 2026-12-02 | Engineering | Phase 9 lecturer workload: contact hours from the published timetable, manual non-teaching hours, three-scope limits, department submission with institution approval, approval snapshot, conflict-engine integration, workload screens and tests reported complete pending approval |

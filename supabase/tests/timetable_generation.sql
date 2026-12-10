@@ -29,6 +29,10 @@ insert into public.institutions (id, name, slug, status) values
   ('d0e00000-0000-4000-8000-000000000001', 'Delta University', 'delta-university', 'active'),
   ('d0e00000-0000-4000-8000-000000000002', 'Omega College', 'omega-college', 'active');
 
+-- Phase 9.5: setup is platform-owned by default; these tests exercise the
+-- institution administrator path, so they opt into self-service first.
+update public.institutions set self_service_setup = true;
+
 insert into public.campuses (id, institution_id, name, code) values
   ('d0e00000-0000-4000-8000-0000000000b1', 'd0e00000-0000-4000-8000-000000000001', 'Main campus', 'DELTA-MAIN');
 

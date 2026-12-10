@@ -25,6 +25,10 @@ insert into public.institutions (id, name, slug, status) values
   ('88888888-8888-8888-8888-888888888888', 'Theta University', 'theta-university', 'active'),
   ('99999999-9999-9999-9999-999999999999', 'Iota College',     'iota-college',     'active');
 
+-- Phase 9.5: setup is platform-owned by default; these tests exercise the
+-- institution administrator path, so they opt into self-service first.
+update public.institutions set self_service_setup = true;
+
 insert into public.faculties (id, institution_id, name, code) values
   ('f1000000-0000-0000-0000-000000000001', '88888888-8888-8888-8888-888888888888', 'Faculty of Science', 'SCI'),
   ('f1000000-0000-0000-0000-000000000002', '88888888-8888-8888-8888-888888888888', 'Faculty of Arts', 'ART'),
@@ -92,7 +96,7 @@ insert into public.institution_memberships (institution_id, user_id, role, statu
    'lecturer', 'active', null, null, now()),
   ('99999999-9999-9999-9999-999999999999', 'dddddddd-0000-0000-0000-000000000005',
    'institution_admin', 'active', null, null, now()),
-  (null, 'dddddddd-0000-0000-0000-000000000006', 'platform_admin', 'active', null, null, now());
+  (null, 'dddddddd-0000-0000-0000-000000000006', 'super_admin', 'active', null, null, now());
 
 -- ---------------------------------------------------------------------------
 -- Institution administrator: roster records before accounts exist

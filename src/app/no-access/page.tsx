@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Building2, Mail, ShieldAlert } from "lucide-react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Button } from "@/components/ui/button";
-import { ROLE_LABELS } from "@/lib/auth/capabilities";
+import { isPlatformRole, ROLE_LABELS } from "@/lib/auth/capabilities";
 import { requireUser } from "@/lib/auth/require";
 
 export const metadata: Metadata = { title: "No institution access" };
@@ -13,8 +13,11 @@ export const dynamic = "force-dynamic";
 export default async function NoAccessPage() {
   const context = await requireUser();
 
-  if (context.membership) {
+  if (context.membership?.institutionId) {
     redirect("/institution");
+  }
+  if (isPlatformRole(context.role)) {
+    redirect("/platform");
   }
 
   return (
@@ -30,8 +33,10 @@ export default async function NoAccessPage() {
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           You are signed in as{" "}
           <span className="font-medium text-foreground">{context.user.email}</span>,
-          but this account has no active membership. Acadence accounts are created by
-          an institution administrator, so nothing is visible until one exists.
+          but this account has no active membership yet. Lecturers and students can
+          apply from the sign-up page; an institution may apply and is activated by
+          the Acadence platform team. Either way, nothing is visible until access is
+          approved.
         </p>
 
         <div className="mt-6 space-y-3">
@@ -45,6 +50,19 @@ export default async function NoAccessPage() {
               </p>
             </div>
           </div>
+          <Link
+            href="/onboarding"
+            className="flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 transition-colors hover:border-primary/60"
+          >
+            <Building2 className="mt-0.5 size-4 shrink-0 text-primary" />
+            <div>
+              <p className="text-sm font-medium">Check your application</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Sign-up requests and their review status are listed on your onboarding
+                page. Apply there if you have not started yet.
+              </p>
+            </div>
+          </Link>
           <div className="flex items-start gap-3 rounded-xl border border-border/70 bg-muted/20 p-4">
             <Building2 className="mt-0.5 size-4 shrink-0 text-primary" />
             <div>

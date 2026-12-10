@@ -81,3 +81,6 @@ echo "running timetable generation tests"
 
 echo "running workload tests"
 "${PSQL[@]}" -d "$DB" -f supabase/tests/workloads.sql
+
+echo "running sign-up, platform role and notice tests"
+"${PSQL[@]}" -d "$DB" -f supabase/tests/signups_and_notices.sql

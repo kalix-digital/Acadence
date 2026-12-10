@@ -2,6 +2,10 @@
 
 import { useActionState } from "react";
 import { importRecordsAction } from "@/app/institution/academics/actions";
+import {
+  SetupLockedNotice,
+  useSetupMode,
+} from "@/components/setup/setup-mode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,6 +22,9 @@ import { IDLE_IMPORT_STATE } from "@/lib/academics/import";
  */
 export function ImportPanel({ entity }: { entity: ImportableEntity }) {
   const [state, formAction] = useActionState(importRecordsAction, IDLE_IMPORT_STATE);
+  const { canConfigure } = useSetupMode();
+  if (!canConfigure) return <SetupLockedNotice />;
+
   const columns = entity === "student" ? STUDENT_IMPORT_COLUMNS : LECTURER_IMPORT_COLUMNS;
   const noun = entity === "student" ? "students" : "lecturers";
   const preview = state.preview;

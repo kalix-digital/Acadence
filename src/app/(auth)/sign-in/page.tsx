@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SignInForm } from "@/app/(auth)/sign-in/sign-in-form";
 import { isSupabaseConfigured } from "@/config/env";
 
@@ -7,7 +8,7 @@ export const metadata: Metadata = { title: "Sign in" };
 function safeNext(value: string | string[] | undefined) {
   const candidate = Array.isArray(value) ? value[0] : value;
   if (!candidate || !candidate.startsWith("/") || candidate.startsWith("//")) {
-    return "/institution";
+    return "/onboarding";
   }
   return candidate;
 }
@@ -23,7 +24,8 @@ export default async function SignInPage({
     <div>
       <h1 className="text-2xl font-semibold tracking-tight">Sign in to Acadence</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Use the institutional account issued by your administrator.
+        Use your personal email address. Students and lecturers may sign up with their roster
+        identifier; institutions are activated after platform approval.
       </p>
 
       {params.error === "link" && (
@@ -39,9 +41,19 @@ export default async function SignInPage({
         <SignInForm next={safeNext(params.next)} configured={isSupabaseConfigured} />
       </div>
 
-      <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
-        Your role and institution are assigned by an administrator. Signed in with
-        no membership yet? Sign in and you will be guided to request access.
+      <p className="mt-6 text-sm">
+        New to Acadence?{" "}
+        <Link
+          href="/sign-up"
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
+          Create an account
+        </Link>
+      </p>
+
+      <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+        Your role and institution are confirmed after review. Signed in with no membership
+        yet? You will see your application status instead of an empty dashboard.
       </p>
     </div>
   );

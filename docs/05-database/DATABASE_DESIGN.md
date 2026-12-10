@@ -1,6 +1,6 @@
 # Acadence — Database Design
 
-> **Document ID:** DBD-001 · **Version:** 1.6 · **Status:** Approved for migration authoring · **Date:** 2026-11-29 · **Owner:** Database Architecture
+> **Document ID:** DBD-001 · **Version:** 1.7 · **Status:** Implemented through Phase 9.5 · **Date:** 2026-12-07 · **Owner:** Database Architecture
 > **Related:** [Architecture](../04-architecture/SYSTEM_ARCHITECTURE.md) · [SRS](../03-requirements/SRS.md) · [API](../06-api/API_SPECIFICATION.md) · [ADR-003](../13-adr/ADR-003-rls-multi-tenancy.md)
 
 ## 1. Principles
@@ -18,8 +18,8 @@
 | Type | Values |
 | --- | --- |
 | `institution_status` | `pending`, `active`, `suspended`, `archived` |
-| `membership_role` | `platform_admin`, `support_operator`, `institution_admin`, `faculty_admin`, `department_admin`, `lecturer`, `student` |
-| `membership_status` | `invited`, `active`, `suspended`, `revoked` |
+| `membership_role` | `super_admin`, `platform_staff`, `institution_admin`, `faculty_admin`, `department_admin`, `lecturer`, `student` |
+| `membership_status` | `invited`, `pending_approval`, `active`, `suspended`, `revoked` |
 | `room_type` | `classroom`, `lecture_hall`, `laboratory`, `studio`, `seminar` (identical to `courses.required_room_type`) |
 | `booking_status` | `confirmed`, `cancelled` |
 | `timetable_status` | `draft`, `validated`, `published`, `superseded`, `archived` |
@@ -170,6 +170,45 @@ erDiagram
 | `payments` | `id`, `institution_id`, `subscription_id`, `provider`, `provider_reference`, `amount`, `currency`, `status`, `paid_at`, `period_start`, `period_end` | `unique (provider, provider_reference)` |
 | `ai_credit_ledger` | `id`, `institution_id`, `delta`, `reason`, `reference_id`, `balance_after`, `created_at` | Append-only; `balance_after` maintained by a transactional function |
 | `audit_logs` | `id`, `institution_id`, `actor_user_id`, `action`, `entity_type`, `entity_id`, `before jsonb`, `after jsonb`, `request_id`, `created_at` | Append-only; no update/delete policy |
+
+### 4.7 Sign-up, platform roles and lecture notices (Phase 9.5)
+
+| Table | Key columns | Constraints |
+| --- | --- | --- |
+| `signup_requests` | `id`, `user_id`, `email`, `kind` (`institution/lecturer/student`), `status` (`pending/approved/rejected/cancelled`), `institution_id`, `identifier`, `alternate_identifier`, `institution_name`, `institution_slug`, `review_note`, `reviewed_by`, `reviewed_at` | One open request per `(user, kind, institution)`; a new-institution request carries a name and receives `institution_id` only on approval; created by `handle_new_user` from form metadata; no INSERT/UPDATE grant, so approval is a definer command (OQ-063, OQ-077) |
+| `lecture_notices` | `id`, `institution_id`, `entry_id`, `occurrence_date`, `status` (`holds/cancelled`), `message`, `created_by` | `unique (entry_id, occurrence_date)`; composite FK to `timetable_entries`; never writes the version, so a cancellation cannot alter the published snapshot (OQ-070, OQ-071) |
+
+**New columns.** `institutions.self_service_setup boolean NOT NULL DEFAULT false`
+(the setup opt-in, OQ-066) and `students.jamb_registration_number text`
+(nullable; unique per institution on `upper(...)`, OQ-061). A student is still
+identified by `matric_number` first.
+
+**Commands.**
+
+- `approve_signup_request(request, note)` — super admin only for an institution
+  request (creates the tenant, settings and an active `institution_admin`
+  membership); institution admin or platform staff for a roster claim (matches
+  staff number, or matric then JAMB, links `user_id`, creates the membership).
+  An unmatched claim raises `P0002` with a readable message.
+- `reject_signup_request(request, note)` — same authorization, records the note.
+- `post_lecture_notice(entry, date, status, message)` — the lead lecturer,
+  scoped admins or platform staff; the date must be the entry's weekday and
+  inside the semester teaching window; reposting replaces the notice and writes
+  `notice.posted` to the institution trail.
+- `list_active_institutions()` — anonymous read of id/name/slug for the sign-up
+  form, and nothing else about the tenant.
+
+**Setup guard.** `guard_institution_setup` is attached to the structural tables
+(campuses, faculties, departments, sessions, semesters, programmes, courses,
+curriculum, buildings, rooms, features, availability, bookings and scheduling
+runs). A tenant administrator write is refused with `42501` while
+`self_service_setup` is off; platform actors always pass, and migrations or
+fixtures writing as the table owner are not gated.
+
+**Notice audience.** `auth_can_read_lecture_notice(institution, entry)` allows
+platform actors, institution/faculty/department admins, the teaching lecturer
+or a lead lecturer on its offering, and students in the entry's group or a group
+linked to its offering.
 | `job_queue` | `id`, `institution_id`, `kind`, `payload jsonb`, `status`, `attempts`, `job_key`, `checkpoint jsonb`, `last_error`, `locked_at` | `unique (job_key)` for idempotency |
 
 ## 5. Integrity under concurrency
@@ -279,17 +318,30 @@ as $$
     and department_id is not null;
 $$;
 
-create or replace function public.is_platform_admin()
+create or replace function public.is_platform_actor()
 returns boolean
 language sql stable security definer set search_path = public
 as $$
   select exists (
     select 1 from institution_memberships
-    where user_id = auth.uid() and role = 'platform_admin' and status = 'active'
+    where user_id = (select auth.uid())
+      and role in ('super_admin', 'platform_staff')
+      and status = 'active'
       and institution_id is null
   );
 $$;
+
+-- The Phase 2 name is retained because dozens of policies call it; it now
+-- means "any platform actor". is_platform_super_admin() is the tighter check.
+create or replace function public.is_platform_admin()
+returns boolean language sql stable security definer set search_path = public
+as $$ select public.is_platform_actor(); $$;
 ```
+
+Platform actors are treated as tenant administrators by `auth_role()` and see
+every institution through `auth_institution_ids()`. That keeps every existing
+tenant policy valid without rewriting it, and the activity trail records the
+actor's real user id for each tenant write.
 
 ### 7.2 Policy patterns
 

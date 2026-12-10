@@ -26,6 +26,10 @@ insert into public.institutions (id, name, slug, status) values
   ('11111111-1111-1111-1111-111111111111', 'Alpha University', 'alpha-university', 'active'),
   ('22222222-2222-2222-2222-222222222222', 'Beta Polytechnic', 'beta-polytechnic', 'active');
 
+-- Phase 9.5: setup is platform-owned by default; these tests exercise the
+-- institution administrator path, so they opt into self-service first.
+update public.institutions set self_service_setup = true;
+
 insert into public.institution_memberships
   (institution_id, user_id, role, status, invited_email)
 values
@@ -33,7 +37,7 @@ values
   ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-0000-0000-0000-000000000003', 'lecturer',          'active', null),
   ('22222222-2222-2222-2222-222222222222', 'aaaaaaaa-0000-0000-0000-000000000002', 'institution_admin', 'active', null),
   ('22222222-2222-2222-2222-222222222222', 'aaaaaaaa-0000-0000-0000-000000000004', 'student',           'active', null),
-  (null,                                    'aaaaaaaa-0000-0000-0000-000000000006', 'platform_admin',    'active', null),
+  (null,                                    'aaaaaaaa-0000-0000-0000-000000000006', 'super_admin',    'active', null),
   ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-0000-0000-0000-000000000005', 'lecturer',          'invited', 'outsider@example.test');
 
 select test.assert((select count(*) from public.institutions) = 2, 'seed: two institutions');
@@ -123,8 +127,8 @@ $$;
 do $$
 begin
   insert into public.institution_memberships (institution_id, user_id, role, status)
-  values ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-0000-0000-0000-000000000006', 'platform_admin', 'active');
-  raise exception 'FAIL: admin A granted platform_admin inside Alpha';
+  values ('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-0000-0000-0000-000000000006', 'super_admin', 'active');
+  raise exception 'FAIL: admin A granted super_admin inside Alpha';
 exception
   when insufficient_privilege or check_violation then null;
 end;
@@ -132,9 +136,9 @@ $$;
 
 do $$
 begin
-  update public.institution_memberships set role = 'platform_admin'
+  update public.institution_memberships set role = 'super_admin'
   where user_id = 'aaaaaaaa-0000-0000-0000-000000000003';
-  raise exception 'FAIL: admin A escalated a lecturer to platform_admin';
+  raise exception 'FAIL: admin A escalated a lecturer to super_admin';
 exception
   when insufficient_privilege or check_violation then null;
 end;

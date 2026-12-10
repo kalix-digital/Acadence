@@ -20,10 +20,14 @@ import {
 } from "@/components/ui/table";
 import { formatDate } from "@/lib/format";
 import { listInstitutions } from "@/lib/institutions/data";
+import { requirePlatformAdmin } from "@/lib/auth/require";
 
 export const metadata: Metadata = { title: "Institutions" };
 
 export default async function PlatformInstitutionsPage() {
+  const context = await requirePlatformAdmin();
+  // Provisioning an institution is super-admin work; hide the control otherwise.
+  const canProvision = context.capabilities.includes("approve_institutions");
   const institutions = await listInstitutions();
 
   return (
@@ -37,15 +41,18 @@ export default async function PlatformInstitutionsPage() {
             Institutions
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Provision tenants, control their status and assign the first
-            administrators.
+            {canProvision
+              ? "Provision tenants, control their status and assign the first administrators."
+              : "Open a tenant, review its members and manage its setup policy."}
           </p>
         </div>
-        <Button asChild className="h-9 rounded-xl">
-          <Link href="/platform/institutions/new">
-            <Plus /> Provision institution
-          </Link>
-        </Button>
+        {canProvision && (
+          <Button asChild className="h-9 rounded-xl">
+            <Link href="/platform/institutions/new">
+              <Plus /> Provision institution
+            </Link>
+          </Button>
+        )}
       </div>
 
       <Card>
@@ -61,11 +68,14 @@ export default async function PlatformInstitutionsPage() {
             <div className="rounded-xl border border-dashed border-border px-4 py-10 text-center">
               <p className="text-sm font-medium">No institutions yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Provision one, then invite its institution administrator.
+                The platform super admin provisions them and invites each
+                institution administrator.
               </p>
-              <Button asChild className="mt-4 h-9 rounded-xl">
-                <Link href="/platform/institutions/new">Provision institution</Link>
-              </Button>
+              {canProvision && (
+                <Button asChild className="mt-4 h-9 rounded-xl">
+                  <Link href="/platform/institutions/new">Provision institution</Link>
+                </Button>
+              )}
             </div>
           ) : (
             <Table>

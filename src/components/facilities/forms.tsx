@@ -2,6 +2,10 @@
 
 import { useActionState } from "react";
 import { saveFacilityRecordAction } from "@/app/institution/facilities/actions";
+import {
+  SetupLockedNotice,
+  useSetupMode,
+} from "@/components/setup/setup-mode";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Input } from "@/components/ui/input";
 import {
@@ -121,6 +125,9 @@ export function FacilityForm({
   lockedDepartmentId?: string | null;
 }) {
   const [state, formAction] = useActionState(saveFacilityRecordAction, IDLE_FORM_STATE);
+  const { canConfigure } = useSetupMode();
+  if (!canConfigure) return <SetupLockedNotice />;
+
   const errors = state.fieldErrors ?? {};
   const blocked = blocker(entity, lookups);
   const id = record && typeof record.id === "string" ? record.id : "";

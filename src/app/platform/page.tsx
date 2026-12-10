@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/table";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { getPlatformSummary, listActivity } from "@/lib/institutions/data";
+import { requirePlatformAdmin } from "@/lib/auth/require";
 
 export const metadata: Metadata = { title: "Platform overview" };
 
@@ -32,6 +33,9 @@ const stats = [
 ] as const;
 
 export default async function PlatformOverviewPage() {
+  const context = await requirePlatformAdmin();
+  // Provisioning an institution is super-admin work; hide the control otherwise.
+  const canProvision = context.capabilities.includes("approve_institutions");
   const summary = await getPlatformSummary();
   const activity = await listActivity(null, 8);
 
@@ -50,9 +54,11 @@ export default async function PlatformOverviewPage() {
           <Button asChild variant="outline" className="h-9 rounded-xl">
             <Link href="/platform/institutions">All institutions</Link>
           </Button>
-          <Button asChild className="h-9 rounded-xl">
-            <Link href="/platform/institutions/new">Provision institution</Link>
-          </Button>
+          {canProvision && (
+            <Button asChild className="h-9 rounded-xl">
+              <Link href="/platform/institutions/new">Provision institution</Link>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -96,7 +102,9 @@ export default async function PlatformOverviewPage() {
           <CardContent>
             {summary.institutions.length === 0 ? (
               <p className="py-6 text-sm text-muted-foreground">
-                No institutions yet. Provision the first one to begin onboarding.
+                {canProvision
+                  ? "No institutions yet. Provision the first one to begin onboarding."
+                  : "No institutions yet. The platform super admin provisions them."}
               </p>
             ) : (
               <Table>

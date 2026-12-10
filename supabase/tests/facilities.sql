@@ -25,6 +25,10 @@ insert into public.institutions (id, name, slug, status) values
   ('ace00000-0000-4000-8000-000000000001', 'Phi Polytechnic', 'phi-polytechnic', 'active'),
   ('ace00000-0000-4000-8000-000000000002', 'Psi Institute',   'psi-institute',   'active');
 
+-- Phase 9.5: setup is platform-owned by default; these tests exercise the
+-- institution administrator path, so they opt into self-service first.
+update public.institutions set self_service_setup = true;
+
 insert into public.campuses (id, institution_id, name, code) values
   ('70000000-0000-0000-0000-000000000001', 'ace00000-0000-4000-8000-000000000001', 'Main campus', 'MAIN'),
   ('60000000-0000-0000-0000-000000000001', 'ace00000-0000-4000-8000-000000000002', 'Psi campus',  'PSI');

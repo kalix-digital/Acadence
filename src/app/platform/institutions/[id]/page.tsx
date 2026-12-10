@@ -20,7 +20,9 @@ import {
 import {
   changeInstitutionStatusAction,
   inviteInstitutionAdminAction,
+  setSelfServiceSetupAction,
 } from "@/app/platform/actions";
+import { openTenantAction } from "@/app/platform/actions/open-tenant";
 import { formatDate, formatDateTime } from "@/lib/format";
 import {
   getInstitution,
@@ -30,6 +32,7 @@ import {
   pendingInvitations,
 } from "@/lib/institutions/data";
 import { INITIATION_ROLE_OPTIONS } from "@/lib/institutions/constants";
+import { requirePlatformAdmin } from "@/lib/auth/require";
 
 export const metadata: Metadata = { title: "Institution" };
 
@@ -40,6 +43,9 @@ export default async function PlatformInstitutionPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ created?: string; updated?: string; error?: string }>;
 }) {
+  const context = await requirePlatformAdmin();
+  // Creating and changing institutions is super-admin work; hide those controls.
+  const canProvision = context.capabilities.includes("approve_institutions");
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const institution = await getInstitution(id);
 
@@ -77,6 +83,35 @@ export default async function PlatformInstitutionPage({
           {institution.type} · {institution.timezone} · created{" "}
           {formatDate(institution.created_at)}
         </p>
+        <div className="mt-3 flex flex-wrap items-center gap-4">
+          <form action={openTenantAction}>
+            <input type="hidden" name="institutionId" value={institution.id} />
+            <SubmitButton pendingLabel="Opening…" className="h-9 rounded-xl">
+              Open this tenant
+            </SubmitButton>
+          </form>
+
+          <form action={setSelfServiceSetupAction} className="flex items-center gap-2">
+            <input type="hidden" name="institutionId" value={institution.id} />
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                name="selfServiceSetup"
+                defaultChecked={institution.self_service_setup}
+                className="size-4 rounded border-input"
+              />
+              Self-service setup
+            </label>
+            <SubmitButton
+              variant="outline"
+              size="sm"
+              pendingLabel="Saving…"
+              className="h-8 rounded-lg"
+            >
+              Save
+            </SubmitButton>
+          </form>
+        </div>
       </div>
 
       {query.created && (
@@ -86,6 +121,15 @@ export default async function PlatformInstitutionPage({
         >
           Institution provisioned. Create an invitation for its first
           administrator, then activate the institution.
+        </p>
+      )}
+      {query.updated === "setup" && (
+        <p
+          role="status"
+          className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300"
+        >
+          Setup policy updated. When self-service is off, only platform staff can change this
+          institution&apos;s academic structure and facilities.
         </p>
       )}
       {query.updated === "status" && (
@@ -119,7 +163,8 @@ export default async function PlatformInstitutionPage({
             <p className="text-sm">
               Current: <InstitutionStatusBadge status={institution.status} />
             </p>
-            <div className="flex flex-wrap gap-2">
+            {canProvision ? (
+              <div className="flex flex-wrap gap-2">
               {institution.status !== "active" && (
                 <form action={changeInstitutionStatusAction}>
                   <input type="hidden" name="institutionId" value={institution.id} />
@@ -147,7 +192,13 @@ export default async function PlatformInstitutionPage({
                   </SubmitButton>
                 </form>
               )}
-            </div>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                The platform super admin activates, suspends or archives an
+                institution.
+              </p>
+            )}
           </CardContent>
         </Card>
 

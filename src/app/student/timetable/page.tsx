@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NoticeList } from "@/components/notices/notice-list";
 import { TimetableGrid } from "@/components/timetables/grid";
 import {
   Card,
@@ -7,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { studentNotices } from "@/lib/notices/data";
 import { requireTimetableReader } from "@/lib/timetables/access";
 import { formatSlot, weekdayLabel } from "@/lib/timetables/constants";
 import {
@@ -40,6 +42,8 @@ export default async function StudentTimetablePage({
     ? await studentPublishedEntries(institutionId, context.user.id, semesterId)
     : { entries: [] };
 
+  const notices = await studentNotices(institutionId, context.user.id);
+
   const settings = lookups.settings
     ? {
         working_days: lookups.settings.working_days,
@@ -64,6 +68,20 @@ export default async function StudentTimetablePage({
           the cohort groups your student record belongs to.
         </p>
       </div>
+
+      {notices.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Lecture notices</CardTitle>
+            <CardDescription>
+              Posted by your lecturers. A cancellation does not change the published timetable.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <NoticeList notices={notices} emptyText="No notices yet." />
+          </CardContent>
+        </Card>
+      )}
 
       {lookups.semesters.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">

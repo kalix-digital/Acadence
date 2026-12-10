@@ -15,10 +15,12 @@ const CONFIG_MESSAGE =
 
 /** Only allow same-origin relative paths as post-auth destinations. */
 function safeNext(value: string | null | undefined) {
-  if (!value) return "/institution";
-  if (!value.startsWith("/") || value.startsWith("//")) return "/institution";
+  // Onboarding sends approved accounts straight to their workspace and shows
+  // pending applicants their application status.
+  if (!value) return "/onboarding";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/onboarding";
   if (value.startsWith("/sign-in") || value.startsWith("/forgot-password")) {
-    return "/institution";
+    return "/onboarding";
   }
   return value;
 }

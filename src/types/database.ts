@@ -3,15 +3,24 @@
  * Replace with `supabase gen types typescript` output as later phases add tables.
  */
 export type InstitutionStatus = "pending" | "active" | "suspended" | "archived";
-export type MembershipStatus = "invited" | "active" | "suspended" | "revoked";
+export type MembershipStatus =
+  | "invited"
+  | "active"
+  | "suspended"
+  | "revoked"
+  | "pending_approval";
 export type MembershipRole =
-  | "platform_admin"
-  | "support_operator"
+  | "super_admin"
+  | "platform_staff"
   | "institution_admin"
   | "faculty_admin"
   | "department_admin"
   | "lecturer"
   | "student";
+
+export type SignupKind = "institution" | "lecturer" | "student";
+export type SignupStatus = "pending" | "approved" | "rejected" | "cancelled";
+export type LectureNoticeStatus = "holds" | "cancelled";
 
 /** Roles an institution may grant through an invitation. */
 export const INVITABLE_ROLES = [
@@ -44,6 +53,40 @@ export type InstitutionRow = {
   brand_primary: string | null;
   brand_accent: string | null;
   timezone: string;
+  self_service_setup: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SignupRequestRow = {
+  id: string;
+  user_id: string;
+  email: string;
+  kind: SignupKind;
+  status: SignupStatus;
+  institution_id: string | null;
+  identifier: string | null;
+  alternate_identifier: string | null;
+  full_name: string | null;
+  phone: string | null;
+  institution_name: string | null;
+  institution_slug: string | null;
+  institution_type: string | null;
+  review_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type LectureNoticeRow = {
+  id: string;
+  institution_id: string;
+  entry_id: string;
+  occurrence_date: string;
+  status: LectureNoticeStatus;
+  message: string | null;
+  created_by: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -256,6 +299,7 @@ export type StudentRow = {
   institution_id: string;
   user_id: string | null;
   matric_number: string;
+  jamb_registration_number: string | null;
   first_name: string;
   last_name: string;
   email: string | null;
@@ -639,10 +683,36 @@ export type Database = {
       workload_limits: Table<WorkloadLimitRow>;
       lecturer_workloads: Table<LecturerWorkloadRow>;
       workload_submissions: Table<WorkloadSubmissionRow>;
+      signup_requests: Table<SignupRequestRow>;
+      lecture_notices: Table<LectureNoticeRow>;
     };
     Views: Record<string, never>;
     Functions: {
       is_platform_admin: { Args: Record<string, never>; Returns: boolean };
+      is_platform_actor: { Args: Record<string, never>; Returns: boolean };
+      is_platform_super_admin: { Args: Record<string, never>; Returns: boolean };
+      institution_can_self_serve: { Args: { p_institution: string }; Returns: boolean };
+      list_active_institutions: {
+        Args: Record<string, never>;
+        Returns: { id: string; name: string; slug: string }[];
+      };
+      approve_signup_request: {
+        Args: { p_request: string; p_note?: string | null };
+        Returns: string;
+      };
+      reject_signup_request: {
+        Args: { p_request: string; p_note?: string | null };
+        Returns: undefined;
+      };
+      post_lecture_notice: {
+        Args: {
+          p_entry: string;
+          p_date: string;
+          p_status: LectureNoticeStatus;
+          p_message?: string | null;
+        };
+        Returns: string;
+      };
       auth_institution_ids: { Args: Record<string, never>; Returns: string[] };
       auth_role: { Args: { p_institution: string }; Returns: MembershipRole | null };
       accept_invitation: {
@@ -811,6 +881,9 @@ export type Database = {
       change_request_status: ChangeRequestStatus;
       scheduling_run_status: SchedulingRunStatus;
       workload_status: WorkloadStatus;
+      signup_kind: SignupKind;
+      signup_status: SignupStatus;
+      lecture_notice_status: LectureNoticeStatus;
     };
     CompositeTypes: Record<string, never>;
   };

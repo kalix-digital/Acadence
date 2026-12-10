@@ -13,6 +13,10 @@ export type Capability =
   | "manage_billing"
   | "view_audit"
   | "manage_platform"
+  | "approve_institutions"
+  | "manage_signups"
+  | "import_roster"
+  | "post_lecture_notice"
   | "use_ai_assistant"
   | "view_own_timetable"
   | "view_own_workload";
@@ -21,15 +25,49 @@ export type Capability =
  * Single source of truth for what a role may do. The database enforces the
  * tenant boundary with RLS; this map drives server checks and navigation.
  * Keep it aligned with the permission matrix in docs/03-requirements/PRD.md §2.2.
+ *
+ * Phase 9.5 splits the platform: `super_admin` sits above `platform_staff`.
+ * Platform staff run setup for any tenant, while the institution keeps
+ * publishing, workload approval, branding, billing and its own members.
  */
 export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = {
-  platform_admin: [
+  super_admin: [
     "manage_platform",
+    "approve_institutions",
+    "manage_signups",
     "view_institution_dashboard",
+    "manage_institution",
+    "manage_members",
+    "manage_academics",
+    "manage_facilities",
+    "manage_timetables",
+    "publish_timetables",
+    "manage_workload",
+    "import_roster",
+    "post_lecture_notice",
+    "view_analytics",
+    "manage_billing",
+    "view_audit",
+    "view_own_timetable",
+    "view_own_workload",
+  ],
+  platform_staff: [
+    "manage_platform",
+    "manage_signups",
+    "view_institution_dashboard",
+    "manage_members",
+    "manage_academics",
+    "manage_facilities",
+    "manage_timetables",
+    "publish_timetables",
+    "manage_workload",
+    "import_roster",
+    "post_lecture_notice",
     "view_analytics",
     "view_audit",
+    "view_own_timetable",
+    "view_own_workload",
   ],
-  support_operator: ["view_analytics", "view_audit"],
   institution_admin: [
     "view_institution_dashboard",
     "manage_institution",
@@ -39,6 +77,9 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "manage_timetables",
     "publish_timetables",
     "manage_workload",
+    "manage_signups",
+    "import_roster",
+    "post_lecture_notice",
     "view_analytics",
     "manage_billing",
     "view_audit",
@@ -52,6 +93,7 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "manage_timetables",
     "publish_timetables",
     "manage_workload",
+    "post_lecture_notice",
     "view_analytics",
     "view_own_timetable",
     "view_own_workload",
@@ -61,17 +103,23 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "manage_academics",
     "manage_timetables",
     "manage_workload",
+    "post_lecture_notice",
     "view_analytics",
     "view_own_timetable",
     "view_own_workload",
   ],
-  lecturer: ["view_own_timetable", "view_own_workload", "use_ai_assistant"],
+  lecturer: [
+    "post_lecture_notice",
+    "view_own_timetable",
+    "view_own_workload",
+    "use_ai_assistant",
+  ],
   student: ["view_own_timetable", "use_ai_assistant"],
 };
 
 export const ROLE_LABELS: Record<MembershipRole, string> = {
-  platform_admin: "Platform Super Admin",
-  support_operator: "Support Operator",
+  super_admin: "Platform Super Admin",
+  platform_staff: "Platform Staff",
   institution_admin: "Institution Admin",
   faculty_admin: "Faculty Admin",
   department_admin: "Department Admin",
@@ -91,10 +139,14 @@ export function can(
   return ROLE_CAPABILITIES[role].includes(capability);
 }
 
+export function isPlatformRole(role: MembershipRole | null | undefined): boolean {
+  return role === "super_admin" || role === "platform_staff";
+}
+
 export function landingPathFor(role: MembershipRole): string {
   switch (role) {
-    case "platform_admin":
-    case "support_operator":
+    case "super_admin":
+    case "platform_staff":
       return "/platform";
     case "lecturer":
       return "/lecturer";

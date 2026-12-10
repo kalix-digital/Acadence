@@ -35,12 +35,22 @@ export async function requireCapability(
 }
 
 /**
- * Platform administration. Requires an explicit platform_admin membership;
- * the database enforces the same rule for every cross-tenant read or write.
+ * Platform administration. Requires an explicit platform membership
+ * (super_admin or platform_staff); the database enforces the same rule for
+ * every cross-tenant read or write.
  */
 export async function requirePlatformAdmin(): Promise<AuthContext> {
   const context = await requireUser();
   if (!context.capabilities.includes("manage_platform")) {
+    redirect("/no-access?reason=forbidden");
+  }
+  return context;
+}
+
+/** Only the platform super admin may approve or reject an institution. */
+export async function requirePlatformSuperAdmin(): Promise<AuthContext> {
+  const context = await requireUser();
+  if (!context.capabilities.includes("approve_institutions")) {
     redirect("/no-access?reason=forbidden");
   }
   return context;

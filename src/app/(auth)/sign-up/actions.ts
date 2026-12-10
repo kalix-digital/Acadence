@@ -1,0 +1,154 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { isSupabaseConfigured } from "@/config/env";
+import { createClient } from "@/lib/supabase/server";
+import type { SignupKind } from "@/types/database";
+
+export type SignUpState = {
+  status: "idle" | "error" | "success";
+  message?: string;
+  fieldErrors?: Record<string, string>;
+};
+
+const CONFIG_MESSAGE =
+  "Supabase is not configured for this environment. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, then restart the app.";
+
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{2,59}$/;
+const IDENTIFIER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/._-]{1,29}$/;
+const JAMB_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/_-]{5,29}$/;
+
+function text(formData: FormData, field: string) {
+  return String(formData.get(field) ?? "").trim();
+}
+
+function originFromHeaders(host: string | null, protocol: string | null) {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  if (!host) return "http://localhost:3000";
+  return `${protocol ?? "http"}:${"//"}${host}`;
+}
+
+/**
+ * Creates the auth account and carries the application payload in the user's
+ * metadata. The database trigger turns that payload into a pending
+ * signup_requests row, so the request survives email confirmation and can never
+ * grant access on its own.
+ */
+export async function signUpAction(
+  _previous: SignUpState,
+  formData: FormData,
+): Promise<SignUpState> {
+  if (!isSupabaseConfigured) {
+    return { status: "error", message: CONFIG_MESSAGE };
+  }
+
+  const kind = text(formData, "kind") as SignupKind;
+  if (!["institution", "lecturer", "student"].includes(kind)) {
+    return { status: "error", message: "Choose the kind of account you need." };
+  }
+
+  const email = text(formData, "email").toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const fullName = text(formData, "fullName");
+  const fieldErrors: Record<string, string> = {};
+
+  if (!EMAIL_PATTERN.test(email)) {
+    fieldErrors.email = "Enter a valid email address.";
+  }
+  if (password.length < 10) {
+    fieldErrors.password = "Use at least 10 characters.";
+  }
+  if (fullName.length < 2) {
+    fieldErrors.fullName = "Enter your full name.";
+  }
+
+  const institutionId = text(formData, "institutionId");
+  const identifier = text(formData, "identifier").toUpperCase();
+  const alternateIdentifier = text(formData, "alternateIdentifier").toUpperCase();
+  const institutionName = text(formData, "institutionName");
+  const institutionSlug = text(formData, "institutionSlug").toLowerCase();
+  const institutionType = text(formData, "institutionType") || "university";
+
+  if (kind === "institution") {
+    if (institutionName.length < 2 || institutionName.length > 160) {
+      fieldErrors.institutionName = "Enter the institution's full name.";
+    }
+    if (institutionSlug && !SLUG_PATTERN.test(institutionSlug)) {
+      fieldErrors.institutionSlug =
+        "Use 3–60 lowercase letters, numbers or hyphens, starting with a letter or number.";
+    }
+  } else {
+    if (!institutionId) {
+      fieldErrors.institutionId = "Choose your institution.";
+    }
+    if (!IDENTIFIER_PATTERN.test(identifier)) {
+      fieldErrors.identifier =
+        kind === "student"
+          ? "Enter your matriculation number."
+          : "Enter your staff number.";
+    }
+    if (kind === "student" && alternateIdentifier && !JAMB_PATTERN.test(alternateIdentifier)) {
+      fieldErrors.alternateIdentifier = "Enter a valid JAMB registration number, or leave it blank.";
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return {
+      status: "error",
+      message: "Check the highlighted fields and try again.",
+      fieldErrors,
+    };
+  }
+
+  const headerStore = await headers();
+  const origin = originFromHeaders(
+    headerStore.get("host"),
+    headerStore.get("x-forwarded-proto"),
+  );
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
+      data: {
+        full_name: fullName,
+        acadence_signup_kind: kind,
+        acadence_institution_id: kind === "institution" ? "" : institutionId,
+        acadence_identifier: kind === "institution" ? "" : identifier,
+        acadence_alternate_identifier:
+          kind === "student" ? alternateIdentifier : "",
+        acadence_full_name: fullName,
+        acadence_phone: text(formData, "phone"),
+        acadence_institution_name: kind === "institution" ? institutionName : "",
+        acadence_institution_slug: kind === "institution" ? institutionSlug : "",
+        acadence_institution_type: kind === "institution" ? institutionType : "",
+      },
+    },
+  });
+
+  if (error) {
+    return {
+      status: "error",
+      message:
+        error.message.toLowerCase().includes("already")
+          ? "An account already exists for that email address. Sign in instead."
+          : "The account could not be created. Check the details and try again.",
+    };
+  }
+
+  // With email confirmation disabled Supabase returns a session and the person
+  // can see their application immediately.
+  if (data.session) redirect("/onboarding");
+
+  return {
+    status: "success",
+    message:
+      kind === "institution"
+        ? "Application received. Confirm your email, then sign in. A platform super admin reviews the institution before it goes live."
+        : "Request received. Confirm your email, then sign in. Your institution reviews the claim before the account is linked.",
+  };
+}

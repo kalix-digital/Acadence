@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from "@/config/env";
 import { createClient } from "@/lib/supabase/server";
 import {
   capabilitiesFor,
+  isPlatformRole,
   type Capability,
 } from "@/lib/auth/capabilities";
 import type { MembershipRole } from "@/types/database";
@@ -32,6 +33,10 @@ export type AuthContext = {
   role: MembershipRole | null;
   capabilities: Capability[];
   institution: { id: string; name: string } | null;
+  /** Tenant setup is platform-owned unless the institution opted in. */
+  selfServiceSetup: boolean;
+  /** True when the caller acts as Acadence platform staff. */
+  isPlatform: boolean;
 };
 
 type MembershipQueryRow = {
@@ -41,7 +46,7 @@ type MembershipQueryRow = {
   status: MembershipSummary["status"];
   faculty_id: string | null;
   department_id: string | null;
-  institutions: { id: string; name: string } | null;
+  institutions: { id: string; name: string; self_service_setup: boolean } | null;
 };
 
 function displayName(user: User) {
@@ -67,7 +72,7 @@ export async function getAuthContext(): Promise<AuthContext | null> {
   const { data, error } = await supabase
     .from("institution_memberships")
     .select(
-      "id, institution_id, role, status, faculty_id, department_id, institutions ( id, name )",
+      "id, institution_id, role, status, faculty_id, department_id, institutions ( id, name, self_service_setup )",
     )
     .eq("user_id", user.id)
     .eq("status", "active")
@@ -94,13 +99,45 @@ export async function getAuthContext(): Promise<AuthContext | null> {
   // against their active memberships on every request.
   const cookieStore = await cookies();
   const preferred = cookieStore.get(ACTIVE_INSTITUTION_COOKIE)?.value;
-  const membership =
+
+  let membership =
     memberships.find(
       (item) => item.institutionId && item.institutionId === preferred,
     ) ??
     memberships.find((item) => item.institutionId) ??
     memberships[0] ??
     null;
+
+  let selfServiceSetup = rows.find((row) => row.id === membership?.id)?.institutions
+    ?.self_service_setup ?? false;
+
+  // Platform staff have no institution membership of their own, but they work
+  // inside a tenant after choosing one on /platform. The chosen tenant is read
+  // back from the cookie and verified against RLS, never trusted wholesale.
+  const platformMembership = memberships.find(
+    (item) => isPlatformRole(item.role) && !item.institutionId,
+  );
+
+  if (platformMembership && preferred) {
+    const { data: institution } = await supabase
+      .from("institutions")
+      .select("id, name, self_service_setup")
+      .eq("id", preferred)
+      .maybeSingle();
+
+    if (institution) {
+      membership = {
+        id: platformMembership.id,
+        institutionId: institution.id,
+        institutionName: institution.name,
+        role: platformMembership.role,
+        status: "active",
+        facultyId: null,
+        departmentId: null,
+      };
+      selfServiceSetup = institution.self_service_setup;
+    }
+  }
 
   return {
     user: { id: user.id, email: user.email ?? null, name: displayName(user) },
@@ -114,6 +151,8 @@ export async function getAuthContext(): Promise<AuthContext | null> {
           name: membership.institutionName ?? "Institution",
         }
       : null,
+    selfServiceSetup,
+    isPlatform: isPlatformRole(membership?.role),
   };
 }
 

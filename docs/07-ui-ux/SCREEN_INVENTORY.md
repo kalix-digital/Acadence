@@ -1,6 +1,6 @@
 # Acadence — Screen Inventory
 
-> **Document ID:** UX-SCR-001 · **Version:** 1.6 · **Status:** Phases 1–7 implemented; remainder planned · **Date:** 2026-11-29 · **Owner:** Design
+> **Document ID:** UX-SCR-001 · **Version:** 1.8 · **Status:** Phases 1–9.5 implemented; remainder planned · **Date:** 2026-12-10 · **Owner:** Design
 > **Related:** [Design System](DESIGN_SYSTEM.md) · [PRD](../03-requirements/PRD.md) · [Roadmap](../10-implementation/IMPLEMENTATION_ROADMAP.md)
 
 ## 1. Route map
@@ -9,18 +9,25 @@
 | --- | --- | --- | --- | --- |
 | `/` | Public landing + sign-in entry | Public | 2 | **Implemented** |
 | `(auth)/sign-in` | Sign in | Public | 2 | **Implemented** |
+| `(auth)/sign-up` | Choose institution, lecturer or student | Public | 9.5 | **Implemented** |
+| `(auth)/sign-up/institution` | Institution application (name, slug, type, admin credentials) | Public | 9.5 | **Implemented** |
+| `(auth)/sign-up/lecturer` | Lecturer claim (institution, staff number, personal email) | Public | 9.5 | **Implemented** |
+| `(auth)/sign-up/student` | Student claim (matric number, optional JAMB fallback, personal email) | Public | 9.5 | **Implemented** |
+| `/onboarding` | Application status and reviewer note | Signed-in applicant | 9.5 | **Implemented** |
 | `(auth)/forgot-password` | Password reset request | Public | 2 | **Implemented** |
 | `(auth)/reset-password` | New password | Public (token) | 2 | **Implemented** |
 | `(auth)/verify-email` | Email verification | Public (token) | 2 | Planned (hosted by Supabase confirmation) |
 | `/invite/[token]` | Accept invitation / create invited account | Invited user | 3 | **Implemented** |
 | `/platform` | Platform overview | Platform admin | 3 | **Implemented** |
 | `/platform/institutions` | Institution list | Platform admin | 3 | **Implemented** |
-| `/platform/institutions/new` | Provision institution | Platform admin | 3 | **Implemented** |
+| `/platform/institutions/new` | Provision institution | Super admin | 3 | **Implemented** |
 | `/platform/institutions/[id]` | Institution detail (profile, admins, status, invitations, activity) | Platform admin | 3 | **Implemented** |
+| `/platform/signups` | Institution applications and roster claims review | Super admin, platform staff | 9.5 | **Implemented** |
 | `/platform/plans` | Plans and subscriptions | Platform admin | 16 | Planned |
 | `/platform/audit` | Audit search | Platform admin, support | 18 | Planned |
 | `/institution` | Institution overview | Institution admin | 3 | **Implemented** (sample metrics until Phase 15) |
 | `/institution/settings` | Profile, branding, academic defaults | Institution admin | 3 | **Implemented** |
+| `/institution/claims` | Approve or reject lecturer/student sign-up claims | Institution admin, platform staff | 9.5 | **Implemented** |
 | `/institution/members` | Members, invitations, roles | Institution admin | 3 | **Implemented** |
 | `/institution/academics` | Academic overview: counts, hierarchy, recent changes | Academic admin | 4 | **Implemented** |
 | `/institution/academics/campuses` | Campuses (optional sites) | Academic admin | 4 | **Implemented** |
@@ -68,6 +75,12 @@
 | `/shared/analytics` | Analytics and reports | Admin roles | 15 | Planned |
 | `/shared/notifications` | Notification centre | All | 11 | Planned |
 
+### Setup gate (Phase 9.5)
+
+The academics and facilities screens render their lists for every permitted role, but the create, edit, archive and CSV import controls appear only when the caller may change them: platform staff always, and institution members only when `institutions.self_service_setup` is true. Otherwise the control is replaced with a notice that platform staff own the setup. The database enforces the same rule with the `guard_institution_setup` triggers.
+
+Platform staff see `/platform` and `/platform/institutions` without the provision button or the status controls; those are super-admin only and the routes redirect them.
+
 ## 2. Shell elements (all authenticated screens)
 
 Icon rail · grouped sidebar with capability filtering · top bar (breadcrumbs, search, theme, notifications, profile) · page header with context line and actions · content area using shared cards.
@@ -96,3 +109,4 @@ Every screen must include:
 | 1.5 | 2026-11-29 | Design | Timetable draft, version, availability and change-request screens marked implemented |
 | 1.6 | 2026-11-29 | Design | Change-request review now shows the conflict report and warning acknowledgement |
 | 1.7 | 2026-12-02 | Design | Added the generation start and run-monitor screens |
+| 1.8 | 2026-12-10 | Design | Setup controls follow the self-service flag; provision and status controls are super-admin only |

@@ -25,6 +25,10 @@ insert into public.institutions (id, name, slug, status) values
   ('66666666-6666-6666-6666-666666666666', 'Zeta University', 'zeta-university', 'active'),
   ('77777777-7777-7777-7777-777777777777', 'Eta Polytechnic', 'eta-polytechnic', 'active');
 
+-- Phase 9.5: setup is platform-owned by default; these tests exercise the
+-- institution administrator path, so they opt into self-service first.
+update public.institutions set self_service_setup = true;
+
 insert into public.campuses (id, institution_id, name, code) values
   ('c0000000-0000-0000-0000-000000000001', '66666666-6666-6666-6666-666666666666', 'Zeta Main Campus', 'MAIN'),
   ('c0000000-0000-0000-0000-000000000002', '66666666-6666-6666-6666-666666666666', 'Zeta City Campus', 'CITY'),
@@ -66,7 +70,7 @@ insert into public.institution_memberships (institution_id, user_id, role, statu
    'lecturer', 'active', null, null, now()),
   ('77777777-7777-7777-7777-777777777777', 'cccccccc-0000-0000-0000-000000000005',
    'institution_admin', 'active', null, null, now()),
-  (null, 'cccccccc-0000-0000-0000-000000000006', 'platform_admin', 'active', null, null, now());
+  (null, 'cccccccc-0000-0000-0000-000000000006', 'super_admin', 'active', null, null, now());
 
 -- ---------------------------------------------------------------------------
 -- Institution administrator: the whole hierarchy

@@ -29,6 +29,10 @@ insert into public.institutions (id, name, slug, status) values
   ('e0a00000-0000-4000-8000-000000000001', 'Zeta University', 'zeta-workload', 'active'),
   ('e0a00000-0000-4000-8000-000000000002', 'Omega College', 'omega-workload', 'active');
 
+-- Phase 9.5: setup is platform-owned by default; these tests exercise the
+-- institution administrator path, so they opt into self-service first.
+update public.institutions set self_service_setup = true;
+
 insert into public.faculties (id, institution_id, name, code) values
   ('e0a00000-0000-4000-8000-0000000000b2', 'e0a00000-0000-4000-8000-000000000001',
    'Faculty of Science', 'ZSCI');

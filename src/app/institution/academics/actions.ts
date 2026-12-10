@@ -303,6 +303,7 @@ export async function saveAcademicRecordAction(
       if (!parsed.ok) return invalid(parsed.errors);
       const values = {
         matric_number: parsed.data.matricNumber,
+        jamb_registration_number: parsed.data.jambRegistrationNumber,
         first_name: parsed.data.firstName,
         last_name: parsed.data.lastName,
         email: parsed.data.email,
@@ -488,7 +489,8 @@ export async function saveAcademicRecordAction(
     switch (entity) {
       case "student":
         return dbError("student", error, "matricNumber", {
-          message: "That matriculation number or email is already in use.",
+          message:
+          "That matriculation number, JAMB number or email is already in use.",
           field: "This identifier is already in use in the institution.",
         });
       case "lecturer":

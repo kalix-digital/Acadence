@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { Archive, ArchiveRestore, Pencil, Search, X } from "lucide-react";
 import {
   archiveFacilityRecordAction,
   cancelBookingAction,
 } from "@/app/institution/facilities/actions";
+import { useSetupMode } from "@/components/setup/setup-mode";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -139,6 +142,8 @@ export function FacilityTable({
   rows: FacilityTableRow[];
   empty?: string;
 }) {
+  const { canConfigure } = useSetupMode();
+
   if (rows.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
@@ -154,7 +159,7 @@ export function FacilityTable({
           {columns.map((column) => (
             <TableHead key={column}>{column}</TableHead>
           ))}
-          <TableHead className="text-right">Actions</TableHead>
+          {canConfigure && <TableHead className="text-right">Actions</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -165,16 +170,18 @@ export function FacilityTable({
                 {cell}
               </TableCell>
             ))}
-            <TableCell className="text-right">
-              <div className="flex items-center justify-end gap-1">
-                {row.archived && (
-                  <Badge variant="secondary" className="mr-1 text-[0.6rem]">
-                    Archived
-                  </Badge>
-                )}
-                {row.actions}
-              </div>
-            </TableCell>
+            {canConfigure && (
+              <TableCell className="text-right">
+                <div className="flex items-center justify-end gap-1">
+                  {row.archived && (
+                    <Badge variant="secondary" className="mr-1 text-[0.6rem]">
+                      Archived
+                    </Badge>
+                  )}
+                  {row.actions}
+                </div>
+              </TableCell>
+            )}
           </TableRow>
         ))}
       </TableBody>
@@ -183,6 +190,9 @@ export function FacilityTable({
 }
 
 export function EditLink({ basePath, id }: { basePath: string; id: string }) {
+  const { canConfigure } = useSetupMode();
+  if (!canConfigure) return null;
+
   return (
     <Button asChild size="xs" variant="ghost">
       <Link href={`${basePath}?edit=${id}`}>
@@ -201,6 +211,9 @@ export function ArchiveButton({
   id: string;
   archived: boolean;
 }) {
+  const { canConfigure } = useSetupMode();
+  if (!canConfigure) return null;
+
   return (
     <form action={archiveFacilityRecordAction}>
       <input type="hidden" name="entity" value={entity} />

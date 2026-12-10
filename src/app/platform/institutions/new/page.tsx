@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { InstitutionForm } from "@/components/platform/institution-form";
+import { requirePlatformSuperAdmin } from "@/lib/auth/require";
 import {
   Card,
   CardContent,
@@ -12,7 +13,10 @@ import {
 
 export const metadata: Metadata = { title: "Provision institution" };
 
-export default function NewInstitutionPage() {
+export default async function NewInstitutionPage() {
+  // Only the platform super admin may provision a tenant.
+  await requirePlatformSuperAdmin();
+
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div>

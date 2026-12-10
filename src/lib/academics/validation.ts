@@ -370,6 +370,7 @@ export function parseCourse(formData: FormData): Validated<CourseInput> {
 // ---------------------------------------------------------------------------
 export type StudentInput = {
   matricNumber: string;
+  jambRegistrationNumber: string | null;
   firstName: string;
   lastName: string;
   email: string | null;
@@ -440,9 +441,15 @@ export function parseStudent(formData: FormData): Validated<StudentInput> {
     requiredUuid(text(formData, "programmeId"), errors, "programmeId", "Choose the programme.") ??
     "";
 
+  const jamb = text(formData, "jambRegistrationNumber").toUpperCase();
+  if (jamb && !/^[A-Za-z0-9][A-Za-z0-9/_-]{5,29}$/.test(jamb)) {
+    errors.jambRegistrationNumber = "Enter a valid JAMB registration number, or leave it blank.";
+  }
+
   return result(
     {
       matricNumber: identifier(formData, "matricNumber", errors, "matriculation number"),
+      jambRegistrationNumber: jamb || null,
       firstName: name(formData, "firstName", errors, 1, 80),
       lastName: name(formData, "lastName", errors, 1, 80),
       email: optionalEmail(formData, "email", errors),

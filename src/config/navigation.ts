@@ -14,6 +14,7 @@ import {
   Settings,
   Sparkles,
   UserRound,
+  UserRoundCheck,
   Users,
   UsersRound,
   type LucideIcon,
@@ -124,6 +125,12 @@ export const navigation: NavSection[] = [
         capability: "manage_members",
       },
       {
+        label: "Sign-up claims",
+        href: "/institution/claims",
+        icon: UserRoundCheck,
+        capability: "manage_signups",
+      },
+      {
         label: "Students",
         href: "/institution/academics/students",
         icon: GraduationCap,
@@ -177,6 +184,12 @@ export const platformNavigation: NavSection[] = [
         label: "Institutions",
         href: "/platform/institutions",
         icon: Building2,
+      },
+      {
+        label: "Sign-up requests",
+        href: "/platform/signups",
+        icon: UserRoundCheck,
+        capability: "manage_signups",
       },
       {
         label: "Plans & subscriptions",
@@ -255,6 +268,12 @@ export const platformIconRailItems: NavItem[] = [
     label: "Institutions",
     icon: Building2,
     href: "/platform/institutions",
+  },
+  {
+    label: "Sign-up requests",
+    icon: UserRoundCheck,
+    href: "/platform/signups",
+    capability: "manage_signups",
   },
 ];
 

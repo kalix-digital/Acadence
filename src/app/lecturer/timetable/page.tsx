@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NoticeList } from "@/components/notices/notice-list";
+import { SubmitButton } from "@/components/shared/submit-button";
 import { ChangeRequestForm } from "@/components/timetables/forms";
 import { TimetableGrid } from "@/components/timetables/grid";
 import {
@@ -9,6 +11,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { postLectureNoticeAction } from "@/app/lecturer/timetable/actions";
+import { noticesForEntries } from "@/lib/notices/data";
 import { requireTimetableReader } from "@/lib/timetables/access";
 import { formatSlot, weekdayLabel } from "@/lib/timetables/constants";
 import {
@@ -24,7 +28,11 @@ const selectClass =
 
 const MESSAGES: Record<string, string> = {
   requested: "Change request submitted. An administrator will review it.",
+  notice: "Lecture notice saved. Students see it on their dashboard immediately.",
 };
+
+const inputClass =
+  "h-8 rounded-lg border border-input bg-transparent px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
 
 export default async function LecturerTimetablePage({
   searchParams,
@@ -53,6 +61,13 @@ export default async function LecturerTimetablePage({
   const pending = selected
     ? await pendingRequestForEntry(institutionId, selected.id)
     : null;
+
+  const notices = semesterId
+    ? await noticesForEntries(
+        institutionId,
+        result.entries.map((entry) => entry.id),
+      )
+    : [];
 
   const settings = lookups.settings
     ? {
@@ -133,6 +148,74 @@ export default async function LecturerTimetablePage({
               record before a personal timetable can appear.
             </p>
           )}
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Class notices</CardTitle>
+              <CardDescription>
+                Tell students whether one dated lecture holds or is cancelled. This never
+                changes the published timetable version.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <NoticeList
+                notices={notices}
+                emptyText="No notice posted for these classes yet."
+              />
+
+              {result.entries.length > 0 && (
+                <form
+                  action={postLectureNoticeAction}
+                  className="flex flex-wrap items-end gap-2 border-t border-border/60 pt-3"
+                >
+                  <input type="hidden" name="semesterId" value={semesterId ?? ""} />
+                  <label className="space-y-1 text-[0.7rem] text-muted-foreground">
+                    <span className="block">Class</span>
+                    <select name="entryId" required className={inputClass} defaultValue="">
+                      <option value="" disabled>
+                        Choose a class
+                      </option>
+                      {result.entries.map((entry) => (
+                        <option key={entry.id} value={entry.id}>
+                          {entry.offeringLabel} · {weekdayLabel(entry.day_of_week)}{" "}
+                          {formatSlot(entry.starts_at, entry.ends_at)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="space-y-1 text-[0.7rem] text-muted-foreground">
+                    <span className="block">Date</span>
+                    <input
+                      type="date"
+                      name="occurrenceDate"
+                      required
+                      className={inputClass}
+                    />
+                  </label>
+                  <label className="space-y-1 text-[0.7rem] text-muted-foreground">
+                    <span className="block">Notice</span>
+                    <select name="status" className={inputClass} defaultValue="holds">
+                      <option value="holds">Lecture holds</option>
+                      <option value="cancelled">Lecture cancelled</option>
+                    </select>
+                  </label>
+                  <label className="min-w-40 flex-1 space-y-1 text-[0.7rem] text-muted-foreground">
+                    <span className="block">Message (optional)</span>
+                    <input
+                      type="text"
+                      name="message"
+                      maxLength={500}
+                      placeholder="Reason or new arrangement"
+                      className={`${inputClass} w-full`}
+                    />
+                  </label>
+                  <SubmitButton size="sm" pendingLabel="Posting…" className="h-8 rounded-lg">
+                    Post notice
+                  </SubmitButton>
+                </form>
+              )}
+            </CardContent>
+          </Card>
 
           <Card>
             <CardHeader>

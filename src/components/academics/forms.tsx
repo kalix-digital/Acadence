@@ -2,6 +2,10 @@
 
 import { useActionState } from "react";
 import { saveAcademicRecordAction } from "@/app/institution/academics/actions";
+import {
+  SetupLockedNotice,
+  useSetupMode,
+} from "@/components/setup/setup-mode";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Input } from "@/components/ui/input";
 import {
@@ -155,6 +159,9 @@ export function AcademicForm({
   lookups: AcademicLookups;
 }) {
   const [state, formAction] = useActionState(saveAcademicRecordAction, IDLE_FORM_STATE);
+  const { canConfigure } = useSetupMode();
+  if (!canConfigure) return <SetupLockedNotice />;
+
   const errors = state.fieldErrors ?? {};
   const blocked = blocker(entity, lookups);
   const id = record && typeof record.id === "string" ? record.id : "";
@@ -591,6 +598,19 @@ export function AcademicForm({
               name="matricNumber"
               defaultValue={str(record, "matric_number")}
               required
+              className="h-9 font-mono text-sm uppercase"
+            />
+          </Field>
+          <Field
+            htmlFor="jambRegistrationNumber"
+            label="JAMB registration number"
+            hint="Optional fallback identity used when a student signs up without a matric number on the roster."
+            error={errors.jambRegistrationNumber}
+          >
+            <Input
+              id="jambRegistrationNumber"
+              name="jambRegistrationNumber"
+              defaultValue={str(record, "jamb_registration_number")}
               className="h-9 font-mono text-sm uppercase"
             />
           </Field>

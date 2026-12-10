@@ -235,6 +235,7 @@ export type AssignmentRole = (typeof ASSIGNMENT_ROLES)[number];
 /** CSV headers accepted by the import, in the order shown to the user. */
 export const STUDENT_IMPORT_COLUMNS = [
   "matric_number",
+  "jamb_registration_number",
   "first_name",
   "last_name",
   "programme_code",
