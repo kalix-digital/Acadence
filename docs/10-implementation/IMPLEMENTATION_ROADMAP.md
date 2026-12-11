@@ -1,6 +1,6 @@
 # Acadence — Technical Implementation Roadmap
 
-> **Document ID:** IMP-001 · **Version:** 2.4 · **Status:** Active · **Date:** 2026-12-07 · **Owner:** Engineering Lead
+> **Document ID:** IMP-001 · **Version:** 2.6 · **Status:** Active · **Date:** 2026-12-11 · **Owner:** Engineering Lead
 > **Related:** [SRS](../03-requirements/SRS.md) · [Architecture](../04-architecture/SYSTEM_ARCHITECTURE.md) · [Testing](../09-testing/TESTING_STRATEGY.md) · [Screen Inventory](../07-ui-ux/SCREEN_INVENTORY.md)
 
 ## 1. Delivery rules
@@ -491,6 +491,30 @@
 - `npm run build` — pass; `/shared/calendar` and `/feeds/[token]` build.
 - Not verified: the migration is not applied to the hosted project, so the calendar screen and a real Google Calendar subscription have not been exercised. No feed has been fetched by a calendar app.
 
+## 5.10 Hosted verification sweep (Phases 2–9.5)
+
+**Scope.** Signed-in HTTP checks against the hosted Supabase project on 2026-12-11, using the student, lecturer, institution admin and platform super admin accounts. Every page in Phases 2–10 was requested with a real session cookie: 64 screen checks passed after the fixes below. A temporary second institution ("Southbank Polytechnic") with its own administrator was created for one cross-institution check and deleted afterwards; 13 isolation checks passed.
+
+**Defects found and fixed**
+
+- **Academic administration returned 500 on every screen.** `course_offerings.session_id` is enforced through a composite key on `semesters`, not a direct foreign key to `academic_sessions`. PostgREST could not resolve the `academic_sessions ( name )` embed, so `academicLookups` and `listOfferings` failed. Both queries now read the session name through `semesters ( …, academic_sessions ( name ) )`, which has a direct relationship. Campuses, faculties, departments, sessions, programmes, courses, students, lecturers, groups, offerings and calendar now render.
+- **Lecturer and student areas had no application shell.** The four pages under `/lecturer` and `/student` rendered without the sidebar, top bar or tenant switcher. `src/app/lecturer/layout.tsx` and `src/app/student/layout.tsx` now provide the same shell as the institution and shared areas.
+- **`/lecturer` was a 404.** The lecturer landing path in `landingPathFor` had no page. A dashboard now shows the week's published classes, class notices and quick links to the timetable, workload and calendar.
+- **The institution dashboard was open to every member.** `/institution` used `requireMember`, so students and lecturers saw the admin overview. It now requires `view_institution_dashboard`; other roles are sent to `/no-access`.
+
+**Isolation performed**
+
+- Tenant B's administrator saw only its own institution, members, courses and versions.
+- Tenant B could not open Northgate's timetable version by id (404) and read no Northgate rows from `institutions`, `students` or any other table.
+- Tenant B could not create a calendar feed for Northgate, and Northgate's admin could not create one for tenant B.
+- A forged `acadence.active_institution` cookie on Northgate's admin fell back to Northgate; it did not open tenant B.
+
+**Not verified by this sweep**
+
+- Write flows on the hosted project: creating a booking, running timetable generation, submitting and approving a workload, submitting and reviewing a change request, inviting a member, and approving a sign-up claim. The screens render, but the forms were not submitted.
+- Email delivery through Resend, and subscription of a real Google Calendar or Outlook client to a feed.
+- The role dashboards still allow an administrator to open `/lecturer` and `/student`; those pages filter by the caller's own record, so no other person's data is shown, but the paths are not role-exclusive.
+
 ## 6. Project structure
 
 ```
@@ -592,4 +616,5 @@ acadence/
 | 2.2 | 2026-12-02 | Engineering | Phase 8 timetable generation: pure deterministic engine, resumable runs, immutable input/seed/result snapshots, new scoped drafts, unplaced-offering publication guard, generation screens and tests reported complete pending approval |
 | 2.4 | 2026-12-07 | Engineering | Phase 9.5 sign-up, platform role tiers, the 70% setup shift, student identity by matric/JAMB with personal-email login, the self-service setup flag and per-occurrence lecture notices reported complete pending approval |
 | 2.5 | 2026-12-11 | Engineering | Phase 10 academic calendar: shared read-only calendar, derived teaching weeks with holiday labels, per-person hashed ICS feed links, cancellation and hold handling, membership-bound resolution and tests reported complete pending approval |
+| 2.6 | 2026-12-11 | Engineering | Hosted verification sweep of Phases 2–9.5: fixed the academic screens' PostgREST embed, added the lecturer and student shells, added the lecturer dashboard, gated the institution dashboard, and passed 13 cross-institution isolation checks |
 | 2.3 | 2026-12-02 | Engineering | Phase 9 lecturer workload: contact hours from the published timetable, manual non-teaching hours, three-scope limits, department submission with institution approval, approval snapshot, conflict-engine integration, workload screens and tests reported complete pending approval |

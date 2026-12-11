@@ -15,7 +15,7 @@ import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { WorkloadPanel } from "@/components/dashboard/workload-panel";
 import { Badge } from "@/components/ui/badge";
 import { ROLE_LABELS } from "@/lib/auth/capabilities";
-import { requireMember } from "@/lib/auth/require";
+import { requireCapability } from "@/lib/auth/require";
 import { overviewStats } from "@/data/dashboard";
 
 export const metadata: Metadata = {
@@ -25,7 +25,9 @@ export const metadata: Metadata = {
 const statIcons = [GraduationCap, Users, BookOpenCheck, Building2];
 
 export default async function InstitutionDashboardPage() {
-  const { user, role, institution } = await requireMember();
+  const { user, role, institution } = await requireCapability(
+    "view_institution_dashboard",
+  );
   const institutionName = institution?.name ?? "Institution";
 
   return (

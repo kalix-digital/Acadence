@@ -845,7 +845,7 @@ export async function listOfferings(
   let query = supabase
     .from("course_offerings")
     .select(
-      "*, courses ( code, title, units, departments ( name ) ), academic_sessions ( name ), semesters ( name, sequence ), lecturers ( title, first_name, last_name )",
+      "*, courses ( code, title, units, departments ( name ) ), semesters ( name, sequence, academic_sessions ( name ) ), lecturers ( title, first_name, last_name )",
       { count: "exact" },
     )
     .eq("institution_id", institutionId);
@@ -874,8 +874,11 @@ export async function listOfferings(
 
   const rows = (data ?? []) as unknown as (CourseOfferingRow & {
     courses: { code: string; title: string; units: number; departments: { name: string } | null } | null;
-    academic_sessions: { name: string } | null;
-    semesters: { name: string; sequence: number } | null;
+    semesters: {
+      name: string;
+      sequence: number;
+      academic_sessions: { name: string } | null;
+    } | null;
     lecturers: { title: string | null; first_name: string; last_name: string } | null;
   })[];
 
@@ -918,7 +921,7 @@ export async function listOfferings(
         courseTitle: row.courses?.title ?? "—",
         courseUnits: row.courses?.units ?? 0,
         departmentName: row.courses?.departments?.name ?? "—",
-        sessionName: row.academic_sessions?.name ?? "—",
+        sessionName: row.semesters?.academic_sessions?.name ?? "—",
         semesterName: row.semesters?.name ?? "—",
         semesterSequence: row.semesters?.sequence ?? 0,
         coordinatorName: row.lecturers
@@ -1260,7 +1263,7 @@ export async function academicLookups(institutionId: string): Promise<AcademicLo
       .limit(500),
     supabase
       .from("course_offerings")
-      .select("id, courses ( code, title ), academic_sessions ( name ), semesters ( name, sequence )")
+      .select("id, courses ( code, title ), semesters ( name, sequence, academic_sessions ( name ) )")
       .eq("institution_id", institutionId)
       .is("archived_at", null)
       .order("created_at", { ascending: false })
@@ -1325,8 +1328,11 @@ export async function academicLookups(institutionId: string): Promise<AcademicLo
   const offeringRows = (offerings.data ?? []) as unknown as {
     id: string;
     courses: { code: string; title: string } | null;
-    academic_sessions: { name: string } | null;
-    semesters: { name: string; sequence: number } | null;
+    semesters: {
+      name: string;
+      sequence: number;
+      academic_sessions: { name: string } | null;
+    } | null;
   }[];
 
   return {
@@ -1373,7 +1379,7 @@ export async function academicLookups(institutionId: string): Promise<AcademicLo
       id: row.id,
       label: [
         row.courses?.code,
-        row.academic_sessions?.name,
+        row.semesters?.academic_sessions?.name,
         row.semesters ? `${row.semesters.sequence}. ${row.semesters.name}` : null,
       ]
         .filter(Boolean)
