@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ChevronDown, GraduationCap } from "lucide-react";
-import { navigation, type NavSection } from "@/config/navigation";
+import { sectionsFor, type NavSection } from "@/config/navigation";
 import type { Capability } from "@/lib/auth/capabilities";
 import { cn } from "@/lib/utils";
 
@@ -88,13 +88,17 @@ export function SidebarNav({
   capabilities,
   roleLabel,
   onNavigate,
-  sections = navigation,
+  variant = "institution",
 }: {
   capabilities: Capability[];
   roleLabel: string;
   onNavigate?: () => void;
-  sections?: NavSection[];
+  /** Navigation entries carry icon components, so the tree is resolved here
+   * inside the client bundle instead of being sent from a server component. */
+  variant?: "institution" | "platform";
 }) {
+  const sections = sectionsFor(variant);
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2.5 px-4 py-5">

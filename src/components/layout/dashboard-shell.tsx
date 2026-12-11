@@ -3,7 +3,6 @@ import { IconRail } from "@/components/layout/icon-rail";
 import { SidebarNav } from "@/components/layout/app-sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { sectionsFor } from "@/config/navigation";
 import type { Capability } from "@/lib/auth/capabilities";
 
 export type ShellIdentity = {
@@ -27,7 +26,6 @@ export function DashboardShell({
   identity: ShellIdentity;
 }) {
   const variant = identity.variant ?? "institution";
-  const sections = sectionsFor(variant);
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -38,7 +36,7 @@ export function DashboardShell({
             <SidebarNav
               capabilities={identity.capabilities}
               roleLabel={identity.roleLabel}
-              sections={sections}
+              variant={variant}
             />
           </div>
         </aside>

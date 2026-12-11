@@ -31,8 +31,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </div>
 
         <p className="relative text-xs text-muted-foreground">
-          Access is by institutional invitation. Contact your institution
-          administrator if you need an account.
+          Create an account as an institution, a lecturer or a student. New
+          accounts are reviewed before they get access.
         </p>
       </aside>
 

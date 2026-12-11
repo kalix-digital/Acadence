@@ -69,7 +69,7 @@ export default function LandingPage() {
               </Button>
             </div>
             <p className="mt-4 text-xs text-muted-foreground">
-              Accounts are provisioned through institutional invitations.
+              Institutions, lecturers and students can create an account.
             </p>
           </div>
 

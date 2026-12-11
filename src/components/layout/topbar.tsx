@@ -18,7 +18,6 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarNav } from "@/components/layout/app-sidebar";
 import { InstitutionSwitcher } from "@/components/layout/institution-switcher";
-import { sectionsFor } from "@/config/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -83,7 +82,7 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
           <SidebarNav
             capabilities={identity.capabilities}
             roleLabel={identity.roleLabel}
-            sections={sectionsFor(variant)}
+            variant={variant}
             onNavigate={() => setMobileOpen(false)}
           />
         </SheetContent>

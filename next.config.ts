@@ -12,6 +12,17 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The preview proxy forwards its own host, so a request from the browser
+  // reports a different origin. Only set this variable in a preview or tunnel.
+  ...(process.env.PREVIEW_SERVER_ACTIONS_ORIGIN
+    ? {
+        experimental: {
+          serverActions: {
+            allowedOrigins: [process.env.PREVIEW_SERVER_ACTIONS_ORIGIN],
+          },
+        },
+      }
+    : {}),
 };
 
 export default nextConfig;
