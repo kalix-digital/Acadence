@@ -101,9 +101,9 @@ export const navigation: NavSection[] = [
       },
       {
         label: "Academic Calendar",
-        href: "/institution/academics/calendar",
+        href: "/shared/calendar",
         icon: CalendarDays,
-        capability: "manage_academics",
+        capability: "view_calendar",
       },
       {
         label: "Attendance",

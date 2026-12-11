@@ -19,7 +19,8 @@ export type Capability =
   | "post_lecture_notice"
   | "use_ai_assistant"
   | "view_own_timetable"
-  | "view_own_workload";
+  | "view_own_workload"
+  | "view_calendar";
 
 /**
  * Single source of truth for what a role may do. The database enforces the
@@ -50,6 +51,7 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "view_audit",
     "view_own_timetable",
     "view_own_workload",
+    "view_calendar",
   ],
   platform_staff: [
     "manage_platform",
@@ -67,6 +69,7 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "view_audit",
     "view_own_timetable",
     "view_own_workload",
+    "view_calendar",
   ],
   institution_admin: [
     "view_institution_dashboard",
@@ -85,6 +88,7 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "view_audit",
     "view_own_timetable",
     "view_own_workload",
+    "view_calendar",
   ],
   faculty_admin: [
     "view_institution_dashboard",
@@ -97,6 +101,7 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "view_analytics",
     "view_own_timetable",
     "view_own_workload",
+    "view_calendar",
   ],
   department_admin: [
     "view_institution_dashboard",
@@ -107,14 +112,16 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "view_analytics",
     "view_own_timetable",
     "view_own_workload",
+    "view_calendar",
   ],
   lecturer: [
     "post_lecture_notice",
     "view_own_timetable",
     "view_own_workload",
+    "view_calendar",
     "use_ai_assistant",
   ],
-  student: ["view_own_timetable", "use_ai_assistant"],
+  student: ["view_own_timetable", "view_calendar", "use_ai_assistant"],
 };
 
 export const ROLE_LABELS: Record<MembershipRole, string> = {

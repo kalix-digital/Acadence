@@ -71,7 +71,8 @@
 | `/student/timetable` | Personal published timetable | Student | 6 | **Implemented** |
 | `/student/attendance` | Own attendance | Student | 12 | Planned |
 | `/student/study` | AI study material and documents | Student | 13–14 | Planned |
-| `/shared/calendar` | Academic calendar | All staff | 10 | Planned |
+| `/shared/calendar` | Read-only academic calendar, teaching weeks and personal feed link | All active members | 10 | **Implemented** |
+| `/feeds/[token]` | Personal ICS feed (no session; token is the credential) | Calendar app | 10 | **Implemented** |
 | `/shared/analytics` | Analytics and reports | Admin roles | 15 | Planned |
 | `/shared/notifications` | Notification centre | All | 11 | Planned |
 

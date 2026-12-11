@@ -91,6 +91,16 @@ export type LectureNoticeRow = {
   updated_at: string;
 };
 
+export type CalendarFeedTokenRow = {
+  id: string;
+  institution_id: string;
+  user_id: string;
+  token_hash: string;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+};
+
 export type ProfileRow = {
   id: string;
   full_name: string | null;
@@ -685,6 +695,7 @@ export type Database = {
       workload_submissions: Table<WorkloadSubmissionRow>;
       signup_requests: Table<SignupRequestRow>;
       lecture_notices: Table<LectureNoticeRow>;
+      calendar_feed_tokens: Table<CalendarFeedTokenRow>;
     };
     Views: Record<string, never>;
     Functions: {
@@ -735,6 +746,25 @@ export type Database = {
       accept_invitation_token: {
         Args: { p_token: string };
         Returns: string;
+      };
+      create_calendar_feed: {
+        Args: { p_institution?: string | null };
+        Returns: string;
+      };
+      revoke_calendar_feed: {
+        Args: { p_institution?: string | null };
+        Returns: number;
+      };
+      resolve_calendar_feed: {
+        Args: { p_token: string };
+        Returns: {
+          institution_id: string;
+          user_id: string;
+          role: MembershipRole;
+          institution_name: string;
+          timezone: string | null;
+          display_name: string | null;
+        }[];
       };
       can_manage_academic_unit: {
         Args: {

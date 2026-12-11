@@ -26,7 +26,7 @@
 | 8 | Timetable generation | **Complete** (awaiting approval; hosted verification pending) | Feasible drafts from constraints, unsatisfiable reporting, cancellable runs |
 | 9 | Lecturer workload | **Complete** (awaiting approval; hosted verification pending) | Derived hours, limits, warnings, reports, approvals |
 | 9.5 | Sign-up, platform roles & lecture notices | **Complete** (awaiting approval; hosted verification pending) | Institution/lecturer/student sign-up with review, matric/JAMB identity, super-admin/platform-staff tiers, exclusive setup with self-service opt-in, per-occurrence lecture notices |
-| 10 | Academic calendar | Not started | Calendar CRUD, scheduling exclusions, ICS |
+| 10 | Academic calendar | **Complete** (awaiting approval; hosted verification pending) | Shared calendar, derived teaching weeks, personal ICS feeds, revocable links |
 | 11 | Notifications | Not started | In-app + email, preferences, tenant-safe recipients |
 | 12 | Attendance | Not started | Records, import, corrections, history, statistics |
 | 13 | AI learning assistant | Not started | Grounded generations, credit ledger, review flow |
@@ -455,6 +455,42 @@
 - `npm run build` — pass; `/sign-up/*`, `/onboarding`, `/platform/signups`, `/institution/claims` and `/student` are in the route table.
 - Not verified: no hosted Supabase project, so none of the new screens has been exercised signed in, and no email was sent. Invitation email still needs a live Resend key.
 
+## 5.9 Phase 10 report (delivered)
+
+| Field | Value |
+| --- | --- |
+| Scope | A calendar every member can read, the holiday and examination rules kept in one place, and a personal ICS feed that Google Calendar, Outlook and phones can subscribe to. |
+| Migration | `20261211120000_calendar_feeds.sql` |
+| Logic | `src/lib/calendar/ics.ts`, `src/lib/calendar/feed.ts` |
+| Tests | `scripts/calendar-test.ts`, `supabase/tests/calendar_feeds.sql` |
+
+**Decisions applied before implementation**
+
+| Open question | Decision |
+| --- | --- |
+| OQ-080 | `/shared/calendar` is read-only for every active member. Editing stays on `/institution/academics/calendar`, behind `manage_academics` and the setup rule. |
+| OQ-081 | One secret feed link per person per institution. The raw token is shown once and stored only as a SHA-256 hash; issuing a new link revokes the old one, and the owner may revoke at any time. |
+| OQ-082 | A feed carries the person's own classes (a student's groups, a lecturer's own entries) from the newest published semester, plus that session's calendar events and the examination window. Admins and platform staff get the calendar only. |
+| OQ-083 | Classes skip holiday weeks and stay inside the semester teaching window. Cancelled notices remove the occurrence; a `holds` notice stays as a tentative event. Times are written in UTC with the institution zone declared. |
+| OQ-084 | Access follows the membership: a token resolves only while the membership is active, so suspension or revocation stops the feed without touching the link. |
+| OQ-085 | Only holidays and the examination window block teaching, under the existing `allow_teaching_in_exams` setting. Registration, deadline and event rows stay informational. |
+
+**Implemented**
+
+- **Schema.** `calendar_feed_tokens` with one live row per person and institution, select-only RLS for the owner, and no direct write grant. `calendar_feed_token_hash`, `create_calendar_feed`, `revoke_calendar_feed` and the definer `resolve_calendar_feed`, which is the only function `anon` may call.
+- **Serializer.** `src/lib/calendar/ics.ts` writes RFC 5545 text: escaped values, 75-octet folding, stable UIDs, all-day events with exclusive ends, tentative holds, and a wall-clock-to-UTC conversion that uses the institution's IANA zone.
+- **Feed builder.** `src/lib/calendar/feed.ts` resolves the token, picks the newest published semester that has something for the person, expands the weekly pattern across teaching weeks, removes cancelled occurrences and adds the session events.
+- **Route.** `GET /feeds/[token]` returns `text/calendar` and never caches it. An unknown, revoked or suspended token returns 404.
+- **Screens.** `/shared/calendar` with a semester picker, the session dates, the derived teaching weeks with holiday labels, and the feed panel that creates, copies and revokes the link. Navigation now points "Academic Calendar" here for every role through the new `view_calendar` capability.
+
+**Verification performed**
+
+- `npm run test:calendar` — pass. Escaping, folding, month rollover, Lagos and London time conversion, class and all-day output, ordering and tentative status.
+- `npm run db:test` — pass. All twelve migrations apply and all eleven suites pass, including `calendar_feeds.sql`: an inactive member is refused, the token is 64 hex characters with only a hash stored, direct inserts and updates are denied, another tenant sees nothing, `anon` cannot read the table but can resolve a live token, revocation and replacement close the old link, and suspension stops resolution.
+- `npm run lint` — pass, no warnings.
+- `npm run build` — pass; `/shared/calendar` and `/feeds/[token]` build.
+- Not verified: the migration is not applied to the hosted project, so the calendar screen and a real Google Calendar subscription have not been exercised. No feed has been fetched by a calendar app.
+
 ## 6. Project structure
 
 ```
@@ -470,6 +506,8 @@ acadence/
 │   │   │                       academics/ (campuses, faculties, departments,
 │   │   │                       sessions, programmes, courses, curriculum)
 │   │   ├── invite/[token]/     public invitation acceptance
+│   │   ├── feeds/[token]/      public ICS calendar feed
+│   │   ├── shared/calendar/    read-only calendar and feed links for every member
 │   │   ├── no-access/          signed-in account without a membership
 │   │   ├── platform/           platform overview, institutions, provisioning, sign-up queue
 │   │   ├── onboarding/         application status for a signed-in applicant
@@ -530,7 +568,8 @@ acadence/
 | 8 | FR-GEN-001…006 | `/institution/timetables/generate`, `/institution/timetables/generate/[runId]` |
 | 9 | FR-WL-001…004 | `/institution/workloads`, `/lecturer/workload` |
 | 9.5 | FR-AUTH-011…014, FR-INST-011…013, FR-NOT-001…004 | `/sign-up*`, `/onboarding`, `/platform/signups`, `/institution/claims`, `/student`, `/lecturer/timetable` |
-| 10–12 | FR-CAL, FR-NOT, FR-ATT | `/shared/calendar`, notifications, attendance |
+| 10 | FR-CAL-001…003 | `/shared/calendar`, `/feeds/[token]` |
+| 11–12 | FR-NOT, FR-ATT | notifications, attendance |
 | 13–14 | FR-AI-*, FR-DOC-* | `/student/study`, document history |
 | 15–16 | FR-AN-*, FR-SUB-* | `/shared/analytics`, `/platform/plans` |
 
@@ -552,4 +591,5 @@ acadence/
 | 2.1 | 2026-11-29 | Engineering | Change-request approval now validates and stores its conflict report before publishing, and refuses a report-free or stale approval |
 | 2.2 | 2026-12-02 | Engineering | Phase 8 timetable generation: pure deterministic engine, resumable runs, immutable input/seed/result snapshots, new scoped drafts, unplaced-offering publication guard, generation screens and tests reported complete pending approval |
 | 2.4 | 2026-12-07 | Engineering | Phase 9.5 sign-up, platform role tiers, the 70% setup shift, student identity by matric/JAMB with personal-email login, the self-service setup flag and per-occurrence lecture notices reported complete pending approval |
+| 2.5 | 2026-12-11 | Engineering | Phase 10 academic calendar: shared read-only calendar, derived teaching weeks with holiday labels, per-person hashed ICS feed links, cancellation and hold handling, membership-bound resolution and tests reported complete pending approval |
 | 2.3 | 2026-12-02 | Engineering | Phase 9 lecturer workload: contact hours from the published timetable, manual non-teaching hours, three-scope limits, department submission with institution approval, approval snapshot, conflict-engine integration, workload screens and tests reported complete pending approval |

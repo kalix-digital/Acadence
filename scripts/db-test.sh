@@ -84,3 +84,6 @@ echo "running workload tests"
 
 echo "running sign-up, platform role and notice tests"
 "${PSQL[@]}" -d "$DB" -f supabase/tests/signups_and_notices.sql
+
+echo "running calendar feed tests"
+"${PSQL[@]}" -d "$DB" -f supabase/tests/calendar_feeds.sql

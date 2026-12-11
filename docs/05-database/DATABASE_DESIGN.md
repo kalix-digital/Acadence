@@ -211,6 +211,18 @@ or a lead lecturer on its offering, and students in the entry's group or a group
 linked to its offering.
 | `job_queue` | `id`, `institution_id`, `kind`, `payload jsonb`, `status`, `attempts`, `job_key`, `checkpoint jsonb`, `last_error`, `locked_at` | `unique (job_key)` for idempotency |
 
+### 4.8 Calendar feeds (Phase 10)
+
+| Table | Key columns | Constraints / notes |
+| --- | --- | --- |
+| `calendar_feed_tokens` | `id`, `institution_id`, `user_id`, `token_hash`, `created_at`, `last_used_at`, `revoked_at` | `token_hash` unique; partial unique `(user_id, institution_id) WHERE revoked_at IS NULL` allows one live link per person; select-only RLS for the owner and no INSERT/UPDATE/DELETE grant. Rows change only through `create_calendar_feed`, `revoke_calendar_feed` and the definer `resolve_calendar_feed`, which `anon` may call because the calendar app has no session. Resolution also requires an active membership, so suspension stops the feed. |
+
+**Commands.** `create_calendar_feed(institution?)` returns the raw token once;
+`revoke_calendar_feed(institution?)` closes live links and reports how many;
+`resolve_calendar_feed(token)` returns the owner, role, institution, name and
+time zone for a live token with an active membership. The feed text is built in
+`src/lib/calendar/feed.ts`, so the route holds no SQL of its own.
+
 ## 5. Integrity under concurrency
 
 ```sql

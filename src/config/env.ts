@@ -27,4 +27,7 @@ export const env = {
   get supabaseAnonKey() {
     return required("NEXT_PUBLIC_SUPABASE_ANON_KEY", supabaseEnv.anonKey);
   },
+  get serviceRoleKey() {
+    return required("SUPABASE_SERVICE_ROLE_KEY", process.env.SUPABASE_SERVICE_ROLE_KEY);
+  },
 };
