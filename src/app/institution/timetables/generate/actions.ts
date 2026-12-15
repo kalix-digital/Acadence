@@ -19,6 +19,15 @@ import {
 /** Offerings scheduled per resumable step; a step should finish in seconds. */
 const CHUNK_OFFERINGS = 20;
 
+/**
+ * Draft names must be unique per institution and semester while unarchived
+ * (`timetable_drafts_title_unique`), so every generated draft carries the run
+ * id. The fixed default made the second run fail on that constraint.
+ */
+function generatedDraftTitle(runId: string) {
+  return `Generated timetable · run ${runId.slice(0, 8)}`;
+}
+
 export type GenerationStep = {
   status: "running" | "completed" | "failed" | "cancelled";
   progress: number;
@@ -183,12 +192,30 @@ export async function advanceGenerationAction(runId: string): Promise<Generation
 
   const result = buildSchedulingResult(input, next);
   const supabase = await createClient();
-  const { data: draftId, error } = await supabase.rpc("complete_scheduling_run", {
-    p_run_id: runId,
-    p_result: result as unknown as Record<string, unknown>,
-    p_unplaced: result.unplaced as unknown as Record<string, unknown>[],
-    p_title: state.title ?? "Generated timetable",
-  });
+
+  const titles = [state.title ?? generatedDraftTitle(runId)];
+  const uniqueTitle = generatedDraftTitle(runId);
+  if (titles[0] !== uniqueTitle) titles.push(uniqueTitle);
+
+  let draftId: unknown = null;
+  let error: { code?: string; message?: string } | null = null;
+  for (const draftTitle of titles) {
+    const attempt = await supabase.rpc("complete_scheduling_run", {
+      p_run_id: runId,
+      p_result: result as unknown as Record<string, unknown>,
+      p_unplaced: result.unplaced as unknown as Record<string, unknown>[],
+      p_title: draftTitle,
+    });
+    if (!attempt.error) {
+      draftId = attempt.data;
+      error = null;
+      break;
+    }
+    error = attempt.error;
+    // 23505 is the unarchived-draft title constraint; only a name clash is
+    // worth one retry with the run-unique title before failing the run.
+    if (error.code !== "23505") break;
+  }
 
   if (error) {
     await supabase.rpc("fail_scheduling_run", {
