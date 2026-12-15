@@ -1,6 +1,6 @@
 # Acadence — Technical Implementation Roadmap
 
-> **Document ID:** IMP-001 · **Version:** 2.6 · **Status:** Active · **Date:** 2026-12-11 · **Owner:** Engineering Lead
+> **Document ID:** IMP-001 · **Version:** 2.7 · **Status:** Active · **Date:** 2026-12-15 · **Owner:** Engineering Lead
 > **Related:** [SRS](../03-requirements/SRS.md) · [Architecture](../04-architecture/SYSTEM_ARCHITECTURE.md) · [Testing](../09-testing/TESTING_STRATEGY.md) · [Screen Inventory](../07-ui-ux/SCREEN_INVENTORY.md)
 
 ## 1. Delivery rules
@@ -509,9 +509,16 @@
 - Tenant B could not create a calendar feed for Northgate, and Northgate's admin could not create one for tenant B.
 - A forged `acadence.active_institution` cookie on Northgate's admin fell back to Northgate; it did not open tenant B.
 
+**Hosted write-flow checks (2026-12-15)**
+
+- **Booking form (Phase 5) — verified in the browser with real accounts.** The platform admin turned on "Self-service setup" for Northgate and created a Monday availability window for HALL-A (08:00–18:00) through the availability form. The institution admin then booked HALL-A for Monday 2026-09-14, 09:00–11:00, under Computer Science for 5 attendees; the page showed "Booking confirmed." and the booking as Confirmed in the table. The test booking was then cancelled (slot freed, cancelled row kept as history), the availability window was archived (active windows back to 0), and "Self-service setup" was turned OFF again. A data-layer check with a real session also confirmed that an overlapping booking is refused (`23P01`) and an over-capacity booking is refused.
+- **Change-request form (Phase 6) — verified in the browser with real accounts.** Lecturer Bola Adeyemi submitted a change request for CSC101 (Thursday 09:00–11:00) from `/lecturer/timetable`; the page showed "Change request submitted. An administrator will review it." The institution admin opened it in `/institution/timetables/requests`: the conflict report listed 1 blocking conflict, the Approve button was disabled ("Blocked by conflicts"), and the test request was rejected with a note. "Change request rejected. The timetable is unchanged." was shown and the live timetable version stayed v1 — no new version was published. The rejected request remains in the decided history, as does the earlier data-layer test request.
+- **Workload submission (Phase 9) — sent back.** The waiting submission was not approved: Bola Adeyemi totals 28.0 h against a 20.0 h limit (140.0%, over limit). The institution admin sent it back with the reason "28 h exceeds the 20 h limit." The department must reduce the load or raise the limit before resubmitting. (Workload submission itself was verified through the real UI on 2026-12-11; approval of an in-limit workload was not exercised.)
+- Still not verified on the hosted project: running timetable generation, inviting a member, approving a sign-up claim, and approving a change request (approval publishes a new live version, so it was deliberately not tested against the live timetable).
+
 **Not verified by this sweep**
 
-- Write flows on the hosted project: creating a booking, running timetable generation, submitting and approving a workload, submitting and reviewing a change request, inviting a member, and approving a sign-up claim. The screens render, but the forms were not submitted.
+- Write flows other than the booking, change-request and workload submission checks above: running timetable generation, inviting a member, approving a sign-up claim, and approving a change request (which publishes a new live version).
 - Email delivery through Resend, and subscription of a real Google Calendar or Outlook client to a feed.
 - The role dashboards still allow an administrator to open `/lecturer` and `/student`; those pages filter by the caller's own record, so no other person's data is shown, but the paths are not role-exclusive.
 
@@ -617,4 +624,5 @@ acadence/
 | 2.4 | 2026-12-07 | Engineering | Phase 9.5 sign-up, platform role tiers, the 70% setup shift, student identity by matric/JAMB with personal-email login, the self-service setup flag and per-occurrence lecture notices reported complete pending approval |
 | 2.5 | 2026-12-11 | Engineering | Phase 10 academic calendar: shared read-only calendar, derived teaching weeks with holiday labels, per-person hashed ICS feed links, cancellation and hold handling, membership-bound resolution and tests reported complete pending approval |
 | 2.6 | 2026-12-11 | Engineering | Hosted verification sweep of Phases 2–9.5: fixed the academic screens' PostgREST embed, added the lecturer and student shells, added the lecturer dashboard, gated the institution dashboard, and passed 13 cross-institution isolation checks |
+| 2.7 | 2026-12-15 | Engineering | Hosted write-flow checks in the browser with real accounts: booking created and cancelled, change request submitted and rejected with approve blocked by conflicts, test data cleaned up, and the over-limit workload (28.0 h vs 20.0 h) sent back instead of approved |
 | 2.3 | 2026-12-02 | Engineering | Phase 9 lecturer workload: contact hours from the published timetable, manual non-teaching hours, three-scope limits, department submission with institution approval, approval snapshot, conflict-engine integration, workload screens and tests reported complete pending approval |
