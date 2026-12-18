@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { ROLE_LABELS } from "@/lib/auth/capabilities";
 import { requireMember } from "@/lib/auth/require";
@@ -12,6 +13,12 @@ export default async function InstitutionLayout({
   children: ReactNode;
 }) {
   const context = await requireMember();
+
+  // Platform staff have no tenant of their own. Send them to the platform
+  // institutions page to open one before they can browse tenant data.
+  if (context.isPlatform && !context.institution) {
+    redirect("/platform/institutions");
+  }
 
   const institutions = context.memberships
     .filter((membership) => membership.institutionId)
