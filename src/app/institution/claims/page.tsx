@@ -127,6 +127,12 @@ export default async function InstitutionClaimsPage({
                       <span className="text-sm">{claim.full_name ?? "Applicant"}</span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">
                         {claim.email}
+                        {claim.kind === "student" && claim.programme_code && (
+                          <span className="block">Programme {claim.programme_code}</span>
+                        )}
+                        {claim.kind === "student" && claim.level != null && (
+                          <span className="block">Level {claim.level}</span>
+                        )}
                       </span>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">

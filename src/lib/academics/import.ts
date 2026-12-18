@@ -292,7 +292,11 @@ export function buildImport(params: {
     if (entity === "student") {
       const programmeCode = cell(cells, positions, "programme_code").toUpperCase();
       const programmeId = programmes.get(programmeCode);
-      const level = levelOf(cell(cells, positions, "level"));
+      // Level is optional for now and defaults to 100 when omitted. We can
+      // require it (along with programme code and names) later to strengthen
+      // claim matching and security.
+      const rawLevel = cell(cells, positions, "level");
+      const level = rawLevel ? levelOf(rawLevel) : 100;
       const entrySession = cell(cells, positions, "entry_session");
       const entrySessionId = entrySession ? sessions.get(entrySession.toUpperCase()) ?? null : null;
       const status = statusOf(cell(cells, positions, "status"), STUDENT_STATUSES, "active");
@@ -300,7 +304,7 @@ export function buildImport(params: {
 
       if (!programmeCode) errors.push("Programme code is required.");
       else if (!programmeId) errors.push(`Unknown programme code "${programmeCode}".`);
-      if (level === null) errors.push("Level must be 100–900 in steps of 100.");
+      if (rawLevel && level === null) errors.push("Level must be 100–900 in steps of 100.");
       if (jamb && !/^[A-Za-z0-9][A-Za-z0-9/_-]{5,29}$/.test(jamb)) {
         errors.push("JAMB registration number is not valid.");
       }

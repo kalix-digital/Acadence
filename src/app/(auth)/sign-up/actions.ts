@@ -51,7 +51,11 @@ export async function signUpAction(
 
   const email = text(formData, "email").toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const fullName = text(formData, "fullName");
+  const firstName = text(formData, "firstName");
+  const lastName = text(formData, "lastName");
+  const fullName = `${firstName} ${lastName}`.trim();
+  const level = text(formData, "level");
+  const programmeCode = text(formData, "programmeCode").toUpperCase();
   const fieldErrors: Record<string, string> = {};
 
   if (!EMAIL_PATTERN.test(email)) {
@@ -60,8 +64,11 @@ export async function signUpAction(
   if (password.length < 10) {
     fieldErrors.password = "Use at least 10 characters.";
   }
-  if (fullName.length < 2) {
-    fieldErrors.fullName = "Enter your full name.";
+  if (firstName.length < 2) {
+    fieldErrors.firstName = "Enter your first name.";
+  }
+  if (lastName.length < 2) {
+    fieldErrors.lastName = "Enter your last name.";
   }
 
   const institutionId = text(formData, "institutionId");
@@ -92,6 +99,12 @@ export async function signUpAction(
     if (kind === "student" && alternateIdentifier && !JAMB_PATTERN.test(alternateIdentifier)) {
       fieldErrors.alternateIdentifier = "Enter a valid JAMB registration number, or leave it blank.";
     }
+    if (kind === "student" && !/^\d{3}$/.test(level)) {
+      fieldErrors.level = "Choose your study level.";
+    }
+    if (kind === "student" && !IDENTIFIER_PATTERN.test(programmeCode)) {
+      fieldErrors.programmeCode = "Enter your programme code.";
+    }
   }
 
   if (Object.keys(fieldErrors).length > 0) {
@@ -121,6 +134,8 @@ export async function signUpAction(
         acadence_identifier: kind === "institution" ? "" : identifier,
         acadence_alternate_identifier:
           kind === "student" ? alternateIdentifier : "",
+        acadence_level: kind === "student" ? level : "",
+        acadence_programme_code: kind === "student" ? programmeCode : "",
         acadence_full_name: fullName,
         acadence_phone: text(formData, "phone"),
         acadence_institution_name: kind === "institution" ? institutionName : "",

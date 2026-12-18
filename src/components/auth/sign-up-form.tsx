@@ -82,9 +82,14 @@ export function SignUpForm({
       <form action={formAction} className="mt-7 space-y-4">
         <input type="hidden" name="kind" value={kind} />
 
-        <Field htmlFor="fullName" label="Full name" error={errors.fullName}>
-          <Input id="fullName" name="fullName" autoComplete="name" required className="h-10 rounded-xl" />
-        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field htmlFor="firstName" label="First name" error={errors.firstName}>
+            <Input id="firstName" name="firstName" autoComplete="given-name" required className="h-10 rounded-xl" />
+          </Field>
+          <Field htmlFor="lastName" label="Last name" error={errors.lastName}>
+            <Input id="lastName" name="lastName" autoComplete="family-name" required className="h-10 rounded-xl" />
+          </Field>
+        </div>
 
         <Field
           htmlFor="email"
@@ -181,18 +186,45 @@ export function SignUpForm({
             </Field>
 
             {kind === "student" && (
-              <Field
-                htmlFor="alternateIdentifier"
-                label="JAMB registration number"
-                hint="Only needed if your matriculation number is not on the roster yet."
-                error={errors.alternateIdentifier}
-              >
-                <Input
-                  id="alternateIdentifier"
-                  name="alternateIdentifier"
-                  className="h-10 rounded-xl font-mono text-sm uppercase"
-                />
-              </Field>
+              <>
+                <Field
+                  htmlFor="alternateIdentifier"
+                  label="JAMB registration number"
+                  hint="Only needed if your matriculation number is not on the roster yet."
+                  error={errors.alternateIdentifier}
+                >
+                  <Input
+                    id="alternateIdentifier"
+                    name="alternateIdentifier"
+                    className="h-10 rounded-xl font-mono text-sm uppercase"
+                  />
+                </Field>
+                <Field htmlFor="level" label="Level" hint="Your current study level." error={errors.level}>
+                  <select id="level" name="level" required className={selectClass} defaultValue="">
+                    <option value="" disabled>
+                      Choose your level
+                    </option>
+                    {[100, 200, 300, 400, 500, 600].map((lvl) => (
+                      <option key={lvl} value={lvl}>
+                        {lvl}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field
+                  htmlFor="programmeCode"
+                  label="Programme code"
+                  hint="Exactly as it appears on your student record, e.g. BSC-CS."
+                  error={errors.programmeCode}
+                >
+                  <Input
+                    id="programmeCode"
+                    name="programmeCode"
+                    required
+                    className="h-10 rounded-xl font-mono text-sm uppercase"
+                  />
+                </Field>
+              </>
             )}
           </>
         )}

@@ -220,6 +220,12 @@ export default async function PlatformSignupsPage({
                     <TableCell className="text-xs text-muted-foreground">
                       {request.full_name ?? "Applicant"}
                       <span className="block">{request.email}</span>
+                      {request.kind === "student" && request.programme_code && (
+                        <span className="block">Programme {request.programme_code}</span>
+                      )}
+                      {request.kind === "student" && request.level != null && (
+                        <span className="block">Level {request.level}</span>
+                      )}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-1.5">
