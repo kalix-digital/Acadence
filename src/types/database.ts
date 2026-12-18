@@ -68,6 +68,8 @@ export type SignupRequestRow = {
   identifier: string | null;
   alternate_identifier: string | null;
   full_name: string | null;
+  first_name: string | null;
+  last_name: string | null;
   phone: string | null;
   level: number | null;
   programme_code: string | null;

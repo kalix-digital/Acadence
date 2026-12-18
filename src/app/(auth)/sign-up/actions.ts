@@ -137,6 +137,8 @@ export async function signUpAction(
         acadence_level: kind === "student" ? level : "",
         acadence_programme_code: kind === "student" ? programmeCode : "",
         acadence_full_name: fullName,
+        acadence_first_name: firstName,
+        acadence_last_name: lastName,
         acadence_phone: text(formData, "phone"),
         acadence_institution_name: kind === "institution" ? institutionName : "",
         acadence_institution_slug: kind === "institution" ? institutionSlug : "",
