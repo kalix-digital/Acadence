@@ -64,7 +64,7 @@ export function ImportPanel({ entity }: { entity: ImportableEntity }) {
             Header row required:{" "}
             <span className="font-mono">{columns.join(", ")}</span>. Only the
             identifier, names and{" "}
-            {entity === "student" ? "programme code" : "department code"}{" "}
+            {entity === "student" ? "programme name or code" : "department code"}{" "}
             are mandatory for now; level defaults to 100 when omitted. We can make
             more fields mandatory later to strengthen security.
           </p>

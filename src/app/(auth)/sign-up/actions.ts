@@ -55,7 +55,7 @@ export async function signUpAction(
   const lastName = text(formData, "lastName");
   const fullName = `${firstName} ${lastName}`.trim();
   const level = text(formData, "level");
-  const programmeCode = text(formData, "programmeCode").toUpperCase();
+  const programme = text(formData, "programme");
   const fieldErrors: Record<string, string> = {};
 
   if (!EMAIL_PATTERN.test(email)) {
@@ -102,8 +102,8 @@ export async function signUpAction(
     if (kind === "student" && !/^\d{3}$/.test(level)) {
       fieldErrors.level = "Choose your study level.";
     }
-    if (kind === "student" && !IDENTIFIER_PATTERN.test(programmeCode)) {
-      fieldErrors.programmeCode = "Enter your programme code.";
+    if (kind === "student" && (programme.length < 2 || programme.length > 120)) {
+      fieldErrors.programme = "Enter your programme, e.g. Computer Science.";
     }
   }
 
@@ -135,7 +135,8 @@ export async function signUpAction(
         acadence_alternate_identifier:
           kind === "student" ? alternateIdentifier : "",
         acadence_level: kind === "student" ? level : "",
-        acadence_programme_code: kind === "student" ? programmeCode : "",
+        acadence_programme: kind === "student" ? programme : "",
+        acadence_programme_code: "",
         acadence_full_name: fullName,
         acadence_first_name: firstName,
         acadence_last_name: lastName,

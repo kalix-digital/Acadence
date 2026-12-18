@@ -212,16 +212,16 @@ export function SignUpForm({
                   </select>
                 </Field>
                 <Field
-                  htmlFor="programmeCode"
-                  label="Programme code"
-                  hint="Exactly as it appears on your student record, e.g. BSC-CS."
-                  error={errors.programmeCode}
+                  htmlFor="programme"
+                  label="Programme"
+                  hint="Your programme name, e.g. Computer Science, Physiology, Common Law."
+                  error={errors.programme}
                 >
                   <Input
-                    id="programmeCode"
-                    name="programmeCode"
+                    id="programme"
+                    name="programme"
                     required
-                    className="h-10 rounded-xl font-mono text-sm uppercase"
+                    className="h-10 rounded-xl"
                   />
                 </Field>
               </>

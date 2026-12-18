@@ -36,7 +36,7 @@ export function identifiersIn(csv: string, entity: ImportableEntity): string[] {
 }
 
 export type ImportLookups = {
-  programmes: { id: string; code: string }[];
+  programmes: { id: string; code: string; name: string }[];
   sessions: { id: string; name: string }[];
   departments: { id: string; code: string }[];
 };
@@ -257,7 +257,11 @@ export function buildImport(params: {
     return { preview, payloads: [] };
   }
 
-  const programmes = new Map(lookups.programmes.map((row) => [row.code.toUpperCase(), row.id]));
+  const programmes = new Map<string, string>();
+  for (const row of lookups.programmes) {
+    programmes.set(row.code.toUpperCase(), row.id);
+    programmes.set(row.name.trim().toLowerCase(), row.id);
+  }
   const departments = new Map(lookups.departments.map((row) => [row.code.toUpperCase(), row.id]));
   const sessions = new Map(lookups.sessions.map((row) => [row.name.toUpperCase(), row.id]));
 
@@ -290,8 +294,10 @@ export function buildImport(params: {
     if (phone.length > 32) errors.push("Phone number is too long.");
 
     if (entity === "student") {
-      const programmeCode = cell(cells, positions, "programme_code").toUpperCase();
-      const programmeId = programmes.get(programmeCode);
+      const programmeInput = cell(cells, positions, "programme_code");
+      const programmeId =
+        programmes.get(programmeInput.toUpperCase()) ??
+        programmes.get(programmeInput.trim().toLowerCase());
       // Level is optional for now and defaults to 100 when omitted. We can
       // require it (along with programme code and names) later to strengthen
       // claim matching and security.
@@ -302,8 +308,8 @@ export function buildImport(params: {
       const status = statusOf(cell(cells, positions, "status"), STUDENT_STATUSES, "active");
       const jamb = cell(cells, positions, "jamb_registration_number").toUpperCase();
 
-      if (!programmeCode) errors.push("Programme code is required.");
-      else if (!programmeId) errors.push(`Unknown programme code "${programmeCode}".`);
+      if (!programmeInput) errors.push("Programme is required.");
+      else if (!programmeId) errors.push(`Unknown programme "${programmeInput}".`);
       if (rawLevel && level === null) errors.push("Level must be 100–900 in steps of 100.");
       if (jamb && !/^[A-Za-z0-9][A-Za-z0-9/_-]{5,29}$/.test(jamb)) {
         errors.push("JAMB registration number is not valid.");
