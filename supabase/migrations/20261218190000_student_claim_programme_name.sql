@@ -176,25 +176,17 @@ begin
             select id into v_programme
               from public.programmes
              where institution_id = v_institution
-               and lower(btrim(name)) = lower(v_programme_name)
+               and lower(name) like '%' || lower(v_programme_name) || '%'
+             order by char_length(name)
              limit 1;
-
-            if v_programme is null then
-              select id into v_programme
-                from public.programmes
-               where institution_id = v_institution
-                 and (
-                   lower(name) like '%' || lower(v_programme_name) || '%'
-                   or lower(v_programme_name) like '%' || lower(name) || '%'
-                 )
-               order by char_length(name)
-               limit 1;
-            end if;
           end if;
 
           if v_programme is null then
-            raise exception 'No programme matches "%". Add the programme first, then approve.',
-              coalesce(v_programme_name, '(missing)')
+            raise exception 'No programme matches "%". Available programmes: %. Add the programme first, then approve.',
+              coalesce(v_programme_name, '(missing)'),
+              coalesce((select string_agg(name, ', ' order by name)
+                          from public.programmes
+                         where institution_id = v_institution), '(none)')
               using errcode = 'P0002';
           end if;
 
