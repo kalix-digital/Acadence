@@ -1,0 +1,3 @@
+matric_number,jamb_registration_number,first_name,last_name,programme_code,level,email,phone,entry_session,status
+CSC/2026/001,,Jane,Doe,CSC,100,jane.doe@example.com,+2348000000000,2026/2027,active
+CSC/2026/002,12345678AB,John,Smith,CSC,100,john.smith@example.com,+2348000000001,2026/2027,active

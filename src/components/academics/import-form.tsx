@@ -40,6 +40,19 @@ export function ImportPanel({ entity }: { entity: ImportableEntity }) {
           <label htmlFor={`${entity}-file`} className="text-sm font-medium">
             CSV file
           </label>
+          {entity === "student" && (
+            <p className="text-xs text-muted-foreground">
+              Need a starting file?{" "}
+              <a
+                href="/templates/students-import-template.csv"
+                download
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Download the student CSV template
+              </a>
+              .
+            </p>
+          )}
           <Input
             id={`${entity}-file`}
             name="file"
