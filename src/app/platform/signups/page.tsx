@@ -75,8 +75,9 @@ export default async function PlatformSignupsPage({
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Sign-up requests</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Institution applications are approved by the super admin. Roster claims are matched
-          against the institution&apos;s imported roster before access is granted.
+                      Institution applications are approved by the super admin. Lecturer roster claims
+            are matched against the imported roster; student claims are approved on the
+            reviewer&apos;s judgement for now.
         </p>
       </div>
 

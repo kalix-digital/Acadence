@@ -59,8 +59,9 @@ export default async function InstitutionClaimsPage({
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Sign-up claims</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Lecturers and students who signed up with an identifier. Approve only when the
-          identifier matches the roster record shown.
+          Lecturers and students who signed up with an identifier. Lecturer claims must
+          match the roster; student claims are approved on the reviewer's judgement
+          for now.
         </p>
       </div>
 
@@ -93,8 +94,8 @@ export default async function InstitutionClaimsPage({
         <CardHeader>
           <CardTitle>Pending claims</CardTitle>
           <CardDescription>
-            If a claim does not match, correct the roster first (or ask the platform team to
-            import it), then approve.
+            Lecturer claims need a matching roster record. Student claims are approved
+            manually for now; stricter matching can be added later.
           </CardDescription>
         </CardHeader>
         <CardContent>
