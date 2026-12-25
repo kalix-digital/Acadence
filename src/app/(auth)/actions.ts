@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/config/env";
 import { createClient } from "@/lib/supabase/server";
@@ -80,13 +80,27 @@ export async function signInAction(
         (row.role === "super_admin" || row.role === "platform_staff") &&
         !row.institution_id,
     );
-    const member = rows.find(
-      (row) =>
-        row.role !== "super_admin" &&
-        row.role !== "platform_staff" &&
-        row.institutions?.status === "active" &&
-        row.institutions?.slug,
-    );
+    const cookieStore = await cookies();
+    const preferred = cookieStore.get("acadence.active_institution")?.value;
+    let member = preferred
+      ? rows.find(
+          (row) =>
+            row.role !== "super_admin" &&
+            row.role !== "platform_staff" &&
+            row.institution_id === preferred &&
+            row.institutions?.status === "active" &&
+            row.institutions?.slug,
+        )
+      : undefined;
+    if (!member) {
+      member = rows.find(
+        (row) =>
+          row.role !== "super_admin" &&
+          row.role !== "platform_staff" &&
+          row.institutions?.status === "active" &&
+          row.institutions?.slug,
+      );
+    }
     if (!platform && member?.institutions?.slug) {
       const headerStore = await headers();
       const host = headerStore.get("host") ?? "localhost:3000";

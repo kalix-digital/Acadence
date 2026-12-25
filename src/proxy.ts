@@ -36,11 +36,10 @@ function institutionSubdomain(host: string): string | null {
   return slug;
 }
 
-type UserInstitution = { slug: string; role: MembershipRole } | null;
-
 async function userInstitution(
   supabase: NonNullable<Awaited<ReturnType<typeof updateSession>>["supabase"]>,
   userId: string,
+  preferredInstitutionId: string | null,
 ): Promise<{ slug: string | null; platform: boolean; role: MembershipRole | null }> {
   try {
     const { data } = await supabase
@@ -59,12 +58,25 @@ async function userInstitution(
       (row) => isPlatformRole(row.role) && !row.institution_id,
     );
 
-    const member = rows.find(
-      (row) =>
-        !isPlatformRole(row.role) &&
-        row.institutions?.status === "active" &&
-        row.institutions?.slug,
-    );
+    // Honor the active-institution cookie for multi-membership users.
+    let member = preferredInstitutionId
+      ? rows.find(
+          (row) =>
+            !isPlatformRole(row.role) &&
+            row.institution_id === preferredInstitutionId &&
+            row.institutions?.status === "active" &&
+            row.institutions?.slug,
+        )
+      : undefined;
+
+    if (!member) {
+      member = rows.find(
+        (row) =>
+          !isPlatformRole(row.role) &&
+          row.institutions?.status === "active" &&
+          row.institutions?.slug,
+      );
+    }
 
     return {
       slug: member?.institutions?.slug ?? null,
@@ -95,12 +107,14 @@ export async function proxy(request: NextRequest) {
   const protocol = request.headers.get("x-forwarded-proto") ?? "http";
   const subdomain = institutionSubdomain(host);
 
-  // Resolve the signed-in user's institution (if any).
+  const preferredInstitutionId =
+    request.cookies.get("acadence.active_institution")?.value ?? null;
+
   let userSlug: string | null = null;
   let userPlatform = false;
   let userRole: MembershipRole | null = null;
   if (user && supabase) {
-    const info = await userInstitution(supabase, user.id);
+    const info = await userInstitution(supabase, user.id, preferredInstitutionId);
     userSlug = info.slug;
     userPlatform = info.platform;
     userRole = info.role;
@@ -110,7 +124,10 @@ export async function proxy(request: NextRequest) {
   if (subdomain) {
     // Authenticated non-platform user on the wrong subdomain -> their own.
     if (user && !userPlatform && userSlug && userSlug !== subdomain) {
-      const url = new URL(`${protocol}://${userSlug}.${hostname.split(".").slice(1).join(".")}${pathname}${search}`);
+      const apexHost = hostname.split(".").slice(1).join(".");
+      const url = new URL(
+        `${protocol}://${userSlug}.${apexHost}${pathname}${search}`,
+      );
       return NextResponse.redirect(url);
     }
 
@@ -160,8 +177,7 @@ export async function proxy(request: NextRequest) {
       pathname.startsWith("/auth") ||
       pathname === "/register-institution";
     if (!isPublicAuth) {
-      const apexHost = hostname; // already apex
-      const targetHost = `${userSlug}.${apexHost}`;
+      const targetHost = `${userSlug}.${hostname}`;
       const url = new URL(`${protocol}://${targetHost}${pathname}${search}`);
       return NextResponse.redirect(url);
     }
