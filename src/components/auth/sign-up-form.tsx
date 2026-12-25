@@ -66,19 +66,28 @@ export function SignUpForm({
   configured,
   institutions,
   programmes = [],
+  defaultInstitutionId = "",
+  lockInstitution = false,
 }: {
   kind: SignUpKind;
   configured: boolean;
   institutions: { id: string; name: string }[];
   programmes?: { id: string; name: string; code: string; institutionId: string }[];
+  defaultInstitutionId?: string;
+  lockInstitution?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(signUpAction, initialState);
   const copy = COPY[kind];
   const errors = state.fieldErrors ?? {};
-  const [institutionId, setInstitutionId] = useState("");
+  const [institutionId, setInstitutionId] = useState(
+    defaultInstitutionId || (institutions.length === 1 ? institutions[0].id : ""),
+  );
   const availableProgrammes = programmes.filter(
     (programme) => programme.institutionId === institutionId,
   );
+  const lockedInstitution = lockInstitution
+    ? institutions.find((institution) => institution.id === institutionId)
+    : null;
 
   return (
     <div>
@@ -165,23 +174,32 @@ export function SignUpForm({
         ) : (
           <>
             <Field htmlFor="institutionId" label="Institution" error={errors.institutionId}>
-              <select
-                id="institutionId"
-                name="institutionId"
-                required
-                className={selectClass}
-                value={institutionId}
-                onChange={(event) => setInstitutionId(event.target.value)}
-              >
-                <option value="" disabled>
-                  Choose your institution
-                </option>
-                {institutions.map((institution) => (
-                  <option key={institution.id} value={institution.id}>
-                    {institution.name}
+              {lockedInstitution ? (
+                <>
+                  <input type="hidden" name="institutionId" value={lockedInstitution.id} />
+                  <p className="flex h-10 items-center rounded-xl border border-input bg-muted/40 px-3 text-sm">
+                    {lockedInstitution.name}
+                  </p>
+                </>
+              ) : (
+                <select
+                  id="institutionId"
+                  name="institutionId"
+                  required
+                  className={selectClass}
+                  value={institutionId}
+                  onChange={(event) => setInstitutionId(event.target.value)}
+                >
+                  <option value="" disabled>
+                    Choose your institution
                   </option>
-                ))}
-              </select>
+                  {institutions.map((institution) => (
+                    <option key={institution.id} value={institution.id}>
+                      {institution.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </Field>
 
             <Field

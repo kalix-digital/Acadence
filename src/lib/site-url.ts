@@ -15,3 +15,21 @@ export async function requestOrigin() {
 
   return host ? `${protocol}://${host}` : "http://localhost:3000";
 }
+
+/**
+ * Absolute URL of the institution chooser on the apex domain. Used to break out
+ * of an institution subdomain (e.g. when the slug is invalid) without looping.
+ */
+export async function apexChooserUrl() {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  const headerStore = await headers();
+  const host = configured
+    ? new URL(configured).host
+    : (headerStore.get("host") ?? "localhost:3000");
+  const protocol = configured
+    ? new URL(configured).protocol.replace(":", "")
+    : (headerStore.get("x-forwarded-proto") ?? "http");
+  const parts = host.split(".");
+  const apexHost = parts.length >= 4 ? parts.slice(1).join(".") : host;
+  return `${protocol}://${apexHost}/sign-up`;
+}

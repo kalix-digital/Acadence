@@ -29,6 +29,7 @@ const highlights = [
 ];
 
 export default function LandingPage() {
+
   return (
     <main className="dashboard-surface relative min-h-svh overflow-hidden px-6 py-10 sm:px-10">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-16">
@@ -39,9 +40,14 @@ export default function LandingPage() {
             </span>
             <span className="text-lg font-semibold tracking-tight">{APP_NAME}</span>
           </span>
-          <Button asChild variant="outline" className="rounded-xl">
-            <Link href="/sign-in">Sign in</Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" className="rounded-xl">
+              <Link href="/sign-in">Sign in</Link>
+            </Button>
+            <Button asChild className="rounded-xl">
+              <Link href="/sign-up">Sign up</Link>
+            </Button>
+          </div>
         </header>
 
         <section className="grid items-center gap-10 lg:grid-cols-2">
@@ -59,18 +65,33 @@ export default function LandingPage() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-xl">
-                <Link href="/sign-in">
-                  Sign in to your institution
+                <Link href="/sign-up">
+                  Sign up
                   <ArrowRight />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="ghost" className="rounded-xl">
-                <Link href="#capabilities">How it works</Link>
+                <Link href="/sign-in">Sign in</Link>
               </Button>
             </div>
             <p className="mt-4 text-xs text-muted-foreground">
               Institutions, lecturers and students can create an account.
             </p>
+            <div className="mt-3 flex flex-wrap gap-3 text-xs">
+              <Link
+                href="/sign-up/student"
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                Students sign-up
+              </Link>
+              <span className="text-muted-foreground">·</span>
+              <Link
+                href="/register-institution"
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                Register an institution
+              </Link>
+            </div>
           </div>
 
           <div className="rounded-2xl border border-border/70 bg-card/70 p-6 shadow-2xl shadow-primary/10 backdrop-blur">

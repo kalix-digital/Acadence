@@ -17,9 +17,40 @@ function matches(pathname: string, prefixes: string[]) {
   );
 }
 
+function institutionSubdomain(host: string): string | null {
+  const hostname = host.split(":")[0].toLowerCase();
+  if (
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    hostname.endsWith("freebuff.site") ||
+    /^\d+\.\d+\.\d+\.\d+$/.test(hostname)
+  ) {
+    return null;
+  }
+  const parts = hostname.split(".");
+  if (parts.length < 4) return null;
+  const slug = parts[0];
+  if (!slug || slug === "www" || slug === "app" || slug === "api") return null;
+  return slug;
+}
+
 export async function proxy(request: NextRequest) {
   const { response, user } = await updateSession(request);
   const { pathname, search } = request.nextUrl;
+
+  const slug = institutionSubdomain(request.headers.get("host") ?? "");
+  if (slug && (pathname === "/" || pathname === "/sign-up" || pathname === "/sign-up/" || pathname === "/sign-up/lecturer" || pathname === "/sign-up/student")) {
+    const url = request.nextUrl.clone();
+    if (pathname === "/" || pathname === "/sign-up" || pathname === "/sign-up/") {
+      url.pathname = `/sign-up/${slug}`;
+      url.search = "";
+    } else {
+      url.searchParams.set("institution", slug);
+    }
+    const rewritten = NextResponse.rewrite(url);
+    response.cookies.getAll().forEach((cookie) => rewritten.cookies.set(cookie));
+    return rewritten;
+  }
 
   if (!user && matches(pathname, PROTECTED_PREFIXES)) {
     const url = request.nextUrl.clone();
