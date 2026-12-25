@@ -128,9 +128,17 @@ export default async function AcademicsOverviewPage({
           Academic administration
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          The structure every timetable, room booking and attendance record will
+          The structure           every timetable, room booking and attendance record will
           point at. Records are archived, never deleted.
         </p>
+        <div className="mt-3">
+          <Link
+            href="/institution/academics/programme-requests"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Review programme requests <ArrowRight className="size-3.5" />
+          </Link>
+        </div>
       </div>
 
       <AcademicFlash updated={params.updated} error={params.error} />

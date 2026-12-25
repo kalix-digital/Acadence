@@ -183,9 +183,13 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
               </span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <UserRound /> Profile
-            </DropdownMenuItem>
+            {identity.role === "student" && (
+              <DropdownMenuItem asChild>
+                <Link href="/student/profile">
+                  <UserRound /> Profile
+                </Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
               <Link href={homeHref}>
                 <Building2 /> {variant === "platform" ? "Platform home" : "Institution home"}

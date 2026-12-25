@@ -26,6 +26,7 @@ export default async function SharedLayout({ children }: { children: ReactNode }
         user: { name: context.user.name, email: context.user.email },
         institutionName: context.institution?.name ?? "Institution",
         roleLabel: ROLE_LABELS[context.role],
+        role: context.role,
         capabilities: context.capabilities,
         institutions,
         activeInstitutionId: context.institution?.id ?? null,

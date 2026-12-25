@@ -74,9 +74,25 @@ export type SignupRequestRow = {
   level: number | null;
   programme: string | null;
   programme_code: string | null;
+  programme_id: string | null;
   institution_name: string | null;
   institution_slug: string | null;
   institution_type: string | null;
+  review_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProgrammeRequestRow = {
+  id: string;
+  institution_id: string;
+  student_id: string | null;
+  user_id: string | null;
+  title: string;
+  status: "pending" | "approved" | "rejected";
+  created_programme_id: string | null;
   review_note: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
@@ -319,7 +335,7 @@ export type StudentRow = {
   last_name: string;
   email: string | null;
   phone: string | null;
-  programme_id: string;
+  programme_id: string | null;
   level: number;
   entry_session_id: string | null;
   status: StudentStatus;
@@ -699,6 +715,7 @@ export type Database = {
       lecturer_workloads: Table<LecturerWorkloadRow>;
       workload_submissions: Table<WorkloadSubmissionRow>;
       signup_requests: Table<SignupRequestRow>;
+      programme_requests: Table<ProgrammeRequestRow>;
       lecture_notices: Table<LectureNoticeRow>;
       calendar_feed_tokens: Table<CalendarFeedTokenRow>;
     };

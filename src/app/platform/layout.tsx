@@ -19,6 +19,7 @@ export default async function PlatformLayout({
         user: { name: context.user.name, email: context.user.email },
         institutionName: "Acadence platform",
         roleLabel: context.role ? ROLE_LABELS[context.role] : "Platform",
+        role: context.role ?? undefined,
         capabilities: context.capabilities,
         variant: "platform",
         homeHref: "/platform",

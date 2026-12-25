@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/config/env";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { SignupKind } from "@/types/database";
 
 export type SignUpState = {
@@ -19,6 +20,7 @@ const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{2,59}$/;
 const IDENTIFIER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/._-]{1,29}$/;
 const JAMB_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/_-]{5,29}$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function text(formData: FormData, field: string) {
   return String(formData.get(field) ?? "").trim();
@@ -55,7 +57,7 @@ export async function signUpAction(
   const lastName = text(formData, "lastName");
   const fullName = `${firstName} ${lastName}`.trim();
   const level = text(formData, "level");
-  const programme = text(formData, "programme");
+  const programmeId = text(formData, "programmeId");
   const fieldErrors: Record<string, string> = {};
 
   if (!EMAIL_PATTERN.test(email)) {
@@ -102,8 +104,8 @@ export async function signUpAction(
     if (kind === "student" && !/^\d{3}$/.test(level)) {
       fieldErrors.level = "Choose your study level.";
     }
-    if (kind === "student" && (programme.length < 2 || programme.length > 120)) {
-      fieldErrors.programme = "Enter your programme, e.g. Computer Science.";
+    if (kind === "student" && programmeId !== "other" && !UUID_PATTERN.test(programmeId)) {
+      fieldErrors.programme = "Choose a programme from the list, or Other.";
     }
   }
 
@@ -113,6 +115,21 @@ export async function signUpAction(
       message: "Check the highlighted fields and try again.",
       fieldErrors,
     };
+  }
+
+  let programmeName = "";
+  let programmeCode = "";
+  let programmeUuid = "";
+  if (kind === "student" && programmeId && programmeId !== "other" && UUID_PATTERN.test(programmeId)) {
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from("programmes")
+      .select("name, code")
+      .eq("id", programmeId)
+      .maybeSingle();
+    programmeName = (data as { name?: string; code?: string } | null)?.name ?? "";
+    programmeCode = (data as { name?: string; code?: string } | null)?.code ?? "";
+    programmeUuid = programmeId;
   }
 
   const headerStore = await headers();
@@ -135,8 +152,9 @@ export async function signUpAction(
         acadence_alternate_identifier:
           kind === "student" ? alternateIdentifier : "",
         acadence_level: kind === "student" ? level : "",
-        acadence_programme: kind === "student" ? programme : "",
-        acadence_programme_code: "",
+        acadence_programme: kind === "student" ? programmeName : "",
+        acadence_programme_code: kind === "student" ? programmeCode : "",
+        acadence_programme_id: kind === "student" ? programmeUuid : "",
         acadence_full_name: fullName,
         acadence_first_name: firstName,
         acadence_last_name: lastName,

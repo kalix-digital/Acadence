@@ -4,11 +4,13 @@ import { SidebarNav } from "@/components/layout/app-sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { Capability } from "@/lib/auth/capabilities";
+import type { MembershipRole } from "@/types/database";
 
 export type ShellIdentity = {
   user: { name: string; email: string | null };
   institutionName: string;
   roleLabel: string;
+  role?: MembershipRole;
   capabilities: Capability[];
   /** Which navigation tree to render. */
   variant?: "institution" | "platform";

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { signUpAction, type SignUpState } from "@/app/(auth)/sign-up/actions";
 import { Button } from "@/components/ui/button";
@@ -65,14 +65,20 @@ export function SignUpForm({
   kind,
   configured,
   institutions,
+  programmes = [],
 }: {
   kind: SignUpKind;
   configured: boolean;
   institutions: { id: string; name: string }[];
+  programmes?: { id: string; name: string; code: string; institutionId: string }[];
 }) {
   const [state, formAction, pending] = useActionState(signUpAction, initialState);
   const copy = COPY[kind];
   const errors = state.fieldErrors ?? {};
+  const [institutionId, setInstitutionId] = useState("");
+  const availableProgrammes = programmes.filter(
+    (programme) => programme.institutionId === institutionId,
+  );
 
   return (
     <div>
@@ -159,7 +165,14 @@ export function SignUpForm({
         ) : (
           <>
             <Field htmlFor="institutionId" label="Institution" error={errors.institutionId}>
-              <select id="institutionId" name="institutionId" required className={selectClass} defaultValue="">
+              <select
+                id="institutionId"
+                name="institutionId"
+                required
+                className={selectClass}
+                value={institutionId}
+                onChange={(event) => setInstitutionId(event.target.value)}
+              >
                 <option value="" disabled>
                   Choose your institution
                 </option>
@@ -212,17 +225,30 @@ export function SignUpForm({
                   </select>
                 </Field>
                 <Field
-                  htmlFor="programme"
+                  htmlFor="programmeId"
                   label="Programme"
-                  hint="Your programme name, e.g. Computer Science, Physiology, Common Law."
+                  hint="Pick your programme from the list. Choose Other if it is missing."
                   error={errors.programme}
                 >
-                  <Input
-                    id="programme"
-                    name="programme"
+                  <select
+                    id="programmeId"
+                    name="programmeId"
                     required
-                    className="h-10 rounded-xl"
-                  />
+                    className={selectClass}
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      {institutionId
+                        ? "Choose your programme"
+                        : "Choose your institution first"}
+                    </option>
+                    {availableProgrammes.map((programme) => (
+                      <option key={programme.id} value={programme.id}>
+                        {programme.name} ({programme.code})
+                      </option>
+                    ))}
+                    <option value="other">Other (not listed)</option>
+                  </select>
                 </Field>
               </>
             )}
