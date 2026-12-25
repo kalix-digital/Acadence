@@ -82,10 +82,9 @@ export const navigation: NavSection[] = [
       },
       {
         label: "Scheduling Engine",
-        href: "#",
+        href: "/institution/timetables/generate",
         icon: Sparkles,
         capability: "manage_timetables",
-        phase: 8,
       },
       {
         label: "Lecturer Workload",
