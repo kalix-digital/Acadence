@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
+import { isPlatformRole } from "@/lib/auth/capabilities";
+import type { MembershipRole } from "@/types/database";
 
 const PROTECTED_PREFIXES = [
   "/institution",
@@ -34,24 +36,138 @@ function institutionSubdomain(host: string): string | null {
   return slug;
 }
 
-export async function proxy(request: NextRequest) {
-  const { response, user } = await updateSession(request);
-  const { pathname, search } = request.nextUrl;
+type UserInstitution = { slug: string; role: MembershipRole } | null;
 
-  const slug = institutionSubdomain(request.headers.get("host") ?? "");
-  if (slug && (pathname === "/" || pathname === "/sign-up" || pathname === "/sign-up/" || pathname === "/sign-up/lecturer" || pathname === "/sign-up/student")) {
-    const url = request.nextUrl.clone();
-    if (pathname === "/" || pathname === "/sign-up" || pathname === "/sign-up/") {
-      url.pathname = `/sign-up/${slug}`;
-      url.search = "";
-    } else {
-      url.searchParams.set("institution", slug);
-    }
-    const rewritten = NextResponse.rewrite(url);
-    response.cookies.getAll().forEach((cookie) => rewritten.cookies.set(cookie));
-    return rewritten;
+async function userInstitution(
+  supabase: NonNullable<Awaited<ReturnType<typeof updateSession>>["supabase"]>,
+  userId: string,
+): Promise<{ slug: string | null; platform: boolean; role: MembershipRole | null }> {
+  try {
+    const { data } = await supabase
+      .from("institution_memberships")
+      .select("role, institution_id, institutions ( slug, status )")
+      .eq("user_id", userId)
+      .eq("status", "active");
+
+    const rows = (data ?? []) as unknown as {
+      role: MembershipRole;
+      institution_id: string | null;
+      institutions: { slug: string; status: string } | null;
+    }[];
+
+    const platform = rows.some(
+      (row) => isPlatformRole(row.role) && !row.institution_id,
+    );
+
+    const member = rows.find(
+      (row) =>
+        !isPlatformRole(row.role) &&
+        row.institutions?.status === "active" &&
+        row.institutions?.slug,
+    );
+
+    return {
+      slug: member?.institutions?.slug ?? null,
+      platform,
+      role: member?.role ?? null,
+    };
+  } catch {
+    return { slug: null, platform: false, role: null };
+  }
+}
+
+function landingPath(role: MembershipRole | null): string {
+  switch (role) {
+    case "lecturer":
+      return "/lecturer";
+    case "student":
+      return "/student";
+    default:
+      return "/institution";
+  }
+}
+
+export async function proxy(request: NextRequest) {
+  const { response, user, supabase } = await updateSession(request);
+  const { pathname, search } = request.nextUrl;
+  const host = request.headers.get("host") ?? "";
+  const hostname = host.split(":")[0];
+  const protocol = request.headers.get("x-forwarded-proto") ?? "http";
+  const subdomain = institutionSubdomain(host);
+
+  // Resolve the signed-in user's institution (if any).
+  let userSlug: string | null = null;
+  let userPlatform = false;
+  let userRole: MembershipRole | null = null;
+  if (user && supabase) {
+    const info = await userInstitution(supabase, user.id);
+    userSlug = info.slug;
+    userPlatform = info.platform;
+    userRole = info.role;
   }
 
+  // Subdomain handling.
+  if (subdomain) {
+    // Authenticated non-platform user on the wrong subdomain -> their own.
+    if (user && !userPlatform && userSlug && userSlug !== subdomain) {
+      const url = new URL(`${protocol}://${userSlug}.${hostname.split(".").slice(1).join(".")}${pathname}${search}`);
+      return NextResponse.redirect(url);
+    }
+
+    // Authenticated user on root/sign-up on their subdomain -> dashboard.
+    if (
+      user &&
+      (pathname === "/" || pathname === "/sign-up" || pathname === "/sign-up/")
+    ) {
+      const target = userPlatform ? "/platform" : landingPath(userRole);
+      const url = request.nextUrl.clone();
+      url.pathname = target;
+      url.search = "";
+      const redirected = NextResponse.redirect(url);
+      response.cookies.getAll().forEach((c) => redirected.cookies.set(c));
+      return redirected;
+    }
+
+    // Unauthenticated: rewrite root/sign-up to institution sign-up page.
+    if (!user && (pathname === "/" || pathname === "/sign-up" || pathname === "/sign-up/")) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/sign-up/${subdomain}`;
+      url.search = "";
+      const rewritten = NextResponse.rewrite(url);
+      response.cookies.getAll().forEach((c) => rewritten.cookies.set(c));
+      return rewritten;
+    }
+
+    // Sign-up forms on subdomain get institution param.
+    if (pathname === "/sign-up/lecturer" || pathname === "/sign-up/student") {
+      const url = request.nextUrl.clone();
+      url.searchParams.set("institution", subdomain);
+      const rewritten = NextResponse.rewrite(url);
+      response.cookies.getAll().forEach((c) => rewritten.cookies.set(c));
+      return rewritten;
+    }
+  }
+
+  // Apex (no subdomain) handling for authenticated non-platform users.
+  if (!subdomain && user && !userPlatform && userSlug) {
+    const isPublicAuth =
+      pathname === "/sign-in" ||
+      pathname === "/sign-up" ||
+      pathname === "/sign-up/" ||
+      pathname.startsWith("/sign-up/") ||
+      pathname === "/forgot-password" ||
+      pathname === "/reset-password" ||
+      pathname.startsWith("/auth") ||
+      pathname === "/register-institution";
+    if (!isPublicAuth) {
+      const apexHost = hostname; // already apex
+      const targetHost = `${userSlug}.${apexHost}`;
+      const url = new URL(`${protocol}://${targetHost}${pathname}${search}`);
+      return NextResponse.redirect(url);
+    }
+  }
+
+  // Protected routes on apex for unauthenticated.
   if (!user && matches(pathname, PROTECTED_PREFIXES)) {
     const url = request.nextUrl.clone();
     url.pathname = "/sign-in";
@@ -62,7 +178,12 @@ export async function proxy(request: NextRequest) {
 
   if (user && matches(pathname, AUTH_PAGES)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/institution";
+    url.pathname = userPlatform ? "/platform" : (userSlug ? landingPath(userRole) : "/onboarding");
+    // If user has institution and on apex, redirect to subdomain instead.
+    if (!subdomain && !userPlatform && userSlug) {
+      const url2 = new URL(`${protocol}://${userSlug}.${hostname}${url.pathname}`);
+      return NextResponse.redirect(url2);
+    }
     url.search = "";
     return NextResponse.redirect(url);
   }

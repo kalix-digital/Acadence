@@ -7,14 +7,17 @@ import { isSupabaseConfigured, supabaseEnv } from "@/config/env";
  * Refreshes the Supabase session cookie on every matched request and returns
  * the revalidated user. Never trusts a cookie's contents without asking Auth.
  */
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 export async function updateSession(request: NextRequest): Promise<{
   response: NextResponse;
   user: User | null;
+  supabase: SupabaseClient | null;
 }> {
   let response = NextResponse.next({ request });
 
   if (!isSupabaseConfigured) {
-    return { response, user: null };
+    return { response, user: null, supabase: null };
   }
 
   try {
@@ -43,9 +46,9 @@ export async function updateSession(request: NextRequest): Promise<{
       data: { user },
     } = await supabase.auth.getUser();
 
-    return { response, user };
+    return { response, user, supabase };
   } catch (error) {
     console.error("[auth] session refresh failed", error);
-    return { response, user: null };
+    return { response, user: null, supabase: null };
   }
 }

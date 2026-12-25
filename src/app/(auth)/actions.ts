@@ -60,6 +60,52 @@ export async function signInAction(
     };
   }
 
+  // Institution-scoped access: non-platform users land on their institution subdomain.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) {
+    const { data } = await supabase
+      .from("institution_memberships")
+      .select("role, institution_id, institutions ( slug, status )")
+      .eq("user_id", user.id)
+      .eq("status", "active");
+    const rows = (data ?? []) as unknown as {
+      role: string;
+      institution_id: string | null;
+      institutions: { slug: string; status: string } | null;
+    }[];
+    const platform = rows.some(
+      (row) =>
+        (row.role === "super_admin" || row.role === "platform_staff") &&
+        !row.institution_id,
+    );
+    const member = rows.find(
+      (row) =>
+        row.role !== "super_admin" &&
+        row.role !== "platform_staff" &&
+        row.institutions?.status === "active" &&
+        row.institutions?.slug,
+    );
+    if (!platform && member?.institutions?.slug) {
+      const headerStore = await headers();
+      const host = headerStore.get("host") ?? "localhost:3000";
+      const protocol = headerStore.get("x-forwarded-proto") ?? "http";
+      const apexHost = host.split(":")[0];
+      const parts = apexHost.split(".");
+      const apex = parts.length >= 4 ? parts.slice(1).join(".") : apexHost;
+      const targetPath =
+        member.role === "lecturer"
+          ? "/lecturer"
+          : member.role === "student"
+            ? "/student"
+            : "/institution";
+      redirect(
+        `${protocol}://${member.institutions.slug}.${apex}${next === "/onboarding" ? targetPath : next}`,
+      );
+    }
+  }
+
   redirect(next);
 }
 
