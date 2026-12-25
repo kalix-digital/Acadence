@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { isPlatformRole } from "@/lib/auth/capabilities";
+import { ACTIVE_INSTITUTION_COOKIE } from "@/lib/auth/membership";
 import type { MembershipRole } from "@/types/database";
 
 const PROTECTED_PREFIXES = [
@@ -108,7 +109,7 @@ export async function proxy(request: NextRequest) {
   const subdomain = institutionSubdomain(host);
 
   const preferredInstitutionId =
-    request.cookies.get("acadence.active_institution")?.value ?? null;
+    request.cookies.get(ACTIVE_INSTITUTION_COOKIE)?.value ?? null;
 
   let userSlug: string | null = null;
   let userPlatform = false;

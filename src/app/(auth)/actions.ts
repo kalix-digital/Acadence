@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/config/env";
 import { createClient } from "@/lib/supabase/server";
+import { ACTIVE_INSTITUTION_COOKIE } from "@/lib/auth/membership";
 
 export type AuthFormState = {
   status: "idle" | "error" | "success";
@@ -81,7 +82,7 @@ export async function signInAction(
         !row.institution_id,
     );
     const cookieStore = await cookies();
-    const preferred = cookieStore.get("acadence.active_institution")?.value;
+    const preferred = cookieStore.get(ACTIVE_INSTITUTION_COOKIE)?.value;
     let member = preferred
       ? rows.find(
           (row) =>
