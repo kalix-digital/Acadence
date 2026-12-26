@@ -153,16 +153,16 @@ export default function LandingPage() {
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-10 sm:px-6 lg:px-8">
         <section
           id="platform"
-          className="grid items-center gap-10 lg:grid-cols-2"
+          className="orvia-hero-bg relative overflow-hidden rounded-3xl p-8 text-white shadow-2xl shadow-primary/20 sm:p-12 lg:grid lg:grid-cols-2 lg:items-center lg:gap-10"
         >
           <div>
-            <Badge variant="outline" className="mb-4 border-primary/40 text-primary">
+            <Badge variant="outline" className="mb-4 border-white/30 text-white/90">
               One connected academic space
             </Badge>
             <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
               Make campus life work smarter.
             </h1>
-            <p className="mt-4 max-w-lg text-muted-foreground">
+            <p className="mt-4 max-w-lg text-white/80">
               Timetables, learning, attendance and campus communication — connected
               in one place for students, lecturers, tutors and institution
               administrators.
@@ -174,17 +174,19 @@ export default function LandingPage() {
                   <ArrowRight />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-xl">
+              <Button asChild size="lg" variant="outline" className="rounded-xl border-white/40 text-white hover:bg-white/10 hover:text-white">
                 <Link href="/sign-in">Sign in</Link>
               </Button>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">
+            <p className="mt-4 text-xs text-white/70">
               New institutions start with a verified onboarding request. Students
               and staff join through an invitation or approved institution code.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-2xl shadow-primary/10">
+          <div className="relative">
+            <div className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl bg-primary/40 blur-3xl" aria-hidden="true" />
+            <div className="rounded-2xl border border-border/70 bg-card p-6 shadow-2xl shadow-primary/10 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-2xl motion-reduce:transition-none motion-reduce:hover:translate-y-0">
             <div className="flex items-center justify-between">
               <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 Your academic overview
@@ -229,18 +231,20 @@ export default function LandingPage() {
               ))}
             </div>
           </div>
+          </div>
         </section>
 
         <section
           id="capabilities"
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
-          {capabilities.map((item) => {
+          {capabilities.map((item, index) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="rounded-2xl border border-border/70 bg-card p-5"
+                className="orvia-stagger rounded-2xl border border-border/70 bg-card p-5 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                style={{ animationDelay: `${index * 80}ms` }}
               >
                 <span className="grid size-10 place-items-center rounded-xl bg-primary/12 text-primary ring-1 ring-primary/25">
                   <Icon className="size-5" />
@@ -256,7 +260,7 @@ export default function LandingPage() {
           id="solutions"
           className="grid gap-6 lg:grid-cols-2"
         >
-          <div className="rounded-2xl border border-border/70 bg-card p-6">
+          <div className="rounded-2xl border border-border/70 bg-card p-6 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0">
             <h2 className="text-xl font-semibold">How it works</h2>
             <ol className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li className="flex gap-3">
@@ -275,7 +279,7 @@ export default function LandingPage() {
           </div>
           <div
             id="institutions"
-            className="rounded-2xl border border-border/70 bg-card p-6"
+            className="rounded-2xl border border-border/70 bg-card p-6 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             <h2 className="text-xl font-semibold">Trust and governance</h2>
             <p className="mt-3 text-sm text-muted-foreground">
