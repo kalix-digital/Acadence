@@ -89,3 +89,86 @@ export async function sendInvitationEmail(
     return { sent: false, error: "The email provider could not be reached." };
   }
 }
+
+export type SignupDecisionEmailInput = {
+  to: string;
+  decision: "approved" | "rejected";
+  applicantName?: string | null;
+  kind?: string | null;
+  institutionName?: string | null;
+  reviewNote?: string | null;
+  signInUrl?: string | null;
+};
+
+/**
+ * Emails an applicant when their sign-up request is approved or rejected.
+ * A missing Resend key is not an error: the caller still completes the action.
+ */
+export async function sendSignupDecisionEmail(
+  input: SignupDecisionEmailInput,
+): Promise<{ sent: boolean; error?: string }> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return { sent: false };
+
+  const from = process.env.EMAIL_FROM ?? "Acadence <notifications@acadence.app>";
+  const name = input.applicantName?.trim() || "there";
+  const institution = input.institutionName?.trim();
+  const subject =
+    input.decision === "approved"
+      ? `Your Acadence sign-up request was approved${institution ? ` - ${institution}` : ""}`
+      : `Your Acadence sign-up request was not approved${institution ? ` - ${institution}` : ""}`;
+
+  const approvedBody = [
+    `Hi ${name},`,
+    "",
+    `Good news: your sign-up request${institution ? ` for ${institution}` : ""} has been approved.`,
+    input.kind ? `Role: ${input.kind}.` : "",
+    "",
+    input.signInUrl ? `Sign in here: ${input.signInUrl}` : "You can now sign in to Acadence with your account.",
+    "",
+    "If you have questions, reply to this email.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const rejectedBody = [
+    `Hi ${name},`,
+    "",
+    `Your sign-up request${institution ? ` for ${institution}` : ""} was not approved.`,
+    input.reviewNote ? `Reason: ${input.reviewNote}` : "",
+    "",
+    "If you think this is a mistake, contact your institution administrator.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const text = input.decision === "approved" ? approvedBody : rejectedBody;
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [input.to],
+        subject,
+        text,
+        html: `<div style="font-family:ui-sans-serif,system-ui,sans-serif;line-height:1.6;color:#0f172a"><p>${text.replace(/\n/g, "<br/>")}</p></div>`,
+      }),
+    });
+
+    if (!response.ok) {
+      const detail = await response.text();
+      console.error("[email] signup decision email rejected", response.status, detail);
+      return { sent: false, error: "The email provider rejected the message." };
+    }
+
+    return { sent: true };
+  } catch (error) {
+    console.error("[email] signup decision email failed", error);
+    return { sent: false, error: "The email provider could not be reached." };
+  }
+}
