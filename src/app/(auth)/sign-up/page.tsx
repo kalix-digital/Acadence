@@ -28,7 +28,7 @@ export default async function SignUpChooserPage() {
     <div>
       <h1 className="text-2xl font-semibold tracking-tight">Create an Acadence account</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        First choose your institution. Then sign up as a lecturer or a student on that
+        First choose your institution. Then sign up as staff or as a student on that
         institution&apos;s page. Institutions register separately.
       </p>
 
@@ -59,7 +59,7 @@ export default async function SignUpChooserPage() {
                   <ArrowRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                 </span>
                 <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                  Sign up as a lecturer or a student at this institution.
+                  Sign up as staff or as a student at this institution.
                 </span>
               </span>
             </Link>

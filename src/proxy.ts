@@ -92,6 +92,8 @@ async function userInstitution(
 
 function landingPath(role: MembershipRole | null): string {
   switch (role) {
+    case "staff":
+      return "/shared/calendar";
     case "lecturer":
       return "/lecturer";
     case "student":
@@ -159,7 +161,11 @@ export async function proxy(request: NextRequest) {
     }
 
     // Sign-up forms on subdomain get institution param.
-    if (pathname === "/sign-up/lecturer" || pathname === "/sign-up/student") {
+    if (
+      pathname === "/sign-up/staff" ||
+      pathname === "/sign-up/lecturer" ||
+      pathname === "/sign-up/student"
+    ) {
       const url = request.nextUrl.clone();
       url.searchParams.set("institution", subdomain);
       const rewritten = NextResponse.rewrite(url);

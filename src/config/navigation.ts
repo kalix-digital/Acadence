@@ -233,6 +233,30 @@ export const lecturerNavigation: NavSection[] = [
   },
 ];
 
+export const staffNavigation: NavSection[] = [
+  {
+    id: "staff",
+    label: "Staff",
+    items: [
+      {
+        label: "Academic calendar",
+        href: "/shared/calendar",
+        icon: CalendarDays,
+        capability: "view_calendar",
+      },
+    ],
+  },
+];
+
+export const staffIconRailItems: NavItem[] = [
+  {
+    label: "Academic calendar",
+    icon: CalendarDays,
+    href: "/shared/calendar",
+    capability: "view_calendar",
+  },
+];
+
 export const iconRailItems: NavItem[] = [
   {
     label: "Dashboard",
@@ -349,6 +373,7 @@ export function sectionsFor(
   if (variant === "platform") return platformNavigation;
   if (role === "student") return studentNavigation;
   if (role === "lecturer") return lecturerNavigation;
+  if (role === "staff") return staffNavigation;
   return navigation;
 }
 
@@ -359,5 +384,6 @@ export function railItemsFor(
   if (variant === "platform") return platformIconRailItems;
   if (role === "student") return studentIconRailItems;
   if (role === "lecturer") return lecturerIconRailItems;
+  if (role === "staff") return staffIconRailItems;
   return iconRailItems;
 }

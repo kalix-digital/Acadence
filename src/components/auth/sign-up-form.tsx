@@ -6,14 +6,14 @@ import { Loader2 } from "lucide-react";
 import { signUpAction, type SignUpState } from "@/app/(auth)/sign-up/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { INSTITUTION_TYPES } from "@/types/database";
+import { INSTITUTION_TYPES, type StaffType } from "@/types/database";
 
 const initialState: SignUpState = { status: "idle" };
 
 const selectClass =
   "h-10 w-full rounded-xl border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
 
-export type SignUpKind = "institution" | "lecturer" | "student";
+export type SignUpKind = "institution" | "lecturer" | "staff" | "student";
 
 const COPY: Record<SignUpKind, { heading: string; blurb: string; submit: string }> = {
   institution: {
@@ -22,11 +22,17 @@ const COPY: Record<SignUpKind, { heading: string; blurb: string; submit: string 
       "Tell us who you are. A platform super admin approves the institution before it goes live, then the Acadence team sets up your structure.",
     submit: "Apply for an institution account",
   },
+  staff: {
+    heading: "Staff sign-up",
+    blurb:
+      "Choose teaching staff or non-teaching staff. Teaching staff claim their staff number on the institution's roster.",
+    submit: "Request staff access",
+  },
   lecturer: {
-    heading: "Lecturer sign-up",
+    heading: "Staff sign-up",
     blurb:
       "Your staff number must already be on your institution's roster. You will be linked once the institution approves the claim.",
-    submit: "Request lecturer access",
+    submit: "Request staff access",
   },
   student: {
     heading: "Student sign-up",
@@ -68,6 +74,9 @@ export function SignUpForm({
   programmes = [],
   defaultInstitutionId = "",
   lockInstitution = false,
+  defaultEmail = "",
+  inviteToken = "",
+  defaultStaffType = "teaching",
 }: {
   kind: SignUpKind;
   configured: boolean;
@@ -75,6 +84,9 @@ export function SignUpForm({
   programmes?: { id: string; name: string; code: string; institutionId: string }[];
   defaultInstitutionId?: string;
   lockInstitution?: boolean;
+  defaultEmail?: string;
+  inviteToken?: string;
+  defaultStaffType?: StaffType;
 }) {
   const [state, formAction, pending] = useActionState(signUpAction, initialState);
   const copy = COPY[kind];
@@ -83,20 +95,33 @@ export function SignUpForm({
     defaultInstitutionId || (institutions.length === 1 ? institutions[0].id : ""),
   );
   const [identifierType, setIdentifierType] = useState<"matric" | "jamb">("matric");
+  const [staffType, setStaffType] = useState<StaffType>(
+    defaultStaffType === "non_teaching" ? "non_teaching" : "teaching",
+  );
   const availableProgrammes = programmes.filter(
     (programme) => programme.institutionId === institutionId,
   );
   const lockedInstitution = lockInstitution
     ? institutions.find((institution) => institution.id === institutionId)
     : null;
+  const isInvited = Boolean(inviteToken);
+  const isStaff = kind === "staff" || kind === "lecturer";
 
   return (
     <div>
       <h1 className="text-2xl font-semibold tracking-tight">{copy.heading}</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">{copy.blurb}</p>
 
+      {isInvited && (
+        <p className="mt-4 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
+          You accepted an invitation. Create your {kind === "student" ? "student" : "staff"} account
+          and confirm your email. Your role is assigned automatically after you confirm.
+        </p>
+      )}
+
       <form action={formAction} className="mt-7 space-y-4">
         <input type="hidden" name="kind" value={kind} />
+        {inviteToken && <input type="hidden" name="inviteToken" value={inviteToken} />}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field htmlFor="firstName" label="First name" error={errors.firstName}>
@@ -110,17 +135,30 @@ export function SignUpForm({
         <Field
           htmlFor="email"
           label="Personal email address"
-          hint="This is your login. It does not have to be a school address."
+          hint={isInvited ? undefined : "This is your login. It does not have to be a school address."}
           error={errors.email}
         >
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            className="h-10 rounded-xl"
-          />
+          {isInvited ? (
+            <>
+              <input type="hidden" name="email" value={defaultEmail} />
+              <p className="flex h-10 items-center rounded-xl border border-input bg-muted/40 px-3 text-sm">
+                {defaultEmail}
+              </p>
+              <p className="text-[0.7rem] text-muted-foreground">
+                The account is created for the address the invitation was sent to.
+              </p>
+            </>
+          ) : (
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              defaultValue={defaultEmail || undefined}
+              className="h-10 rounded-xl"
+            />
+          )}
         </Field>
 
         <Field
@@ -203,20 +241,76 @@ export function SignUpForm({
               )}
             </Field>
 
-            {kind === "lecturer" ? (
-              <Field
-                htmlFor="identifier"
-                label="Staff number"
-                hint="Exactly as it appears on your institution's roster."
-                error={errors.identifier}
-              >
-                <Input
-                  id="identifier"
-                  name="identifier"
-                  required
-                  className="h-10 rounded-xl font-mono text-sm uppercase"
-                />
-              </Field>
+            {isStaff ? (
+              <>
+                {kind === "staff" && (
+                  <div className="space-y-1.5">
+                    <p className="text-sm font-medium">Staff type</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <label
+                        className={`flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-3 text-sm transition-colors ${
+                          staffType === "teaching"
+                            ? "border-primary bg-primary/5"
+                            : "border-input text-muted-foreground hover:bg-muted/40"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="staffType"
+                          value="teaching"
+                          checked={staffType === "teaching"}
+                          onChange={() => setStaffType("teaching")}
+                          className="accent-primary"
+                        />
+                        Teaching staff
+                      </label>
+                      <label
+                        className={`flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-3 text-sm transition-colors ${
+                          staffType === "non_teaching"
+                            ? "border-primary bg-primary/5"
+                            : "border-input text-muted-foreground hover:bg-muted/40"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="staffType"
+                          value="non_teaching"
+                          checked={staffType === "non_teaching"}
+                          onChange={() => setStaffType("non_teaching")}
+                          className="accent-primary"
+                        />
+                        Non-teaching staff
+                      </label>
+                    </div>
+                    {errors.staffType ? (
+                      <p className="text-[0.7rem] text-destructive">{errors.staffType}</p>
+                    ) : (
+                      <p className="text-[0.7rem] text-muted-foreground">
+                        Teaching staff are matched to the lecturer roster. Non-teaching staff
+                        do not need a teaching roster record.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <Field
+                  htmlFor="identifier"
+                  label="Staff number"
+                  hint={
+                    kind === "staff" && staffType === "non_teaching"
+                      ? "Your staff number as issued by your institution."
+                      : "Exactly as it appears on your institution's roster."
+                  }
+                  error={errors.identifier}
+                >
+                  <Input
+                    id="identifier"
+                    name="identifier"
+                    required
+                    className="h-10 rounded-xl font-mono text-sm uppercase"
+                  />
+                </Field>
+              </>
             ) : (
               <>
                 <div className="space-y-1.5">

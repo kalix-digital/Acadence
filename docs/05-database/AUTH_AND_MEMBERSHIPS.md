@@ -13,6 +13,8 @@ This document describes how Phase 2 implements authentication, institution membe
 | `supabase/migrations/20261123120100_tenancy_rls.sql` | RLS enabled and policies for all four tables; `accept_invitation(uuid)` definer RPC |
 | `supabase/migrations/20261124120000_institution_management.sql` | `profiles.email` backfill, `institution_invitations`, `institution_activity`, definer triggers for the activity trail, institution status/slug guard, `create_invitation`, `invitation_preview`, `accept_invitation_token`, RLS and grants |
 | `supabase/migrations/20261204120000_signups_platform_roles_notices.sql` | Phase 9.5: platform roles `super_admin`/`platform_staff`, `pending_approval` membership status, `institutions.self_service_setup`, `students.jamb_registration_number`, `signup_requests`, `lecture_notices`, `approve_signup_request`, `reject_signup_request`, `post_lecture_notice`, `list_active_institutions`, `institution_can_self_serve`, `auth_can_read_lecture_notice`, setup guards, RLS and grants |
+| `supabase/migrations/20261226130000_staff_signup_and_invitation_columns.sql` | Adds `staff` to `membership_role` and `signup_kind`, `signup_requests.staff_type`, invitation `claimed_at`/`declined_at` columns, and updates the pending-invitation unique index for declined invitations |
+| `supabase/migrations/20261226130100_staff_signup_and_invitation_flow.sql` | Staff sign-up approval (teaching staff match the lecturer roster; non-teaching staff get the `staff` role), the 3-institution-admin cap, invitation accept/reject/claim functions, and updated `invitation_preview` |
 
 Migrations are additive and idempotent where PostgreSQL allows (`create table if not exists`, `drop policy if exists`). Apply them with the Supabase CLI against a project or a local stack:
 
@@ -42,6 +44,7 @@ supabase db push
 | `institution_admin` | One institution | Publishes timetables, approves workload, branding, billing, members; setup only when self-service is on |
 | `faculty_admin` | One faculty | Faculty-level academic and scheduling administration |
 | `department_admin` | One department | Department courses, groups and timetables |
+| `staff` | One institution | Non-teaching staff: academic calendar and AI assistant |
 | `lecturer` | Own teaching | Personal timetable, workload, AI assistant |
 | `student` | Own enrolment | Personal timetable, AI assistant |
 
@@ -104,13 +107,14 @@ Accounts are invitation-only. `public.institution_invitations` holds one row per
 | `role` | CHECK restricts to institution-grantable roles (`institution_admin` … `student`); platform roles can never be invited |
 | `token_hash` | SHA-256 of the raw token, unique. The raw token is returned once and never stored or logged |
 | `expires_at` | Default 14 days, constrained to 1–60 days by the creation function |
-| `accepted_at`, `revoked_at` | One live invitation per address per institution, enforced by a partial unique index |
+| `accepted_at`, `revoked_at`, `claimed_at`, `declined_at` | One live invitation per address per institution, enforced by a partial unique index that ignores accepted, revoked and declined rows. `claimed_at` records an acceptance before the person has an account; `declined_at` records a rejection |
 
-Three `SECURITY DEFINER` functions own the flow, so no policy reads its own table and no broad UPDATE right exists:
+`SECURITY DEFINER` functions own the flow, so no policy reads its own table and no broad UPDATE right exists:
 
-1. `create_invitation(p_institution, p_email, p_role, p_expires_in_days default 14) returns text` — authorises platform admin or that institution's active institution admin, rejects duplicates and existing members, generates two v4 UUIDs as the token, stores only its hash, returns the raw token. The authorisation check coalesces `auth_role()`: for a non-member it returns `NULL`, and `not (false or null)` evaluates to `NULL`, which would silently skip the guard.
-2. `invitation_preview(p_token) returns table(institution_id, institution_name, email, role, state, expires_at)` — callable by `anon`; possession of the token is the only requirement, and no other tenant data is exposed.
-3. `accept_invitation_token(p_token) returns uuid` — requires an authenticated user whose `auth.users.email` equals the invited address, locks the invitation row, rejects accepted/revoked/expired tokens, then creates or reactivates the membership and consumes the token in one transaction.
+1. `create_invitation(p_institution, p_email, p_role, p_expires_in_days default 14) returns text` — authorises platform admin or that institution's active institution admin, rejects duplicates and existing members, generates two v4 UUIDs as the token, stores only its hash, returns the raw token. The authorisation check coalesces `auth_role()`: for a non-member it returns `NULL`, and `not (false or null)` evaluates to `NULL`, which would silently skip the guard. A school may have at most 3 institution admins; pending institution-admin invitations count toward the limit (`P0003`), and a trigger on `institution_memberships` enforces the same cap for direct inserts and role changes.
+2. `invitation_preview(p_token) returns table(institution_id, institution_name, institution_slug, email, role, state, expires_at, claimed_at, has_account)` — callable by `anon`; possession of the token is the only requirement. `has_account` only says whether the invited address already has an account.
+3. `claim_invitation_token(p_token)` and `decline_invitation_token(p_token)` — callable by `anon` or `authenticated`: record acceptance before an account exists, or reject the invitation. A declined invitation frees the address for a new invitation.
+4. `accept_invitation_token(p_token) returns uuid` — requires an authenticated user whose `auth.users.email` equals the invited address, locks the invitation row, rejects accepted/declined/revoked/expired tokens, checks the institution-admin cap, then creates or reactivates the membership and consumes the token in one transaction. It also completes a previously claimed invitation after sign-up and email confirmation.
 
 RLS on `institution_invitations` allows select/insert/update/delete only to platform administrators or that institution's institution admin; the invited user never reads the table directly and cannot mutate it. `institution_activity` is select-only for those administrators (plus support operators scoped to the institution); rows are written exclusively by definer triggers on institutions, memberships, invitations and settings, attributed to `auth.uid()`.
 
@@ -118,7 +122,7 @@ Email delivery uses Resend when `RESEND_API_KEY` is configured (`EMAIL_FROM` ove
 
 ### 4.3 Sign-up, claims and setup ownership (Phase 9.5)
 
-- `public.signup_requests` holds unauthenticated applications: `institution`, `lecturer` and `student`. No table grants `anon` a read or write; the three `SECURITY DEFINER` commands are the only entry points and are granted to `anon`.
+- `public.signup_requests` holds unauthenticated applications: `institution`, `staff` and `student` (older `lecturer` rows remain valid). Staff sign-up stores `staff_type` (`teaching` or `non_teaching`). A sign-up that carries an invitation token skips the `signup_requests` row because the invitation grants the role. No table grants `anon` a read or write; the `SECURITY DEFINER` commands are the only entry points and are granted to `anon`.
 - `approve_signup_request(uuid)` and `reject_signup_request(uuid)` are restricted to `manage_signups` holders (`super_admin`, `platform_staff`). Only the super admin may approve an `institution` request: it creates the tenant and makes the applicant its `institution_admin`.
 - A roster claim is matched on staff number, matriculation number or the institution-unique `students.jamb_registration_number`. Approval links the auth user and creates the membership; a claim never grants access before approval. A JAMB-only student claim with no roster match is refused until the student's matriculation number is on the roster, and a duplicate link error names the identifier the claimant used.
 - `guard_institution_setup` triggers run `SECURITY INVOKER` on the structural tables, so `current_user` is the API role. They refuse writes from an institution member when `self_service_setup` is false, and never block platform actors or migrations.

@@ -1,22 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import {
   acceptInvitationAction,
-  createAccountAndAcceptAction,
+  respondInvitationAction,
 } from "@/app/invite/[token]/actions";
 import { SubmitButton } from "@/components/shared/submit-button";
-import { Input } from "@/components/ui/input";
 import { IDLE_FORM_STATE } from "@/lib/forms";
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null;
-  return (
-    <p role="alert" className="text-xs text-destructive">
-      {message}
-    </p>
-  );
-}
 
 function Feedback({
   status,
@@ -40,104 +30,74 @@ function Feedback({
   );
 }
 
-export function AcceptInvitationForm({ token }: { token: string }) {
+export function InvitationDecisionForm({
+  token,
+  acceptLabel = "Accept invitation",
+}: {
+  token: string;
+  acceptLabel?: string;
+}) {
   const [state, formAction] = useActionState(
-    acceptInvitationAction,
+    respondInvitationAction,
     IDLE_FORM_STATE,
   );
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="space-y-3">
       <input type="hidden" name="token" value={token} />
       <Feedback status={state.status} message={state.message} />
-      <SubmitButton pendingLabel="Joining…" className="h-10 w-full rounded-xl">
-        Accept invitation
-      </SubmitButton>
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton
+          name="decision"
+          value="accept"
+          pendingLabel="Accepting…"
+          className="h-10 flex-1 rounded-xl"
+        >
+          {acceptLabel}
+        </SubmitButton>
+        <SubmitButton
+          name="decision"
+          value="reject"
+          variant="outline"
+          pendingLabel="Declining…"
+          className="h-10 rounded-xl"
+        >
+          Reject
+        </SubmitButton>
+      </div>
     </form>
   );
 }
 
-export function CreateAccountForm({
+export function AutoAcceptInvitation({
   token,
-  email,
+  roleLabel,
 }: {
   token: string;
-  email: string;
+  roleLabel: string;
 }) {
   const [state, formAction] = useActionState(
-    createAccountAndAcceptAction,
+    acceptInvitationAction,
     IDLE_FORM_STATE,
   );
-  const errors = state.fieldErrors ?? {};
+  const formRef = useRef<HTMLFormElement>(null);
+  const submitted = useRef(false);
+
+  useEffect(() => {
+    if (submitted.current) return;
+    submitted.current = true;
+    formRef.current?.requestSubmit();
+  }, []);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} className="space-y-4">
       <input type="hidden" name="token" value={token} />
-
-      <div className="space-y-1.5">
-        <label htmlFor="invited-email" className="text-sm font-medium">
-          Email address
-        </label>
-        <Input id="invited-email" value={email} readOnly disabled className="h-10 rounded-xl" />
-        <p className="text-xs text-muted-foreground">
-          Your account is created for the address the invitation was sent to.
-        </p>
-      </div>
-
-      <div className="space-y-1.5">
-        <label htmlFor="fullName" className="text-sm font-medium">
-          Full name
-        </label>
-        <Input
-          id="fullName"
-          name="fullName"
-          autoComplete="name"
-          required
-          placeholder="Ada Okafor"
-          aria-invalid={Boolean(errors.fullName)}
-          className="h-10 rounded-xl"
-        />
-        <FieldError message={errors.fullName} />
-      </div>
-
-      <div className="space-y-1.5">
-        <label htmlFor="password" className="text-sm font-medium">
-          Choose a password
-        </label>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={10}
-          aria-invalid={Boolean(errors.password)}
-          className="h-10 rounded-xl"
-        />
-        <p className="text-xs text-muted-foreground">At least 10 characters.</p>
-        <FieldError message={errors.password} />
-      </div>
-
-      <div className="space-y-1.5">
-        <label htmlFor="confirmPassword" className="text-sm font-medium">
-          Confirm password
-        </label>
-        <Input
-          id="confirmPassword"
-          name="confirmPassword"
-          type="password"
-          autoComplete="new-password"
-          required
-          aria-invalid={Boolean(errors.confirmPassword)}
-          className="h-10 rounded-xl"
-        />
-        <FieldError message={errors.confirmPassword} />
-      </div>
-
+      <p className="text-sm text-muted-foreground">
+        You already accepted this invitation as {roleLabel}. Finishing the setup…
+      </p>
       <Feedback status={state.status} message={state.message} />
-
-      <SubmitButton pendingLabel="Creating account…" className="h-10 w-full rounded-xl">
-        Create account and join
+      <SubmitButton pendingLabel="Joining…" className="h-10 w-full rounded-xl">
+        Join as {roleLabel}
       </SubmitButton>
     </form>
   );

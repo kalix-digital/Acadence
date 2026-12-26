@@ -1,8 +1,9 @@
+import { isSupabaseConfigured } from "@/config/env";
 import { ROLE_LABELS } from "@/lib/auth/capabilities";
 import { sendInvitationEmail } from "@/lib/email/resend";
 import { requestOrigin } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
-import type { InvitableRole } from "@/types/database";
+import type { InvitableRole, InvitationPreview } from "@/types/database";
 
 export type IssuedInvitation =
   | { ok: true; url: string; emailed: boolean }
@@ -18,6 +19,8 @@ function mapInvitationError(code: string | undefined, message: string) {
       return "Enter a valid email address.";
     case "P0002":
       return "That institution no longer exists.";
+    case "P0003":
+      return "This institution already has 3 institution admins. Remove one or wait for a pending invitation to end.";
     default:
       console.error("[invitations] create failed", code, message);
       return "The invitation could not be created. Try again.";
@@ -59,8 +62,25 @@ export async function issueInvitation(input: {
     institutionName: input.institutionName,
     roleLabel: ROLE_LABELS[input.role],
     inviterName: input.inviterName,
+    joinAs: input.role === "student" ? "student" : "staff",
     acceptUrl: url,
   });
 
   return { ok: true, url, emailed: email.sent };
+}
+
+/** Reads an invitation by its token for the sign-up pages. */
+export async function getInvitationForSignup(
+  token: string | undefined,
+): Promise<InvitationPreview | null> {
+  if (!isSupabaseConfigured || !token) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("invitation_preview", {
+    p_token: token,
+  });
+  if (error) {
+    console.error("[invitations] preview failed", error.message);
+    return null;
+  }
+  return (data?.[0] ?? null) as InvitationPreview | null;
 }

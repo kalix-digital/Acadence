@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GraduationCap, Mail, ShieldAlert } from "lucide-react";
 import {
-  AcceptInvitationForm,
-  CreateAccountForm,
+  AutoAcceptInvitation,
+  InvitationDecisionForm,
 } from "@/components/invite/accept-forms";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Button } from "@/components/ui/button";
@@ -56,10 +56,13 @@ function Invalid({ title, message }: { title: string; message: string }) {
 
 export default async function InvitePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ token: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
   const { token } = await params;
+  const query = await searchParams;
 
   if (!isSupabaseConfigured) {
     return (
@@ -92,16 +95,20 @@ export default async function InvitePage({
     const reason =
       invitation.state === "accepted"
         ? "This invitation has already been accepted. Sign in to open your institution workspace."
-        : invitation.state === "revoked"
-          ? "This invitation was revoked by the institution. Ask your administrator for a new one."
-          : "This invitation has expired. Ask your institution administrator to send a new one.";
+        : invitation.state === "declined"
+          ? "You declined this invitation. Ask your institution administrator for a new one if you change your mind."
+          : invitation.state === "revoked"
+            ? "This invitation was revoked by the institution. Ask your administrator for a new one."
+            : "This invitation has expired. Ask your institution administrator to send a new one.";
 
     return (
       <Invalid
         title={
           invitation.state === "accepted"
             ? "Invitation already used"
-            : "Invitation no longer active"
+            : invitation.state === "declined"
+              ? "Invitation declined"
+              : "Invitation no longer active"
         }
         message={reason}
       />
@@ -109,9 +116,10 @@ export default async function InvitePage({
   }
 
   const roleLabel = ROLE_LABELS[invitation.role];
-  const signInHref = `/sign-in?next=${encodeURIComponent(`/invite/${token}`)}`;
+  const signInHref = `/sign-in?next=${encodeURIComponent(`/invite/${token}`)}&email=${encodeURIComponent(invitation.email)}`;
   const signedInEmail = user?.email?.toLowerCase() ?? null;
   const emailMatches = signedInEmail === invitation.email.toLowerCase();
+  const signupKind = invitation.role === "student" ? "student" : "staff";
 
   return (
     <Shell>
@@ -125,20 +133,41 @@ export default async function InvitePage({
         <Mail className="size-3.5" /> {invitation.email}
       </p>
 
+      {query.error === "accept" && (
+        <p
+          role="alert"
+          className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+        >
+          The invitation could not be accepted. Sign in with the invited address and try
+          again, or ask your administrator for a new invitation.
+        </p>
+      )}
+
       <div className="mt-6">
         {!user && (
           <>
-            <CreateAccountForm token={token} email={invitation.email} />
-            <div className="my-6 flex items-center gap-3">
-              <span className="h-px flex-1 bg-border" />
-              <span className="text-[0.7rem] uppercase tracking-wide text-muted-foreground">
-                or
-              </span>
-              <span className="h-px flex-1 bg-border" />
+            <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+              Accept or reject the invitation now.{" "}
+              {invitation.has_account
+                ? "You already have an account, so you will sign in to finish."
+                : `You do not have an account yet. After you accept, you will sign up as ${signupKind} and confirm your email. Your role is assigned automatically after you confirm.`}
+            </p>
+            <InvitationDecisionForm
+              token={token}
+              acceptLabel={
+                invitation.has_account
+                  ? "Accept and sign in"
+                  : `Accept and sign up as ${signupKind}`
+              }
+            />
+            <div className="mt-4 text-center">
+              <Link
+                href={signInHref}
+                className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                I already have an account
+              </Link>
             </div>
-            <Button asChild variant="outline" className="h-10 w-full rounded-xl">
-              <Link href={signInHref}>I already have an account</Link>
-            </Button>
           </>
         )}
 
@@ -146,13 +175,21 @@ export default async function InvitePage({
           <>
             <p className="mb-4 text-sm text-muted-foreground">
               Signed in as <span className="text-foreground">{user.email}</span>.
-              Accepting adds {invitation.institution_name} to your account.
+              Accepting adds {invitation.institution_name} to your account as {roleLabel}.
             </p>
-            <AcceptInvitationForm token={token} />
-            <p className="mt-4 text-[0.7rem] leading-relaxed text-muted-foreground">
-              Your role is set by the institution. An administrator can change it
-              later.
-            </p>
+            {invitation.claimed_at ? (
+              <AutoAcceptInvitation token={token} roleLabel={roleLabel} />
+            ) : (
+              <>
+                <InvitationDecisionForm
+                  token={token}
+                  acceptLabel={`Accept as ${roleLabel}`}
+                />
+                <p className="mt-4 text-[0.7rem] leading-relaxed text-muted-foreground">
+                  An administrator can change your role later.
+                </p>
+              </>
+            )}
           </>
         )}
 

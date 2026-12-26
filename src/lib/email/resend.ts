@@ -3,6 +3,8 @@ type InvitationEmailInput = {
   institutionName: string;
   roleLabel: string;
   inviterName: string;
+  /** "staff" or "student": what the invited person signs up as if new. */
+  joinAs: string;
   acceptUrl: string;
 };
 
@@ -28,6 +30,7 @@ export async function sendInvitationEmail(
   const from = process.env.EMAIL_FROM ?? "Acadence <invitations@acadence.app>";
   const institution = escapeHtml(input.institutionName);
   const acceptUrl = escapeHtml(input.acceptUrl);
+  const joinAs = escapeHtml(input.joinAs);
 
   try {
     const response = await fetch("https://api.resend.com/emails", {
@@ -43,7 +46,9 @@ export async function sendInvitationEmail(
         text: [
           `${input.inviterName} invited you to ${input.institutionName} on Acadence as ${input.roleLabel}.`,
           "",
-          `Accept the invitation: ${input.acceptUrl}`,
+          `Open this link to accept or reject the invitation: ${input.acceptUrl}`,
+          "",
+          `If you do not have an Acadence account yet, the link asks you to sign up as ${input.joinAs} and confirm your email first. Your role is assigned automatically after you confirm.`,
           "",
           "The link is single-use and expires soon. If you were not expecting it, ignore this email.",
         ].join("\n"),
@@ -56,8 +61,13 @@ export async function sendInvitationEmail(
             </p>
             <p style="margin:0 0 20px">
               <a href="${acceptUrl}" style="background:#2563eb;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;display:inline-block">
-                Accept invitation
+                Accept or reject invitation
               </a>
+            </p>
+            <p style="margin:0 0 8px;font-size:13px">
+              If you do not have an Acadence account yet, the link asks you to sign up as
+              <strong>${joinAs}</strong> and confirm your email first. Your role is assigned
+              automatically after you confirm.
             </p>
             <p style="margin:0;font-size:12px;color:#64748b">
               This link can be used once and expires soon. If you were not expecting it, ignore this email.

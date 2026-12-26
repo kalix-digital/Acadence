@@ -16,15 +16,16 @@ function safeNext(value: string | string[] | undefined) {
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[]; error?: string }>;
+  searchParams: Promise<{ next?: string | string[]; error?: string; email?: string | string[] }>;
 }) {
   const params = await searchParams;
+  const email = Array.isArray(params.email) ? params.email[0] : params.email;
 
   return (
     <div>
       <h1 className="text-2xl font-semibold tracking-tight">Sign in to Acadence</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Use your personal email address. Students and lecturers may sign up with their roster
+        Use your personal email address. Staff and students may sign up with their roster
         identifier; institutions are activated after platform approval.
       </p>
 
@@ -38,7 +39,11 @@ export default async function SignInPage({
       )}
 
       <div className="mt-7">
-        <SignInForm next={safeNext(params.next)} configured={isSupabaseConfigured} />
+        <SignInForm
+          next={safeNext(params.next)}
+          configured={isSupabaseConfigured}
+          defaultEmail={email?.trim() ?? ""}
+        />
       </div>
 
       <p className="mt-6 text-sm">

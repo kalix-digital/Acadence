@@ -59,9 +59,9 @@ export default async function InstitutionClaimsPage({
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Sign-up claims</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Lecturers and students who signed up with an identifier. Lecturer claims must
-          match the roster; student claims are approved on the reviewer's judgement
-          for now.
+          Staff and students who signed up with an identifier. Teaching staff claims must
+          match the lecturer roster; non-teaching staff and student claims are reviewed
+          by the institution.
         </p>
       </div>
 
@@ -94,8 +94,8 @@ export default async function InstitutionClaimsPage({
         <CardHeader>
           <CardTitle>Pending claims</CardTitle>
           <CardDescription>
-            Lecturer claims need a matching roster record. Student claims are approved
-            manually for now; stricter matching can be added later.
+            Teaching staff claims need a matching roster record. Non-teaching staff are
+            approved to the staff role without a teaching roster record.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -128,6 +128,13 @@ export default async function InstitutionClaimsPage({
                       <span className="text-sm">{claim.full_name ?? "Applicant"}</span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">
                         {claim.email}
+                        {claim.kind === "staff" && claim.staff_type && (
+                          <span className="block">
+                            {claim.staff_type === "teaching"
+                              ? "Teaching staff"
+                              : "Non-teaching staff"}
+                          </span>
+                        )}
                         {claim.kind === "student" && claim.programme && (
                           <span className="block">Programme {claim.programme}</span>
                         )}

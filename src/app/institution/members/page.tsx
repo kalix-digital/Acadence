@@ -30,6 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ROLE_LABELS } from "@/lib/auth/capabilities";
 import { requireCapability } from "@/lib/auth/require";
 import { formatDate } from "@/lib/format";
 import { listInvitations, listMembers, pendingInvitations } from "@/lib/institutions/data";
@@ -118,16 +119,18 @@ export default async function MembersPage({
             <MailPlus className="size-4 text-primary" /> Invite someone
           </CardTitle>
           <CardDescription>
-            The invitation creates an account for the invited address. Email is
-            sent through Resend when configured; otherwise the link is returned
-            once for you to share.
+            Invite any person as any role. They get a link to accept or reject. If
+            they do not have an account yet, the link asks them to sign up as staff
+            or student and confirm their email first. A school can have at most 3
+            institution admins. Email is sent through Resend when configured;
+            otherwise the link is returned once for you to share.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <InviteForm
             action={inviteMemberAction}
             institutionId={institutionId}
-            defaultRole="lecturer"
+            defaultRole="staff"
             roleOptions={INVITABLE_ROLES}
             compact
           />
@@ -197,7 +200,7 @@ export default async function MembersPage({
                             >
                               {INVITABLE_ROLES.map((role) => (
                                 <option key={role} value={role}>
-                                  {role.replaceAll("_", " ")}
+                                  {ROLE_LABELS[role]}
                                 </option>
                               ))}
                             </select>
@@ -277,7 +280,8 @@ export default async function MembersPage({
         <CardHeader>
           <CardTitle>Pending invitations</CardTitle>
           <CardDescription>
-            Links are single use and expire automatically. Revoke one to let the
+            Links are single use and expire automatically. A declined invitation
+            frees the address for a new invitation. Revoke a pending one to let the
             same address be invited again.
           </CardDescription>
         </CardHeader>

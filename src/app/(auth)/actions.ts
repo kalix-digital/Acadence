@@ -112,7 +112,9 @@ export async function signInAction(
           ? "/lecturer"
           : member.role === "student"
             ? "/student"
-            : "/institution";
+            : member.role === "staff"
+              ? "/shared/calendar"
+              : "/institution";
       if (targetHost) {
         redirect(
           `${protocol}://${targetHost}${next === "/onboarding" ? targetPath : next}`,

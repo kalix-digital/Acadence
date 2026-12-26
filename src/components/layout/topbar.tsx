@@ -60,7 +60,9 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
         ? "Student dashboard"
         : identity.role === "lecturer"
           ? "Lecturer dashboard"
-          : "Institution dashboard";
+          : identity.role === "staff"
+            ? "Staff home"
+            : "Institution dashboard";
   const institutions = identity.institutions ?? [];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);

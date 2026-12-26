@@ -35,7 +35,7 @@ export default async function InstitutionSignUpPage({
 
       <div className="mt-7 space-y-3">
         <Link
-          href={`/sign-up/lecturer?institution=${institution.slug}`}
+          href={`/sign-up/staff?institution=${institution.slug}`}
           className="group flex items-start gap-3 rounded-xl border border-border/70 p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
         >
           <span className="rounded-lg bg-primary/10 p-2 text-primary">
@@ -43,11 +43,11 @@ export default async function InstitutionSignUpPage({
           </span>
           <span className="flex-1">
             <span className="flex items-center justify-between gap-2 text-sm font-medium">
-              Lecturer
+              Staff
               <ArrowRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
             </span>
             <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-              Claim your staff record with your staff number.
+              Sign up as teaching staff or non-teaching staff with your staff number.
             </span>
           </span>
         </Link>

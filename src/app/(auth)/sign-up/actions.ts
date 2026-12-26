@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/config/env";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +31,8 @@ function text(formData: FormData, field: string) {
  * Creates the auth account and carries the application payload in the user's
  * metadata. The database trigger turns that payload into a pending
  * signup_requests row, so the request survives email confirmation and can never
- * grant access on its own.
+ * grant access on its own. A sign-up from an invitation carries the token
+ * instead, and the invited role is assigned after the email is confirmed.
  */
 export async function signUpAction(
   _previous: SignUpState,
@@ -41,7 +43,7 @@ export async function signUpAction(
   }
 
   const kind = text(formData, "kind") as SignupKind;
-  if (!["institution", "lecturer", "student"].includes(kind)) {
+  if (!["institution", "staff", "lecturer", "student"].includes(kind)) {
     return { status: "error", message: "Choose the kind of account you need." };
   }
 
@@ -52,6 +54,8 @@ export async function signUpAction(
   const fullName = `${firstName} ${lastName}`.trim();
   const level = text(formData, "level");
   const programmeId = text(formData, "programmeId");
+  const staffType = text(formData, "staffType");
+  const inviteToken = text(formData, "inviteToken");
   const fieldErrors: Record<string, string> = {};
 
   if (!EMAIL_PATTERN.test(email)) {
@@ -74,6 +78,7 @@ export async function signUpAction(
   const institutionName = text(formData, "institutionName");
   const institutionSlug = text(formData, "institutionSlug").toLowerCase();
   const institutionType = text(formData, "institutionType") || "university";
+  const isStaff = kind === "staff" || kind === "lecturer";
 
   if (kind === "institution") {
     if (institutionName.length < 2 || institutionName.length > 160) {
@@ -86,6 +91,9 @@ export async function signUpAction(
   } else {
     if (!institutionId) {
       fieldErrors.institutionId = "Choose your institution.";
+    }
+    if (kind === "staff" && !["teaching", "non_teaching"].includes(staffType)) {
+      fieldErrors.staffType = "Choose teaching staff or non-teaching staff.";
     }
     if (kind === "student") {
       if (identifierType === "matric") {
@@ -136,13 +144,14 @@ export async function signUpAction(
   }
 
   const origin = await requestOrigin();
+  const inviteNext = inviteToken ? `/invite/${inviteToken}` : "/onboarding";
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(inviteNext)}`,
       data: {
         full_name: fullName,
         acadence_signup_kind: kind,
@@ -150,6 +159,8 @@ export async function signUpAction(
         acadence_identifier: kind === "institution" ? "" : identifier,
         acadence_alternate_identifier:
           kind === "student" && identifierType === "jamb" ? alternateIdentifier : "",
+        acadence_staff_type: kind === "staff" ? staffType : "",
+        acadence_invitation_token: inviteToken,
         acadence_level: kind === "student" ? level : "",
         acadence_programme: kind === "student" ? programmeName : "",
         acadence_programme_code: kind === "student" ? programmeCode : "",
@@ -175,12 +186,34 @@ export async function signUpAction(
     };
   }
 
+  if (data.user && data.user.identities?.length === 0) {
+    return {
+      status: "error",
+      message: "An account already exists for that email address. Sign in instead.",
+    };
+  }
+
   // With email confirmation disabled Supabase returns a session and the person
-  // can see their application immediately.
-  if (data.session) redirect("/onboarding");
+  // can act immediately.
+  if (data.session) {
+    if (inviteToken) {
+      const { error: acceptError } = await supabase.rpc("accept_invitation_token", {
+        p_token: inviteToken,
+      });
+      revalidatePath("/", "layout");
+      if (acceptError) {
+        console.error("[signup] invited role assignment failed", acceptError.code, acceptError.message);
+        redirect(`/invite/${inviteToken}`);
+      }
+      redirect("/onboarding");
+    }
+    redirect("/onboarding");
+  }
 
   // With email confirmation on there is no session yet, so send the person to
-  // a page that explains the next steps: confirm the email, then wait for review.
+  // a page that explains the next steps: confirm the email, then wait for review
+  // (or, for an invitation, get the invited role assigned automatically).
   const next = new URLSearchParams({ email, kind });
+  if (inviteToken) next.set("invite", inviteToken);
   redirect(`/sign-up/confirm-email?${next.toString()}`);
 }

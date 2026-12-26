@@ -114,7 +114,11 @@ export async function changeMemberRoleAction(formData: FormData) {
 
   if (error) {
     console.error("[members] role change failed", error.message);
-    fail("The role could not be changed.");
+    fail(
+      error.code === "P0003"
+        ? "An institution can have at most 3 institution admins. Remove one first."
+        : "The role could not be changed.",
+    );
   }
 
   revalidatePath(MEMBERS_PATH);
@@ -150,7 +154,11 @@ export async function setMemberStatusAction(formData: FormData) {
 
   if (error) {
     console.error("[members] status change failed", error.message);
-    fail("The membership status could not be changed.");
+    fail(
+      error.code === "P0003"
+        ? "An institution can have at most 3 institution admins. Remove one first."
+        : "The membership status could not be changed.",
+    );
   }
 
   revalidatePath(MEMBERS_PATH);

@@ -114,6 +114,10 @@ export const ROLE_CAPABILITIES: Record<MembershipRole, readonly Capability[]> = 
     "view_own_workload",
     "view_calendar",
   ],
+  staff: [
+    "view_calendar",
+    "use_ai_assistant",
+  ],
   lecturer: [
     "post_lecture_notice",
     "view_own_timetable",
@@ -130,6 +134,7 @@ export const ROLE_LABELS: Record<MembershipRole, string> = {
   institution_admin: "Institution Admin",
   faculty_admin: "Faculty Admin",
   department_admin: "Department Admin",
+  staff: "Staff",
   lecturer: "Lecturer",
   student: "Student",
 };
@@ -155,6 +160,8 @@ export function landingPathFor(role: MembershipRole): string {
     case "super_admin":
     case "platform_staff":
       return "/platform";
+    case "staff":
+      return "/shared/calendar";
     case "lecturer":
       return "/lecturer";
     case "student":

@@ -11,10 +11,15 @@ const KIND_COPY = {
     approval:
       "Your institution reviews your request and links your student record. You get access after approval.",
   },
-  lecturer: {
-    label: "Your lecturer request is waiting for approval.",
+  staff: {
+    label: "Your staff request is waiting for approval.",
     approval:
-      "Your institution reviews your claim and links your lecturer record. You get access after approval.",
+      "Your institution reviews your request. Teaching staff are matched to the staff roster. You get access after approval.",
+  },
+  lecturer: {
+    label: "Your staff request is waiting for approval.",
+    approval:
+      "Your institution reviews your claim and links your staff record. You get access after approval.",
   },
   institution: {
     label: "Your institution application is waiting for approval.",
@@ -32,13 +37,18 @@ function first(value: string | string[] | undefined) {
 export default async function ConfirmEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string | string[]; kind?: string | string[] }>;
+  searchParams: Promise<{
+    email?: string | string[];
+    kind?: string | string[];
+    invite?: string | string[];
+  }>;
 }) {
   const params = await searchParams;
   const email = first(params.email)?.trim();
   const kindParam = first(params.kind);
+  const invited = Boolean(first(params.invite));
   const copy =
-    kindParam === "student" || kindParam === "lecturer" || kindParam === "institution"
+    kindParam === "student" || kindParam === "staff" || kindParam === "lecturer" || kindParam === "institution"
       ? KIND_COPY[kindParam as SignUpKind]
       : null;
 
@@ -49,7 +59,9 @@ export default async function ConfirmEmailPage({
       </span>
       <h1 className="mt-4 text-2xl font-semibold tracking-tight">Sign-up received</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Your account was created. Confirm your email first, then wait for approval.
+        {invited
+          ? "Your account was created. Confirm your email first, then your invited role is assigned."
+          : "Your account was created. Confirm your email first, then wait for approval."}
       </p>
 
       <ol className="mt-7 space-y-3">
@@ -76,10 +88,14 @@ export default async function ConfirmEmailPage({
             2
           </span>
           <div>
-            <p className="text-sm font-medium">Wait for request approval</p>
+            <p className="text-sm font-medium">
+              {invited ? "Your invited role is assigned" : "Wait for request approval"}
+            </p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              {copy?.approval ??
-                "Your request is reviewed before access is granted."}
+              {invited
+                ? "You accepted the invitation. After you confirm your email, your invited role is assigned automatically."
+                : copy?.approval ??
+                  "Your request is reviewed before access is granted."}
             </p>
           </div>
         </li>
@@ -90,15 +106,15 @@ export default async function ConfirmEmailPage({
           <div>
             <p className="text-sm font-medium">Sign in to continue</p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              After approval, sign in with your email address and password to open your
-              dashboard. You can also sign in after confirming your email to check
-              your application status.
+              {invited
+                ? "After you confirm your email, sign in with your email address and password to open your workspace."
+                : "After approval, sign in with your email address and password to open your dashboard. You can also sign in after confirming your email to check your application status."}
             </p>
           </div>
         </li>
       </ol>
 
-      {copy && (
+      {copy && !invited && (
         <p className="mt-4 rounded-xl border border-border/70 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
           {copy.label}
         </p>

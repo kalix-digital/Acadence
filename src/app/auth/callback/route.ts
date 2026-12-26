@@ -17,9 +17,27 @@ export async function GET(request: NextRequest) {
 
   if (code && isSupabaseConfigured) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(new URL(next, origin));
+      const inviteToken =
+        typeof data.user?.user_metadata?.acadence_invitation_token === "string"
+          ? data.user.user_metadata.acadence_invitation_token
+          : "";
+
+      let target = next;
+      if (inviteToken) {
+        const { error: acceptError } = await supabase.rpc("accept_invitation_token", {
+          p_token: inviteToken,
+        });
+        if (acceptError) {
+          console.error("[auth] invitation acceptance after confirmation failed", acceptError.code);
+          target = `/invite/${inviteToken}?error=accept`;
+        } else {
+          target = "/onboarding";
+        }
+      }
+
+      return NextResponse.redirect(new URL(target, origin));
     }
     console.error("[auth] code exchange failed", error.message);
   }

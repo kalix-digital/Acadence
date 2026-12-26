@@ -27,6 +27,7 @@ export const metadata: Metadata = { title: "Sign-up requests" };
 
 const KIND_LABEL = {
   institution: "Institution",
+  staff: "Staff claim",
   lecturer: "Lecturer claim",
   student: "Student claim",
 } as const;
@@ -75,9 +76,9 @@ export default async function PlatformSignupsPage({
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Sign-up requests</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-                      Institution applications are approved by the super admin. Lecturer roster claims
-            are matched against the imported roster; student claims are approved on the
-            reviewer&apos;s judgement for now.
+                      Institution applications are approved by the super admin. Teaching staff claims
+            are matched against the imported roster, non-teaching staff are approved directly,
+            and student claims are reviewed by the institution.
         </p>
       </div>
 
@@ -185,8 +186,8 @@ export default async function PlatformSignupsPage({
         <CardHeader>
           <CardTitle>Roster claims</CardTitle>
           <CardDescription>
-            Matched by staff number, matriculation number or JAMB number against the tenant
-            roster. Approving links the account and creates the membership.
+            Teaching staff are matched by staff number. Students are matched by matriculation
+            or JAMB number. Approving creates the membership.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -221,6 +222,13 @@ export default async function PlatformSignupsPage({
                     <TableCell className="text-xs text-muted-foreground">
                       {request.full_name ?? "Applicant"}
                       <span className="block">{request.email}</span>
+                      {request.kind === "staff" && request.staff_type && (
+                        <span className="block">
+                          {request.staff_type === "teaching"
+                            ? "Teaching staff"
+                            : "Non-teaching staff"}
+                        </span>
+                      )}
                       {request.kind === "student" && request.programme && (
                         <span className="block">Programme {request.programme}</span>
                       )}

@@ -15,10 +15,12 @@ export type MembershipRole =
   | "institution_admin"
   | "faculty_admin"
   | "department_admin"
+  | "staff"
   | "lecturer"
   | "student";
 
-export type SignupKind = "institution" | "lecturer" | "student";
+export type SignupKind = "institution" | "staff" | "lecturer" | "student";
+export type StaffType = "teaching" | "non_teaching";
 export type SignupStatus = "pending" | "approved" | "rejected" | "cancelled";
 export type LectureNoticeStatus = "holds" | "cancelled";
 
@@ -27,6 +29,7 @@ export const INVITABLE_ROLES = [
   "institution_admin",
   "faculty_admin",
   "department_admin",
+  "staff",
   "lecturer",
   "student",
 ] as const;
@@ -67,6 +70,7 @@ export type SignupRequestRow = {
   institution_id: string | null;
   identifier: string | null;
   alternate_identifier: string | null;
+  staff_type: StaffType | null;
   full_name: string | null;
   first_name: string | null;
   last_name: string | null;
@@ -173,6 +177,8 @@ export type InstitutionInvitationRow = {
   expires_at: string;
   accepted_at: string | null;
   revoked_at: string | null;
+  claimed_at: string | null;
+  declined_at: string | null;
   last_sent_at: string | null;
   created_at: string;
   updated_at: string;
@@ -191,10 +197,13 @@ export type InstitutionActivityRow = {
 export type InvitationPreview = {
   institution_id: string;
   institution_name: string;
+  institution_slug: string;
   email: string;
   role: MembershipRole;
-  state: "pending" | "accepted" | "revoked" | "expired";
+  state: "pending" | "accepted" | "revoked" | "declined" | "expired";
   expires_at: string;
+  claimed_at: string | null;
+  has_account: boolean;
 };
 
 export type AcademicPeriodStatus = "planned" | "active" | "closed";
@@ -764,6 +773,14 @@ export type Database = {
       invitation_preview: {
         Args: { p_token: string };
         Returns: InvitationPreview[];
+      };
+      claim_invitation_token: {
+        Args: { p_token: string };
+        Returns: string;
+      };
+      decline_invitation_token: {
+        Args: { p_token: string };
+        Returns: undefined;
       };
       accept_invitation_token: {
         Args: { p_token: string };

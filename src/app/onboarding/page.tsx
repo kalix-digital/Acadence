@@ -16,7 +16,8 @@ export const dynamic = "force-dynamic";
 
 const KIND_LABEL = {
   institution: "Institution account",
-  lecturer: "Lecturer access",
+  staff: "Staff access",
+  lecturer: "Staff access",
   student: "Student access",
 } as const;
 
@@ -118,6 +119,11 @@ export default async function OnboardingPage() {
                         {request.kind === "institution"
                           ? request.institution_name
                           : names.get(request.institution_id ?? "") ?? "Institution"}
+                        {request.kind === "staff" && request.staff_type
+                          ? request.staff_type === "teaching"
+                            ? " · Teaching staff"
+                            : " · Non-teaching staff"
+                          : ""}
                         {request.identifier ? ` · ${request.identifier}` : ""}
                       </CardDescription>
                     </div>

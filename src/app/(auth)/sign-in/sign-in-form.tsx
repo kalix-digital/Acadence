@@ -12,9 +12,11 @@ const initialState: AuthFormState = { status: "idle" };
 export function SignInForm({
   next,
   configured,
+  defaultEmail = "",
 }: {
   next: string;
   configured: boolean;
+  defaultEmail?: string;
 }) {
   const [state, formAction, pending] = useActionState(signInAction, initialState);
 
@@ -32,6 +34,7 @@ export function SignInForm({
           type="email"
           autoComplete="email"
           required
+          defaultValue={defaultEmail || undefined}
           placeholder="you@institution.edu.ng"
           className="h-10 rounded-xl"
         />
