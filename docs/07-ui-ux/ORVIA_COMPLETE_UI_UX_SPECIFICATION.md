@@ -1,6 +1,6 @@
 # Orvia — Complete UI/UX Specification
 
-> **Document ID:** UX-COMP-001 · **Version:** 1.1 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
+> **Document ID:** UX-COMP-001 · **Version:** 1.2 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
 > **Sources:** [`ORVIA_UI_UX_Blueprint.pdf`](ORVIA_UI_UX_Blueprint.pdf) · [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · [`SCREEN_INVENTORY.md`](SCREEN_INVENTORY.md) · [`PRD.md`](../03-requirements/PRD.md) · [`SRS.md`](../03-requirements/SRS.md) · [`SYSTEM_ARCHITECTURE.md`](../04-architecture/SYSTEM_ARCHITECTURE.md)
 > **Purpose:** One document a designer can use to design the complete Orvia website without inventing anything. Every route, layout, copy, component and state below is taken from the product requirements and the implemented application.
 
@@ -823,6 +823,77 @@ These routes are in `SCREEN_INVENTORY.md` but have no source file yet. They are 
 - **Roles:** All.
 - **Notes:** Notification centre. No field-level detail yet.
 
+
+### 12.11 Visual media, illustration and motion
+
+This section adds the imagery, backgrounds, illustrations and animations that make Orvia feel modern and advanced. It applies to every page; per-area notes are in 12.11.5.
+
+#### 12.11.1 Image strategy
+- Purpose: images support the message. They never carry text that the page does not also state in HTML.
+- Formats: WebP primary, JPEG fallback, SVG for logos and icons. PNG only for screenshots with transparency.
+- Sizes: hero images 1600x900 (desktop), 800x900 (mobile); card thumbnails 480x320; avatars 96x96 and 40x40; empty-state illustrations 320x240.
+- Sources: institution-provided campus photos (with consent), licensed stock, or generated illustrations. Never use copyrighted images without a licence.
+- Alt text: every image has a short, descriptive alt. Decorative images use alt="".
+- Delivery: Next.js Image component with lazy loading, responsive sizes, and blur placeholder. Store assets under /public/images/{area}/.
+- Naming: {area}-{subject}-{variant}.webp, for example landing-hero-campus.webp, empty-no-classes.webp.
+
+#### 12.11.2 Backgrounds
+- Global: a subtle navy mesh gradient behind the authenticated shell: radial-gradient(ellipse at top left, #1B2B4D 0%, #101B35 60%). Applied to the shell background only; content cards stay Cloud White or dark card.
+- Landing hero: full-width navy gradient with a faint grid pattern (1 px lines at 4% opacity) and a soft blue glow behind the sample dashboard card.
+- Auth pages: centred card on a light Cloud White background with a small navy gradient accent in the top-left corner.
+- Section dividers: a 1 px line in #E5EAF2 between major sections; no heavy borders.
+- Cards: glass effect on hover only — backdrop-blur plus a 1 px border that shifts from #E5EAF2 to #356DFF at 40% opacity. No glass on mobile to protect performance.
+- Dark mode (future): invert the gradient to #0B1220 base with #1B2B4D accents. Not in v1.
+
+#### 12.11.3 Illustrations
+- Style: flat, geometric, two-tone (Midnight Navy + Electric Blue) with a single Teal accent. Line weight 2 px. No gradients inside illustrations.
+- Empty states (required): each empty state has a small illustration (320x240) above the message. Examples: no classes scheduled, no bookings yet, no students yet, no calendar events, no draft entries.
+- Onboarding: a 3-step illustration set for the sign-up flow (email, review, access).
+- Errors and access: dedicated illustrations for 404, 403/no-access, expired link, suspended account. Friendly, not alarming.
+- Success: a single check-mark illustration for confirmation screens (email confirmed, invitation accepted, request submitted).
+- Placement: illustrations sit above the empty-state text, centred, max width 240 px on mobile and 320 px on desktop.
+
+#### 12.11.4 Motion and animation
+- Principle: motion confirms actions and guides attention. It never blocks the user and never loops forever on a content screen.
+- Durations: micro-interactions 150 ms; hover and focus 120 ms; panel open/close 200 ms; page transitions 250 ms; skeleton shimmer 1.5 s loop.
+- Easing: cubic-bezier(0.2, 0.8, 0.2, 1) for entrances; cubic-bezier(0.4, 0, 0.2, 1) for exits; ease-out for hover.
+- Reduced motion: respect prefers-reduced-motion. When set, disable all non-essential motion; keep focus rings and state changes instant.
+- Micro-interactions:
+  - Buttons: scale to 0.98 on press; background shifts 80 ms on hover.
+  - Cards: lift 2 px and shadow grows on hover (desktop only).
+  - Form fields: border colour transitions to Electric Blue on focus; error shake (2 px, 150 ms) on invalid submit.
+  - Badges and status chips: colour fade 120 ms on state change.
+  - Toasts and alerts: slide in from top-right, 200 ms; auto-dismiss after 4 s with a progress bar.
+- Page transitions: fade + 8 px upward slide, 250 ms, on route change. Disabled on mobile to protect performance and battery.
+- Loading states: skeleton placeholders with a shimmer. Never show a spinner for whole-page loads; use skeletons for cards and tables.
+- Timetable grid: drag-and-drop entry moves with a 100 ms follow and a drop shadow; on drop, a 200 ms settle animation. Conflict highlight pulses once (400 ms) in amber or red.
+- Data updates: when a table row changes (status, approval), the changed cell fades to its new colour over 300 ms.
+- Accessibility: all motion is decorative. Focus order and screen-reader output do not depend on animation. Provide aria-live regions for status changes.
+
+#### 12.11.5 Per-area application
+| Area | Images | Illustrations | Backgrounds | Motion |
+| --- | --- | --- | --- | --- |
+| Landing (/) | Hero campus photo (right column), sample dashboard card | Capability icons (SVG) | Navy gradient + grid + glow | Hero fade-in, card hover lift, capability card stagger (80 ms each) |
+| Auth pages | None | Onboarding 3-step set, success check | Cloud White + navy accent | Card entrance fade, form focus transitions |
+| Platform admin | None | Empty-state illustrations | Shell navy mesh | Table row updates, toast on provision |
+| Institution dashboard | None | Empty-state illustrations | Shell navy mesh | Stat card count-up (400 ms), chart draw-in |
+| Academics | None | Empty-state illustrations (no courses, no students) | Shell navy mesh | Table pagination fade, form error shake |
+| Facilities | None | Empty-state illustrations (no rooms, no bookings) | Shell navy mesh | Booking conflict pulse, utilisation bar grow |
+| Timetables | None | Empty-state illustrations (no entries, no drafts) | Shell navy mesh | Drag-and-drop follow, conflict pulse, week slide |
+| Workload | None | Empty-state illustrations (no lecturers) | Shell navy mesh | Utilisation bar grow, row colour fade on approval |
+| Lecturer portal | Optional avatar | Empty-state illustrations (no classes) | Shell navy mesh | Notice post toast, timetable fade |
+| Student portal | Optional avatar | Empty-state illustrations (no classes) | Shell navy mesh | Notice list slide-in, timetable fade |
+| Shared calendar | None | Empty-state illustrations (no events) | Shell navy mesh | Week grid fade, feed link copy feedback |
+| Error/no-access | None | 404, 403, expired link, suspended illustrations | Cloud White | None (static) |
+
+#### 12.11.6 Asset delivery checklist
+- Every image has an alt text (or alt="" if decorative).
+- Every motion respects prefers-reduced-motion.
+- No animation runs on mobile route transitions.
+- No image is larger than 200 KB after compression.
+- Illustrations are SVG and inherit currentColor where possible.
+- Empty-state illustrations are reused across areas; do not create duplicates.
+
 ## 13. Build order and design handoff
 
 ### 13.1 Recommended build order (from blueprint)
@@ -865,3 +936,4 @@ This document is a product-design blueprint and visual wireframe guide. It is no
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-26 | Design | Initial complete UI/UX specification compiled from Orvia blueprint, design system, screen inventory, PRD, SRS and implemented routes |
 | 1.1 | 2026-12-26 | Design | Filled field-level detail for all implemented routes; added scope/status note and planned-routes appendix |
+| 1.2 | 2026-12-26 | Design | Added section 12.11 visual media, illustration and motion guidance |
