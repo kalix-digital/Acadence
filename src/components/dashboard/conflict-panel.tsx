@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { AlertTriangle, ArrowUpRight } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { conflicts } from "@/data/dashboard";
@@ -49,12 +48,9 @@ export function ConflictPanel() {
         ))}
       </CardContent>
       <div className="px-4 pb-4">
-        <Link
-          href="#"
-          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-        >
-          Conflict engine arrives in Phase 7 <ArrowUpRight className="size-3" />
-        </Link>
+        <p className="text-xs font-medium text-muted-foreground">
+          Conflict engine arrives in Phase 7
+        </p>
       </div>
     </Card>
   );

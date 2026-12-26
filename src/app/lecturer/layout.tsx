@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { ROLE_LABELS } from "@/lib/auth/capabilities";
 import { requireMember } from "@/lib/auth/require";
@@ -12,6 +13,11 @@ export default async function LecturerLayout({
   children: ReactNode;
 }) {
   const context = await requireMember();
+
+  // Student screens live under /student; keep students out of lecturer pages.
+  if (context.role === "student") {
+    redirect("/student");
+  }
 
   const institutions = context.memberships
     .filter((membership) => membership.institutionId)
@@ -32,6 +38,7 @@ export default async function LecturerLayout({
         roleLabel: ROLE_LABELS[context.role],
         role: context.role,
         capabilities: context.capabilities,
+        homeHref: "/lecturer",
         institutions,
         activeInstitutionId: context.institution?.id ?? null,
       }}

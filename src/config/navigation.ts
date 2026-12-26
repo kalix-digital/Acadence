@@ -1,16 +1,12 @@
 import {
-  BarChart3,
-  BookOpenCheck,
   Building2,
   CalendarDays,
   CalendarRange,
   ClipboardList,
-  CreditCard,
   GraduationCap,
   LayoutDashboard,
   Library,
   Scale,
-  ScrollText,
   Settings,
   Sparkles,
   UserRound,
@@ -20,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Capability } from "@/lib/auth/capabilities";
+import type { MembershipRole } from "@/types/database";
 
 export type NavItem = {
   label: string;
@@ -47,20 +44,6 @@ export const navigation: NavSection[] = [
         href: "/institution",
         icon: LayoutDashboard,
         capability: "view_institution_dashboard",
-      },
-      {
-        label: "Analytics",
-        href: "#",
-        icon: BarChart3,
-        capability: "view_analytics",
-        phase: 15,
-      },
-      {
-        label: "Reports",
-        href: "#",
-        icon: ClipboardList,
-        capability: "view_analytics",
-        phase: 15,
       },
     ],
   },
@@ -103,13 +86,6 @@ export const navigation: NavSection[] = [
         href: "/shared/calendar",
         icon: CalendarDays,
         capability: "view_calendar",
-      },
-      {
-        label: "Attendance",
-        href: "#",
-        icon: BookOpenCheck,
-        capability: "manage_academics",
-        phase: 12,
       },
     ],
   },
@@ -190,23 +166,68 @@ export const platformNavigation: NavSection[] = [
         icon: UserRoundCheck,
         capability: "manage_signups",
       },
+    ],
+  },
+];
+
+export const studentNavigation: NavSection[] = [
+  {
+    id: "student",
+    label: "Student",
+    items: [
       {
-        label: "Plans & subscriptions",
-        href: "#",
-        icon: CreditCard,
-        phase: 16,
+        label: "Dashboard",
+        href: "/student",
+        icon: LayoutDashboard,
+      },
+      {
+        label: "My timetable",
+        href: "/student/timetable",
+        icon: CalendarRange,
+        capability: "view_own_timetable",
+      },
+      {
+        label: "Academic calendar",
+        href: "/shared/calendar",
+        icon: CalendarDays,
+        capability: "view_calendar",
+      },
+      {
+        label: "Profile",
+        href: "/student/profile",
+        icon: UserRound,
       },
     ],
   },
+];
+
+export const lecturerNavigation: NavSection[] = [
   {
-    id: "governance",
-    label: "Governance",
+    id: "lecturer",
+    label: "Lecturer",
     items: [
       {
-        label: "Audit log",
-        href: "#",
-        icon: ScrollText,
-        phase: 18,
+        label: "Dashboard",
+        href: "/lecturer",
+        icon: LayoutDashboard,
+      },
+      {
+        label: "My timetable",
+        href: "/lecturer/timetable",
+        icon: CalendarRange,
+        capability: "view_own_timetable",
+      },
+      {
+        label: "My workload",
+        href: "/lecturer/workload",
+        icon: Scale,
+        capability: "view_own_workload",
+      },
+      {
+        label: "Academic calendar",
+        href: "/shared/calendar",
+        icon: CalendarDays,
+        capability: "view_calendar",
       },
     ],
   },
@@ -244,12 +265,6 @@ export const iconRailItems: NavItem[] = [
     capability: "manage_facilities",
   },
   {
-    label: "Analytics",
-    icon: BarChart3,
-    href: "#",
-    capability: "view_analytics",
-  },
-  {
     label: "Settings",
     icon: Settings,
     href: "/institution/settings",
@@ -276,10 +291,73 @@ export const platformIconRailItems: NavItem[] = [
   },
 ];
 
-export function sectionsFor(variant: "institution" | "platform") {
-  return variant === "platform" ? platformNavigation : navigation;
+export const studentIconRailItems: NavItem[] = [
+  {
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    href: "/student",
+  },
+  {
+    label: "My timetable",
+    icon: CalendarRange,
+    href: "/student/timetable",
+    capability: "view_own_timetable",
+  },
+  {
+    label: "Academic calendar",
+    icon: CalendarDays,
+    href: "/shared/calendar",
+    capability: "view_calendar",
+  },
+  {
+    label: "Profile",
+    icon: UserRound,
+    href: "/student/profile",
+  },
+];
+
+export const lecturerIconRailItems: NavItem[] = [
+  {
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    href: "/lecturer",
+  },
+  {
+    label: "My timetable",
+    icon: CalendarRange,
+    href: "/lecturer/timetable",
+    capability: "view_own_timetable",
+  },
+  {
+    label: "My workload",
+    icon: Scale,
+    href: "/lecturer/workload",
+    capability: "view_own_workload",
+  },
+  {
+    label: "Academic calendar",
+    icon: CalendarDays,
+    href: "/shared/calendar",
+    capability: "view_calendar",
+  },
+];
+
+export function sectionsFor(
+  variant: "institution" | "platform",
+  role?: MembershipRole,
+) {
+  if (variant === "platform") return platformNavigation;
+  if (role === "student") return studentNavigation;
+  if (role === "lecturer") return lecturerNavigation;
+  return navigation;
 }
 
-export function railItemsFor(variant: "institution" | "platform") {
-  return variant === "platform" ? platformIconRailItems : iconRailItems;
+export function railItemsFor(
+  variant: "institution" | "platform",
+  role?: MembershipRole,
+) {
+  if (variant === "platform") return platformIconRailItems;
+  if (role === "student") return studentIconRailItems;
+  if (role === "lecturer") return lecturerIconRailItems;
+  return iconRailItems;
 }

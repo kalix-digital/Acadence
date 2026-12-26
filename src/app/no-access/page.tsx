@@ -4,20 +4,64 @@ import { redirect } from "next/navigation";
 import { Building2, Mail, ShieldAlert } from "lucide-react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Button } from "@/components/ui/button";
-import { isPlatformRole, ROLE_LABELS } from "@/lib/auth/capabilities";
+import {
+  isPlatformRole,
+  landingPathFor,
+  ROLE_LABELS,
+} from "@/lib/auth/capabilities";
 import { requireUser } from "@/lib/auth/require";
 
 export const metadata: Metadata = { title: "No institution access" };
 export const dynamic = "force-dynamic";
 
-export default async function NoAccessPage() {
+export default async function NoAccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reason?: string }>;
+}) {
   const context = await requireUser();
+  const params = await searchParams;
+  const forbidden = params.reason === "forbidden";
 
-  if (context.membership?.institutionId) {
-    redirect("/institution");
+  const homeHref = context.membership?.institutionId
+    ? landingPathFor(context.role ?? "student")
+    : isPlatformRole(context.role)
+      ? "/platform"
+      : null;
+
+  if (!forbidden) {
+    if (homeHref) {
+      redirect(homeHref);
+    }
   }
-  if (isPlatformRole(context.role)) {
-    redirect("/platform");
+
+  // A signed-in member who opened a page their role cannot use gets a clear
+  // message and a way back to their own dashboard instead of a redirect loop.
+  if (forbidden && homeHref) {
+    return (
+      <main className="dashboard-surface flex min-h-svh items-center justify-center px-5 py-12">
+        <div className="w-full max-w-lg rounded-2xl border border-border/70 bg-card/80 p-7 shadow-2xl shadow-primary/5">
+          <span className="grid size-11 place-items-center rounded-xl bg-destructive/12 text-destructive ring-1 ring-destructive/25">
+            <ShieldAlert className="size-5" />
+          </span>
+
+          <h1 className="mt-5 text-2xl font-semibold tracking-tight">
+            Access denied
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Your role{context.role ? ` (${ROLE_LABELS[context.role]})` : ""} cannot open that
+            page. Return to your dashboard to continue.
+          </p>
+
+          <div className="mt-7 flex flex-wrap gap-2">
+            <Button asChild className="h-9 rounded-xl">
+              <Link href={homeHref}>Back to dashboard</Link>
+            </Button>
+            <SignOutButton className="h-9 rounded-xl" />
+          </div>
+        </div>
+      </main>
+    );
   }
 
   return (

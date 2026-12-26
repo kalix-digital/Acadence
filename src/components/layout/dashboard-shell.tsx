@@ -38,6 +38,7 @@ export function DashboardShell({
             <SidebarNav
               capabilities={identity.capabilities}
               roleLabel={identity.roleLabel}
+              role={identity.role}
               variant={variant}
             />
           </div>

@@ -25,7 +25,7 @@ export function IconRail({ identity }: { identity: ShellIdentity }) {
   const homeHref =
     identity.homeHref ??
     (identity.variant === "platform" ? "/platform" : "/institution");
-  const items = railItemsFor(identity.variant ?? "institution").filter(
+  const items = railItemsFor(identity.variant ?? "institution", identity.role).filter(
     (item) => !item.capability || identity.capabilities.includes(item.capability),
   );
 

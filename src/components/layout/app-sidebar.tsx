@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ChevronDown, GraduationCap } from "lucide-react";
 import { sectionsFor, type NavSection } from "@/config/navigation";
 import type { Capability } from "@/lib/auth/capabilities";
+import type { MembershipRole } from "@/types/database";
 import { cn } from "@/lib/utils";
 
 function NavSectionBlock({
@@ -87,17 +88,19 @@ function NavSectionBlock({
 export function SidebarNav({
   capabilities,
   roleLabel,
+  role,
   onNavigate,
   variant = "institution",
 }: {
   capabilities: Capability[];
   roleLabel: string;
+  role?: MembershipRole;
   onNavigate?: () => void;
   /** Navigation entries carry icon components, so the tree is resolved here
    * inside the client bundle instead of being sent from a server component. */
   variant?: "institution" | "platform";
 }) {
-  const sections = sectionsFor(variant);
+  const sections = sectionsFor(variant, role);
 
   return (
     <div className="flex h-full flex-col">
@@ -129,8 +132,7 @@ export function SidebarNav({
       <div className="m-3 rounded-xl border border-sidebar-border bg-sidebar-accent/60 p-3">
         <p className="text-xs font-medium text-sidebar-foreground">{roleLabel}</p>
         <p className="mt-1 text-[0.7rem] leading-relaxed text-sidebar-foreground/55">
-          Navigation is limited to your role. Entries marked P# ship in a later
-          implementation phase.
+          Navigation is limited to your role.
         </p>
       </div>
     </div>

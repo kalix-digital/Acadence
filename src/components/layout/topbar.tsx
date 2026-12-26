@@ -12,7 +12,6 @@ import {
   Search,
   UserRound,
   Building2,
-  LifeBuoy,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarNav } from "@/components/layout/app-sidebar";
@@ -54,6 +53,14 @@ function initials(name: string) {
 export function Topbar({ identity }: { identity: ShellIdentity }) {
   const variant = identity.variant ?? "institution";
   const homeHref = identity.homeHref ?? (variant === "platform" ? "/platform" : "/institution");
+  const homeLabel =
+    variant === "platform"
+      ? "Platform home"
+      : identity.role === "student"
+        ? "Student dashboard"
+        : identity.role === "lecturer"
+          ? "Lecturer dashboard"
+          : "Institution dashboard";
   const institutions = identity.institutions ?? [];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -83,6 +90,7 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
           <SidebarNav
             capabilities={identity.capabilities}
             roleLabel={identity.roleLabel}
+            role={identity.role}
             variant={variant}
             onNavigate={() => setMobileOpen(false)}
           />
@@ -148,11 +156,9 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="#" className="justify-center text-xs text-muted-foreground">
-                Notification centre ships in Phase 11
-              </Link>
-            </DropdownMenuItem>
+            <div className="px-2 py-1.5 text-center text-xs text-muted-foreground">
+              Notification centre ships in Phase 11
+            </div>
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -193,21 +199,21 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
             )}
             <DropdownMenuItem asChild>
               <Link href={homeHref}>
-                <Building2 /> {variant === "platform" ? "Platform home" : "Institution home"}
+                <Building2 /> {homeLabel}
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem>
-              <LifeBuoy /> Support
-            </DropdownMenuItem>
+            {variant === "institution" &&
+              identity.capabilities.includes("manage_members") && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/institution/members">
+                      <Plus /> Invite a colleague
+                    </Link>
+                  </DropdownMenuItem>
+                </>
+              )}
             <DropdownMenuSeparator />
-            {identity.capabilities.includes("manage_members") && (
-              <>
-                <DropdownMenuItem>
-                  <Plus /> Invite a colleague
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-              </>
-            )}
             <DropdownMenuItem
               onSelect={(event) => {
                 event.preventDefault();
