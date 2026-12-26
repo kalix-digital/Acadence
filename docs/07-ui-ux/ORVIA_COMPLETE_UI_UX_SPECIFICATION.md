@@ -1,6 +1,6 @@
 # Orvia — Complete UI/UX Specification
 
-> **Document ID:** UX-COMP-001 · **Version:** 1.0 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
+> **Document ID:** UX-COMP-001 · **Version:** 1.1 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
 > **Sources:** [`ORVIA_UI_UX_Blueprint.pdf`](ORVIA_UI_UX_Blueprint.pdf) · [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · [`SCREEN_INVENTORY.md`](SCREEN_INVENTORY.md) · [`PRD.md`](../03-requirements/PRD.md) · [`SRS.md`](../03-requirements/SRS.md) · [`SYSTEM_ARCHITECTURE.md`](../04-architecture/SYSTEM_ARCHITECTURE.md)
 > **Purpose:** One document a designer can use to design the complete Orvia website without inventing anything. Every route, layout, copy, component and state below is taken from the product requirements and the implemented application.
 
@@ -257,6 +257,14 @@ Platform overview · Institutions · Sign-up requests. Super admin only: Provisi
 
 Every route in the application. Each entry: route, title, roles, purpose, layout, key copy, components, states, actions. Source file path given for field-level detail.
 
+### 12.0 Scope and status
+
+- **Implemented routes** are those with a `Source` file path. They exist in the codebase and the copy above is taken from them. Field-level detail (form fields, columns, filters, empty states) is now filled in for every implemented route.
+- **Planned routes** have no `Source` file path. They are not implemented yet. They are listed in section 12.10 with their intended shape taken from `SCREEN_INVENTORY.md` and the PRD. A designer should treat them as placeholders: define layout and components, but do not invent field-level behaviour beyond what the inventory and PRD state.
+- **Merged routes** (for example `/faculty/timetables`, `/department/timetables`, `/department/workloads`, `/lecturer/requests`) are not separate screens; they are served by the routes named in the inventory. They are not given their own entries here.
+- **Planned** status in `SCREEN_INVENTORY.md` is the source of truth for what is not yet built. Where the inventory and this spec disagree on implementation status, the presence or absence of a `Source` path in this spec wins, because this spec was written against the codebase.
+- **Setup gate (Phase 9.5):** academics and facilities screens render their lists for every permitted role, but create, edit, archive and CSV import controls appear only when the caller may change them (platform staff always; institution members only when `institutions.self_service_setup` is true). The database enforces the same rule with `guard_institution_setup` triggers.
+
 ### 12.1 Public and authentication
 
 #### `/` — Public landing
@@ -501,37 +509,47 @@ Every route in the application. Each entry: route, title, roles, purpose, layout
 - **Title:** Courses and curriculum
 - **Roles:** Academic admin
 - **Source:** `src/app/institution/academics/courses/page.tsx`
-- **Layout:** Courses list with search/filter/pagination and curriculum links. (Field-level detail in source.)
+- **Layout:** Two cards. "Add course"/"Edit course" (codes unique within the institution). Course table columns: Course (code, title), Department (department, faculty), Units, Level, Room (required room type). Search by title or code; filter archived; pagination. "Add to a programme"/"Edit curriculum entry" card links an existing course to a programme (a course can belong to several programmes). Curriculum table columns: Programme (code, name), Course (code, title), Level, Requirement. Empty: "No courses yet." / "No archived courses." / "No curriculum entries yet." / "No archived curriculum entries."
 
 #### `/institution/academics/offerings` — Course offerings
 - **Title:** Course offerings
 - **Roles:** Department admin
 - **Source:** `src/app/institution/academics/offerings/page.tsx`
-- **Layout:** Offerings per semester: course, student group(s), lecturer(s), expected size, sessions/week, duration. (Field-level detail in source.)
+- **Layout:** Body: "An offering is one course in one semester: a coordinator, the lecturers who teach it, and the student groups that attend. Timetabling in Phase 6 schedules offerings." H1 "Course offerings".
+- **Card "Add offering"/"Edit offering":** "A course is offered once per semester, and the semester must belong to the chosen session."
+- **Offerings table columns:** Course (code · units, title, department), Session and semester, Coordinator, Teaching (lecturer count, group count), Status. Filters: search by course, filter by semester, archived. Empty: "No course offerings yet." / "No archived offerings."
+- **Card "Assign a lecturer"/"Edit lecturer assignment":** "An offering can have several lecturers; one is the lead." Table columns: Offering, Lecturer (name, staff number), Role, Contact hours. Empty: "No lecturer assignments yet." / "No archived assignments."
+- **Card "Link a student group"/"Edit offering group":** "Groups link an offering to the cohorts that attend it." Table columns: Offering, Student group (code, name). Empty: "No groups linked yet." / "No archived group links."
 
 #### `/institution/academics/students` — Student roster
 - **Title:** Students
 - **Roles:** Academic admin
 - **Source:** `src/app/institution/academics/students/page.tsx`
-- **Layout:** Roster with filters, CSV import. (Field-level detail in source.)
+- **Layout:** Body: "A student record exists before any account does: import or enter the roster now, and link each person to an account when they accept an invitation." Card "Add student"/"Edit student": "Matriculation numbers are unique across the institution. An email is optional, but unique when given." Card "Import students": CSV upload, check every row, then import; existing matriculation numbers and addresses are detected before anything is written.
+- **Table columns:** Student (matric number, first/last name), Programme (code, name), Level, Contact (email, phone), Status. Filters: search, programme, level, archived. Empty: "No students yet." / "No archived students."
 
 #### `/institution/academics/lecturers` — Lecturer roster
 - **Title:** Lecturers
 - **Roles:** Academic admin
 - **Source:** `src/app/institution/academics/lecturers/page.tsx`
-- **Layout:** Roster by department, CSV import. (Field-level detail in source.)
+- **Layout:** Body: "Teaching staff belong to a department. Like students, a lecturer is recorded before an account is linked." Card "Add lecturer"/"Edit lecturer": "Staff numbers are unique across the institution; an email is optional, but unique when given." Card "Import lecturers": CSV upload, check every row, then import; existing staff numbers and addresses are detected before anything is written.
+- **Table columns:** Lecturer (staff number, title + first/last name), Department (department, faculty), Contact (email, phone), Status. Filters: search, department, archived. Empty: "No lecturers yet." / "No archived lecturers."
 
 #### `/institution/academics/groups` — Student groups
 - **Title:** Student groups
 - **Roles:** Department admin
 - **Source:** `src/app/institution/academics/groups/page.tsx`
-- **Layout:** Cohort groups + many-to-many membership. (Field-level detail in source.)
+- **Layout:** Body: "A group is a cohort: programme, level and session. Membership is many-to-many, so a student can sit in a cohort group and a lab group at the same time." Card "Add group"/"Edit group": "Group codes are unique in the institution. Several groups may share a cohort, e.g. Group A and Group B."
+- **Groups table columns:** Group (code, name), Cohort (programme code · Level, session), Members (count), Expected (expected size). Empty: "No student groups yet." / "No archived groups."
+- **Card "Add a student to a group"/"Edit membership":** "A membership can be archived and restored without touching the student's record." Memberships table columns: Student (name), Matriculation, Level. Filter by group. Empty: "No memberships yet." / "No archived memberships."
 
 #### `/institution/academics/calendar` — Academic calendar (admin)
 - **Title:** Academic calendar
 - **Roles:** Academic admin
 - **Source:** `src/app/institution/academics/calendar/page.tsx`
-- **Layout:** Events per session, teaching weeks derived. (Field-level detail in source.)
+- **Layout:** Body: "Events belong to a session and may be narrowed to one semester. Teaching weeks are derived from the semester's teaching window and the holidays covering it — they are never stored." Card "Add event"/"Edit event": "Holidays, registration windows, examination periods, deadlines and general events all live here."
+- **Events table columns:** Event (title, description), Kind (holiday/registration/teaching/examination/deadline/event), Dates (start – end), Session (session, semester or whole session). Filters: search, session, archived. Empty: "No calendar events yet." / "No archived events."
+- **Card "Teaching weeks":** derived from chosen semester's teaching dates; a week covered by a holiday event is not counted. Shows "{n} teaching weeks out of {m} in {semester}." Empty: "Create a semester to derive its teaching weeks." / "This semester has no teaching window recorded."
 
 #### `/institution/academics/programme-requests` — Programme requests
 - **Title:** Programme requests
@@ -667,13 +685,23 @@ Every route in the application. Each entry: route, title, roles, purpose, layout
 - **Title:** Lecturer workload
 - **Roles:** Department/faculty/institution admin
 - **Source:** `src/app/institution/workloads/page.tsx`
-- **Layout:** Department workload report, non-teaching hours, submission and approval. (Field-level detail in source.)
+- **Layout:** Body: "Contact hours are derived from the live published timetable: every weekly entry counts once for each teaching occurrence of its weekday, with holiday dates removed. Add non-teaching load, review the figures, then submit the department's workload for approval."
+- **Filters:** Semester, Department (selectors + "Show").
+- **Status badge:** Draft / Awaiting approval / Approved / Sent back. Locked while submitted or approved. Approved figures are fixed; a later timetable change does not rewrite them. Rejected submissions show the review note.
+- **Stat grid (4):** Lecturers, Contact hours, Non-teaching, Total load. Plus summary: "{n} over limit · {m} approaching (90% or more)".
+- **Table columns:** Lecturer (name, staff number), Contact, Non-teaching (editable input 0–400, step 0.5 + Save when unlocked; read-only when locked), Total, Limit, Utilisation (%), Status (band badge: Within limit / Approaching / Over limit).
+- **Card "Review submission" (when submitted and reviewer):** textarea "Reason (required when sending back)" + "Approve workload" + "Send back" buttons.
+- **Card "Limits":** institution default (from settings), faculty default override (faculty · name, save), lecturer override (select + hours + save), list of lecturer overrides with Remove. "The most specific limit applies: a lecturer's own limit, then their faculty's, then the institution default. Leave the value empty to remove an override."
+- **Empty states:** "Add a semester and a department before recording workload." / "No active lecturers in this department." / "No published timetable for this semester, so contact hours are zero."
 
 #### `/lecturer/workload` — My workload
 - **Title:** My workload
 - **Roles:** Lecturer
 - **Source:** `src/app/lecturer/workload/page.tsx`
-- **Layout:** Own workload figures, limit and approval status. (Field-level detail in source.)
+- **Layout:** Body: "Contact hours come from the semester's live published timetable. Non-teaching load is entered by your department and is fixed once the workload is approved." Filter: semester selector.
+- **Card:** lecturer name + department · session · semester. Status badge (Draft / Awaiting approval / Approved / Sent back). Rejected note shown.
+- **Stat grid (4):** Contact hours, Non-teaching hours, Total semester load, Weekly limit (each in hours, 1 decimal). Plus "{utilisation}% of the limit used" and "Above the limit by {n} h" when over.
+- **Notes:** contact hours drawn from live version v{n}; if no published timetable, no contact hours counted. Empty/unlinked: "Your account is not linked to a lecturer record yet." Empty semester: "No semester is open yet."
 
 ### 12.7 Lecturer portal
 
@@ -691,7 +719,12 @@ Every route in the application. Each entry: route, title, roles, purpose, layout
 - **Title:** My timetable
 - **Roles:** Lecturer
 - **Source:** `src/app/lecturer/timetable/page.tsx`
-- **Layout:** Personal timetable and change requests. (Field-level detail in source.)
+- **Layout:** Body: "Your published teaching for {session} · {semester}. Only the live version is shown; superseded versions stay in the institution's history." Link "View my workload". Filter: semester selector. Empty: "No semester is open yet." Unlinked alert: "Your account is not linked to a lecturer record yet. An administrator links the record before a personal timetable can appear."
+- **Card "Class notices":** "Tell students whether one dated lecture holds or is cancelled. This never changes the published timetable version." NoticeList (empty "No notice posted for these classes yet."). Post-notice form: Class (select entry), Date, Notice (holds/cancelled), Message (optional, max 500). Button "Post notice".
+- **Card "Week":** TimetableGrid of published entries (label offering, detail room · group). Empty: "Nothing scheduled for you in this semester's live version." Click an entry to request a change.
+- **Card "Entries":** list of entries (offering, weekday + slot · room) with "Request change" link. Empty: "No entries to show."
+- **Card "Request a change" (when entry selected):** ChangeRequestForm (day, start, end, room select, locked if a pending request exists).
+- **Messages:** "Change request submitted. An administrator will review it." / "Lecture notice saved. Students see it on their dashboard immediately."
 
 ### 12.8 Student portal
 
@@ -707,13 +740,20 @@ Every route in the application. Each entry: route, title, roles, purpose, layout
 - **Title:** My timetable
 - **Roles:** Student
 - **Source:** `src/app/student/timetable/page.tsx`
-- **Layout:** Personal published timetable. (Field-level detail in source.)
+- **Layout:** Body: "Your published classes for {session} · {semester}, taken from the cohort groups your student record belongs to." Filter: semester selector. Empty: "No semester is open yet."
+- **Card "Lecture notices" (if any):** "Posted by your lecturers. A cancellation does not change the published timetable." NoticeList (empty "No notices yet.").
+- **Card "Week":** TimetableGrid of published classes (label offering, detail room · lecturer). Empty: "No classes are published for your groups in this semester."
+- **Card "Classes" (if entries):** list of classes (offering, weekday + slot · room · lecturer). "Print this list or note the rooms."
 
 #### `/student/profile` — Profile
 - **Title:** Profile
 - **Roles:** Student
 - **Source:** `src/app/student/profile/page.tsx`
-- **Layout:** Profile view/edit. (Field-level detail in source.)
+- **Layout:** H1 "Your profile". Context: institution name.
+- **Card "Student record":** "Your record is linked to your account." / "No student record is linked yet. Contact your institution." Fields: Matric number, Name, Level, Programme (Assigned / Not assigned yet).
+- **Card "Request your programme" (if student exists and no programme):** "Your programme is not on the list yet. Enter its title or code and an admin will review it. Once approved it will appear for everyone." Form: input (placeholder "e.g. Computer Science or BSC-CS") + "Send request".
+- **Card "Your programme requests" (if any):** list of requests (title, status).
+- **Messages:** "Programme request sent. An admin will review it."
 
 ### 12.9 Shared
 
@@ -733,6 +773,55 @@ Every route in the application. Each entry: route, title, roles, purpose, layout
 - **Roles:** Calendar app (token credential)
 - **Layout:** Returns ICS file. No UI.
 ---
+
+### 12.10 Planned routes (not yet implemented)
+
+These routes are in `SCREEN_INVENTORY.md` but have no source file yet. They are listed here so the design handoff covers the whole product. Detail is taken from the inventory and the PRD only.
+
+#### `/verify-email` — Email verification
+- **Status:** Planned (hosted by Supabase confirmation).
+- **Roles:** Public (token).
+- **Notes:** Supabase-hosted confirmation screen; Orvia does not own the layout.
+
+#### `/platform/plans` — Plans and subscriptions
+- **Status:** Planned (Phase 16).
+- **Roles:** Platform admin.
+- **Notes:** Plans, subscriptions and billing for institutions. No field-level detail yet.
+
+#### `/platform/audit` — Audit search
+- **Status:** Planned (Phase 18).
+- **Roles:** Platform admin, support.
+- **Notes:** Search across audit events. No field-level detail yet.
+
+#### `/faculty` — Faculty dashboard
+- **Status:** Planned (Phase 15).
+- **Roles:** Faculty admin.
+- **Notes:** Faculty-level overview. No field-level detail yet.
+
+#### `/department` — Department dashboard
+- **Status:** Planned (Phase 15).
+- **Roles:** Department admin.
+- **Notes:** Department-level overview. No field-level detail yet.
+
+#### `/student/attendance` — Own attendance
+- **Status:** Planned (Phase 12).
+- **Roles:** Student.
+- **Notes:** Student's own attendance history. No field-level detail yet.
+
+#### `/student/study` — AI study material and documents
+- **Status:** Planned (Phases 13–14).
+- **Roles:** Student.
+- **Notes:** AI study assistant over authorised course material. No field-level detail yet.
+
+#### `/shared/analytics` — Analytics and reports
+- **Status:** Planned (Phase 15).
+- **Roles:** Admin roles.
+- **Notes:** Analytics and reports. No field-level detail yet.
+
+#### `/shared/notifications` — Notification centre
+- **Status:** Planned (Phase 11).
+- **Roles:** All.
+- **Notes:** Notification centre. No field-level detail yet.
 
 ## 13. Build order and design handoff
 
@@ -775,3 +864,4 @@ This document is a product-design blueprint and visual wireframe guide. It is no
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-26 | Design | Initial complete UI/UX specification compiled from Orvia blueprint, design system, screen inventory, PRD, SRS and implemented routes |
+| 1.1 | 2026-12-26 | Design | Filled field-level detail for all implemented routes; added scope/status note and planned-routes appendix |
