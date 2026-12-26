@@ -1,10 +1,15 @@
 import { createBrowserClient } from "@supabase/ssr";
 import { env } from "@/config/env";
+import { cookieDomain } from "@/lib/site-url";
 
-/**
- * Browser Supabase client. Uses the anon key only: every protected read is
- * expected to pass PostgreSQL RLS, never the service-role key.
- */
+/** Browser Supabase client. */
 export function createClient() {
-  return createBrowserClient(env.supabaseUrl, env.supabaseAnonKey);
+  const domain =
+    typeof window !== "undefined"
+      ? cookieDomain(window.location.host)
+      : undefined;
+
+  return createBrowserClient(env.supabaseUrl, env.supabaseAnonKey, {
+    ...(domain ? { cookieOptions: { domain } } : {}),
+  });
 }

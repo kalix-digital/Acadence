@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { isPlatformRole } from "@/lib/auth/capabilities";
 import { ACTIVE_INSTITUTION_COOKIE } from "@/lib/auth/membership";
-import { tenantHost } from "@/lib/site-url";
+import { apexHost, tenantHost } from "@/lib/site-url";
 import type { MembershipRole } from "@/types/database";
 
 const PROTECTED_PREFIXES = [
@@ -125,6 +125,16 @@ export async function proxy(request: NextRequest) {
 
   // Subdomain handling.
   if (subdomain) {
+    // Platform users (super admin) do not belong to a tenant subdomain: send
+    // them to the apex platform instead.
+    if (user && userPlatform) {
+      const targetHost = apexHost(host);
+      if (targetHost) {
+        const url = new URL(`${protocol}://${targetHost}${pathname === "/" ? "/platform" : pathname}${search}`);
+        return NextResponse.redirect(url);
+      }
+    }
+
     // Authenticated non-platform user on the wrong subdomain -> their own.
     if (user && !userPlatform && userSlug && userSlug !== subdomain) {
       const targetHost = tenantHost(userSlug, host);

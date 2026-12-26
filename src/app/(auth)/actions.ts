@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from "@/config/env";
 import { createClient } from "@/lib/supabase/server";
 import { isPlatformRole } from "@/lib/auth/capabilities";
 import { ACTIVE_INSTITUTION_COOKIE } from "@/lib/auth/membership";
-import { requestOrigin, tenantHost } from "@/lib/site-url";
+import { apexHost, requestOrigin, tenantHost } from "@/lib/site-url";
 import type { MembershipRole } from "@/types/database";
 
 export type AuthFormState = {
@@ -82,7 +82,11 @@ export async function signInAction(
       // tenant left open before sign-out and ignore tenant destinations so a
       // re-login never drops them straight into a tenant.
       const target = next.startsWith("/platform") ? next : "/platform";
-      redirect(`/auth/clear-institution?next=${encodeURIComponent(target)}`);
+      const headerStore = await headers();
+      const host = headerStore.get("host") ?? "localhost:3000";
+      const protocol = headerStore.get("x-forwarded-proto") ?? "http";
+      const apex = apexHost(host);
+      redirect(`${protocol}://${apex}/auth/clear-institution?next=${encodeURIComponent(target)}`);
     }
     const preferred = cookieStore.get(ACTIVE_INSTITUTION_COOKIE)?.value;
     let member = preferred

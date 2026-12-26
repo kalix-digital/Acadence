@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 
 /** Canonical production site. Tenant subdomains live under the root domain. */
 export const PRODUCTION_SITE_ORIGIN = "https://www.kds.name.ng";
@@ -101,6 +100,7 @@ export async function requestOrigin() {
   const configured = process.env.NEXT_PUBLIC_SITE_URL;
   if (configured) return configured.replace(/\/+$/, "");
 
+  const { headers } = await import("next/headers");
   const headerStore = await headers();
   return originFromHost(
     headerStore.get("host"),
@@ -114,6 +114,7 @@ export async function requestOrigin() {
  */
 export async function apexHomeUrl() {
   const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  const { headers } = await import("next/headers");
   const headerStore = await headers();
   const host = configured
     ? new URL(configured).host
@@ -130,6 +131,7 @@ export async function apexHomeUrl() {
  */
 export async function apexChooserUrl() {
   const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  const { headers } = await import("next/headers");
   const headerStore = await headers();
   const host = configured
     ? new URL(configured).host

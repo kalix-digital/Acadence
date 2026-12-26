@@ -1,7 +1,8 @@
+import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { User } from "@supabase/supabase-js";
-import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, supabaseEnv } from "@/config/env";
+import { cookieDomain } from "@/lib/site-url";
 
 /**
  * Refreshes the Supabase session cookie on every matched request and returns
@@ -14,6 +15,9 @@ export async function updateSession(request: NextRequest): Promise<{
   user: User | null;
   supabase: SupabaseClient | null;
 }> {
+  const host = request.headers.get("host") ?? "";
+  const domain = cookieDomain(host);
+
   let response = NextResponse.next({ request });
 
   if (!isSupabaseConfigured) {
@@ -25,6 +29,7 @@ export async function updateSession(request: NextRequest): Promise<{
       supabaseEnv.url!,
       supabaseEnv.anonKey!,
       {
+        ...(domain ? { cookieOptions: { domain } } : {}),
         cookies: {
           getAll() {
             return request.cookies.getAll();
@@ -35,7 +40,10 @@ export async function updateSession(request: NextRequest): Promise<{
             );
             response = NextResponse.next({ request });
             cookiesToSet.forEach(({ name, value, options }) =>
-              response.cookies.set(name, value, options),
+              response.cookies.set(name, value, {
+                ...options,
+                ...(domain ? { domain } : {}),
+              }),
             );
           },
         },
