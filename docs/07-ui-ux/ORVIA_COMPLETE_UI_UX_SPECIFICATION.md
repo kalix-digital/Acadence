@@ -1,6 +1,6 @@
 # Orvia — Complete UI/UX Specification
 
-> **Document ID:** UX-COMP-001 · **Version:** 1.4 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
+> **Document ID:** UX-COMP-001 · **Version:** 1.5 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
 > **Sources:** [`ORVIA_UI_UX_Blueprint.pdf`](ORVIA_UI_UX_Blueprint.pdf) · [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · [`SCREEN_INVENTORY.md`](SCREEN_INVENTORY.md) · [`PRD.md`](../03-requirements/PRD.md) · [`SRS.md`](../03-requirements/SRS.md) · [`SYSTEM_ARCHITECTURE.md`](../04-architecture/SYSTEM_ARCHITECTURE.md)
 > **Purpose:** One document a designer can use to design the complete Orvia website without inventing anything. Every route, layout, copy, component and state below is taken from the product requirements and the implemented application.
 
@@ -250,6 +250,16 @@ Institution overview · Academic sessions · Faculties/departments · Programmes
 ### 11.7 Platform navigation (implemented)
 
 Platform overview · Institutions · Sign-up requests. Super admin only: Provision institution, status controls.
+
+### 11.8 Subdomain routing (implemented)
+
+Orvia is multi-tenant. Each institution gets its own subdomain (`{slug}.domain`). The middleware (`src/proxy.ts`) enforces where pages may live.
+
+- **Available on subdomains (institution-specific):** `/`, `/sign-in`, `/sign-up` and `/sign-up/*` (rewritten to `/sign-up/{slug}` for unauthenticated visitors), `/sign-up/staff`, `/sign-up/student`, `/sign-up/lecturer`.
+- **Domain (apex) only:** `/register-institution`, `/forgot-password`, `/reset-password`, `/get-started`, `/sign-up/confirm-email`, `/onboarding`, `/no-access`. On a subdomain these redirect to the apex host.
+- **Authenticated users:** a platform (super admin) user on a subdomain is redirected to the apex `/platform`. A non-platform user on the wrong subdomain is redirected to their own subdomain. An authenticated user on the apex is redirected to their institution subdomain for protected routes.
+- **Sign-in / sign-up on the apex** remain available for platform users and first-time visitors; they are not domain-only.
+- **Super admin password reset** happens on the apex domain only.
 
 ---
 
@@ -977,3 +987,4 @@ This document is a product-design blueprint and visual wireframe guide. It is no
 | 1.2 | 2026-12-26 | Design | Added section 12.11 visual media, illustration and motion guidance |
 | 1.3 | 2026-12-26 | Design | Added section 12.12 visual references: embedded the three reference screenshots (homepage, sign-in, sign-up) |
 | 1.4 | 2026-12-26 | Design | Added /get-started choice route; removed unused institution identifier field from sign-in form |
+| 1.5 | 2026-12-26 | Design | Removed unused .orvia-hero-bg CSS class; added section 11.8 subdomain routing rules |
