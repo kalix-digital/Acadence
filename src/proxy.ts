@@ -125,6 +125,27 @@ export async function proxy(request: NextRequest) {
 
   // Subdomain handling.
   if (subdomain) {
+    // Pages that must live on the apex domain only (not on a tenant subdomain).
+    const DOMAIN_ONLY_PATHS = [
+      "/register-institution",
+      "/forgot-password",
+      "/reset-password",
+      "/get-started",
+      "/sign-up/confirm-email",
+      "/onboarding",
+      "/no-access",
+    ];
+    const isDomainOnly = DOMAIN_ONLY_PATHS.some(
+      (p) => pathname === p || pathname.startsWith(`${p}/`),
+    );
+    if (isDomainOnly) {
+      const targetHost = apexHost(host);
+      if (targetHost) {
+        const url = new URL(`${protocol}://${targetHost}${pathname}${search}`);
+        return NextResponse.redirect(url);
+      }
+    }
+
     // Platform users (super admin) do not belong to a tenant subdomain: send
     // them to the apex platform instead.
     if (user && userPlatform) {
