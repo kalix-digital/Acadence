@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -48,6 +48,26 @@ const navLinks = [
 
 export default function LandingPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function handlePointerDown(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMobileOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileOpen(false);
+    }
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileOpen]);
+
   return (
     <div className="min-h-svh bg-background text-foreground">
       <header className="sticky top-0 z-30 bg-sidebar text-sidebar-foreground shadow-sm">
@@ -75,7 +95,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <div className="relative md:hidden">
+            <div ref={menuRef} className="relative md:hidden">
               <button
                 type="button"
                 aria-label="Open menu"
