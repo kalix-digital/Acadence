@@ -189,7 +189,10 @@ identified by `matric_number` first.
   request (creates the tenant, settings and an active `institution_admin`
   membership); institution admin or platform staff for a roster claim (matches
   staff number, or matric then JAMB, links `user_id`, creates the membership).
-  An unmatched claim raises `P0002` with a readable message.
+  An unmatched student claim creates a record from the sign-up data only when
+  the claim carries a matriculation number; a JAMB-only claim with no roster
+  match raises `P0002` until the roster holds that student's matriculation
+  number. A duplicate link names the identifier the claimant used.
 - `reject_signup_request(request, note)` — same authorization, records the note.
 - `post_lecture_notice(entry, date, status, message)` — the lead lecturer,
   scoped admins or platform staff; the date must be the entry's weekday and
