@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   CalendarRange,
@@ -222,9 +223,18 @@ export default function LandingPage() {
           </div>
 
           {/* Sample dashboard card */}
-          <div className="relative">
+          <div className="relative overflow-hidden rounded-3xl">
+            <Image
+              src="/images/landing/campus-hero.png"
+              alt="Modern university campus building"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover opacity-30"
+              priority
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#EEF4FC]/80 via-transparent to-[#E8F0FE]/60" aria-hidden="true" />
             <div className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl bg-primary/20 blur-3xl" aria-hidden="true" />
-            <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-2xl shadow-primary/10 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-2xl motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6">
+            <div className="relative z-10 rounded-2xl border border-border/70 bg-card p-5 shadow-2xl shadow-primary/10 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-2xl motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6">
               <div className="flex items-center justify-between">
                 <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                   Your academic overview
