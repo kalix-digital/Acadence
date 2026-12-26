@@ -1,5 +1,82 @@
 import { headers } from "next/headers";
 
+/** Canonical production site. Tenant subdomains live under the root domain. */
+export const PRODUCTION_SITE_ORIGIN = "https://www.kds.name.ng";
+export const PRODUCTION_ROOT_DOMAIN = "kds.name.ng";
+
+function bareHost(host: string) {
+  return host.split(":")[0].toLowerCase();
+}
+
+function portSuffix(host: string) {
+  const index = host.indexOf(":");
+  return index === -1 ? "" : host.slice(index);
+}
+
+/** Preview and local hosts cannot serve tenant subdomains. */
+function isPreviewHost(hostname: string) {
+  return (
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    hostname.endsWith("freebuff.site") ||
+    hostname.endsWith("agent37.app") ||
+    /^\d+\.\d+\.\d+\.\d+$/.test(hostname)
+  );
+}
+
+function isProductionHost(hostname: string) {
+  return (
+    hostname === PRODUCTION_ROOT_DOMAIN ||
+    hostname === `www.${PRODUCTION_ROOT_DOMAIN}` ||
+    hostname.endsWith(`.${PRODUCTION_ROOT_DOMAIN}`)
+  );
+}
+
+/**
+ * Root host that tenant subdomains are built under, or null when the current
+ * host cannot serve tenant subdomains. Both www.kds.name.ng and kds.name.ng
+ * build tenant hosts on <slug>.kds.name.ng.
+ */
+export function tenantRootHost(host: string): string | null {
+  const hostname = bareHost(host);
+  if (!hostname || isPreviewHost(hostname)) return null;
+  if (isProductionHost(hostname)) return PRODUCTION_ROOT_DOMAIN;
+  if (/^[a-z0-9-]+\.vercel\.app$/.test(hostname)) return hostname;
+  const parts = hostname.split(".");
+  if (parts[0] === "www" && parts.length >= 3) return parts.slice(1).join(".");
+  if (parts.length >= 4) return parts.slice(1).join(".");
+  return hostname;
+}
+
+/** Hostname (with port, when present) for an institution subdomain. */
+export function tenantHost(slug: string, host: string): string | null {
+  const root = tenantRootHost(host);
+  if (!root) return null;
+  return `${slug}.${root}${portSuffix(host)}`;
+}
+
+/** Hostname (with port) of the tenant-free apex for the current host. */
+export function apexHost(host: string): string {
+  const hostname = bareHost(host);
+  if (isProductionHost(hostname)) {
+    return `www.${PRODUCTION_ROOT_DOMAIN}${portSuffix(host)}`;
+  }
+  const parts = hostname.split(".");
+  if (parts.length >= 4 && parts[0] !== "www") {
+    return `${parts.slice(1).join(".")}${portSuffix(host)}`;
+  }
+  return host;
+}
+
+/** Absolute origin for the current request, using production defaults. */
+export function originFromHost(host: string | null, protocol: string | null) {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  if (configured) return configured.replace(/\/+$/, "");
+  if (!host) return "http://localhost:3000";
+  if (isProductionHost(bareHost(host))) return PRODUCTION_SITE_ORIGIN;
+  return `${protocol ?? "http"}://${host}`;
+}
+
 /**
  * Absolute origin for links that leave the app (invitation emails). The site
  * URL wins when configured; otherwise the request host is used so previews and
@@ -10,10 +87,10 @@ export async function requestOrigin() {
   if (configured) return configured.replace(/\/+$/, "");
 
   const headerStore = await headers();
-  const host = headerStore.get("host");
-  const protocol = headerStore.get("x-forwarded-proto") ?? "http";
-
-  return host ? `${protocol}://${host}` : "http://localhost:3000";
+  return originFromHost(
+    headerStore.get("host"),
+    headerStore.get("x-forwarded-proto"),
+  );
 }
 
 /**
@@ -29,7 +106,5 @@ export async function apexChooserUrl() {
   const protocol = configured
     ? new URL(configured).protocol.replace(":", "")
     : (headerStore.get("x-forwarded-proto") ?? "http");
-  const parts = host.split(".");
-  const apexHost = parts.length >= 4 ? parts.slice(1).join(".") : host;
-  return `${protocol}://${apexHost}/sign-up`;
+  return `${protocol}://${apexHost(host)}/sign-up`;
 }

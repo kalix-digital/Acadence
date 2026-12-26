@@ -18,6 +18,7 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarNav } from "@/components/layout/app-sidebar";
 import { InstitutionSwitcher } from "@/components/layout/institution-switcher";
+import { clearActiveInstitutionAction } from "@/app/(auth)/actions";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -62,7 +63,10 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
   async function handleSignOut() {
     setSigningOut(true);
     try {
-      await createClient().auth.signOut();
+      await Promise.allSettled([
+        createClient().auth.signOut(),
+        clearActiveInstitutionAction(),
+      ]);
     } finally {
       router.replace("/sign-in");
       router.refresh();

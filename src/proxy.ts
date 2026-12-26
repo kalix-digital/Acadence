@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { isPlatformRole } from "@/lib/auth/capabilities";
 import { ACTIVE_INSTITUTION_COOKIE } from "@/lib/auth/membership";
+import { tenantHost } from "@/lib/site-url";
 import type { MembershipRole } from "@/types/database";
 
 const PROTECTED_PREFIXES = [
@@ -104,7 +105,6 @@ export async function proxy(request: NextRequest) {
   const { response, user, supabase } = await updateSession(request);
   const { pathname, search } = request.nextUrl;
   const host = request.headers.get("host") ?? "";
-  const hostname = host.split(":")[0];
   const protocol = request.headers.get("x-forwarded-proto") ?? "http";
   const subdomain = institutionSubdomain(host);
 
@@ -125,11 +125,13 @@ export async function proxy(request: NextRequest) {
   if (subdomain) {
     // Authenticated non-platform user on the wrong subdomain -> their own.
     if (user && !userPlatform && userSlug && userSlug !== subdomain) {
-      const apexHost = hostname.split(".").slice(1).join(".");
-      const url = new URL(
-        `${protocol}://${userSlug}.${apexHost}${pathname}${search}`,
-      );
-      return NextResponse.redirect(url);
+      const targetHost = tenantHost(userSlug, host);
+      if (targetHost) {
+        const url = new URL(
+          `${protocol}://${targetHost}${pathname}${search}`,
+        );
+        return NextResponse.redirect(url);
+      }
     }
 
     // Authenticated user on root/sign-up on their subdomain -> dashboard.
@@ -178,9 +180,11 @@ export async function proxy(request: NextRequest) {
       pathname.startsWith("/auth") ||
       pathname === "/register-institution";
     if (!isPublicAuth) {
-      const targetHost = `${userSlug}.${hostname}`;
-      const url = new URL(`${protocol}://${targetHost}${pathname}${search}`);
-      return NextResponse.redirect(url);
+      const targetHost = tenantHost(userSlug, host);
+      if (targetHost) {
+        const url = new URL(`${protocol}://${targetHost}${pathname}${search}`);
+        return NextResponse.redirect(url);
+      }
     }
   }
 
@@ -198,8 +202,11 @@ export async function proxy(request: NextRequest) {
     url.pathname = userPlatform ? "/platform" : (userSlug ? landingPath(userRole) : "/onboarding");
     // If user has institution and on apex, redirect to subdomain instead.
     if (!subdomain && !userPlatform && userSlug) {
-      const url2 = new URL(`${protocol}://${userSlug}.${hostname}${url.pathname}`);
-      return NextResponse.redirect(url2);
+      const targetHost = tenantHost(userSlug, host);
+      if (targetHost) {
+        const url2 = new URL(`${protocol}://${targetHost}${url.pathname}`);
+        return NextResponse.redirect(url2);
+      }
     }
     url.search = "";
     return NextResponse.redirect(url);

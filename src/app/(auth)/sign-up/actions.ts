@@ -1,10 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/config/env";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requestOrigin } from "@/lib/site-url";
 import type { SignupKind } from "@/types/database";
 
 export type SignUpState = {
@@ -24,12 +24,6 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 function text(formData: FormData, field: string) {
   return String(formData.get(field) ?? "").trim();
-}
-
-function originFromHeaders(host: string | null, protocol: string | null) {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
-  if (!host) return "http://localhost:3000";
-  return `${protocol ?? "http"}:${"//"}${host}`;
 }
 
 /**
@@ -132,11 +126,7 @@ export async function signUpAction(
     programmeUuid = programmeId;
   }
 
-  const headerStore = await headers();
-  const origin = originFromHeaders(
-    headerStore.get("host"),
-    headerStore.get("x-forwarded-proto"),
-  );
+  const origin = await requestOrigin();
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({

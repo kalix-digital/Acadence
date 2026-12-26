@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2, LogOut } from "lucide-react";
+import { clearActiveInstitutionAction } from "@/app/(auth)/actions";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,10 @@ export function SignOutButton({
   async function signOut() {
     setPending(true);
     try {
-      await createClient().auth.signOut();
+      await Promise.allSettled([
+        createClient().auth.signOut(),
+        clearActiveInstitutionAction(),
+      ]);
     } finally {
       router.replace("/sign-in");
       router.refresh();

@@ -14,10 +14,10 @@ export default async function InstitutionLayout({
 }) {
   const context = await requireMember();
 
-  // Platform staff have no tenant of their own. Auto-open the first available
-  // tenant so they land inside it with full control instead of on the platform page.
+  // Platform staff have no tenant of their own. Send them to the institution
+  // list to open one explicitly; never auto-open a tenant for them.
   if (context.isPlatform && !context.institution) {
-    redirect("/platform/open-first");
+    redirect("/platform/institutions");
   }
 
   const institutions = context.memberships

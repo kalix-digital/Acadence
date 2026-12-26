@@ -42,8 +42,14 @@ Without Supabase values the public landing page and the auth screens still rende
 1. Create a Supabase project and put its URL and anon key in `.env.local`.
 2. Apply the tenancy migrations: `supabase link --project-ref <ref>` then `supabase db push`.
 3. Create the first user in Supabase Auth, then insert an `institution_memberships` row (`role = 'institution_admin'`, `status = 'active'`) with the service-role key or the SQL editor.
-4. Set `NEXT_PUBLIC_SITE_URL` to the deployed origin so password-reset and verification emails link back correctly.
-5. In Supabase Auth → URL configuration, allow `http://localhost:3000/auth/callback` and the production equivalent.
+4. Set `NEXT_PUBLIC_SITE_URL` to the deployed origin (`https://www.kds.name.ng` in production; tenant subdomains use `https://<slug>.kds.name.ng`) so password-reset and verification emails link back correctly.
+5. In Supabase Auth → URL configuration, allow `http://localhost:3000/auth/callback`, `https://www.kds.name.ng/**` and `https://*.kds.name.ng/**`.
+
+### Production domain
+
+- Public site: `https://www.kds.name.ng`.
+- Institution subdomains: `https://<slug>.kds.name.ng` (for example `https://northgate-university.kds.name.ng`).
+- In Vercel, add both `www.kds.name.ng` and the wildcard domain `*.kds.name.ng`, and point both `www` and `*` DNS records at Vercel. Without the wildcard domain, institution subdomain links will fail.
 
 Database changes are covered by tenant-isolation tests that apply both migrations to a disposable PostgreSQL cluster:
 

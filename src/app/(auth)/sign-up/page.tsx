@@ -3,17 +3,16 @@ import Link from "next/link";
 import { ArrowRight, Building2, GraduationCap, UserRound } from "lucide-react";
 import { isSupabaseConfigured } from "@/config/env";
 import { activeInstitutionOptions } from "@/lib/institutions/signups";
-import { requestOrigin } from "@/lib/site-url";
+import { requestOrigin, tenantHost } from "@/lib/site-url";
 
 export const metadata: Metadata = { title: "Create an account" };
 
 function institutionHref(slug: string, origin: string): string {
   try {
     const url = new URL(origin);
-    const host = url.host;
-    const isApexVercel = /^[a-z0-9-]+\.vercel\.app$/i.test(host);
-    if (isApexVercel) {
-      return `${url.protocol}//${slug}.${host}`;
+    const host = tenantHost(slug, url.host);
+    if (host) {
+      return `${url.protocol}//${host}`;
     }
   } catch {
     // fall through to path-based link

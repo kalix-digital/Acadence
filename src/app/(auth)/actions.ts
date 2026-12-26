@@ -4,7 +4,10 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/config/env";
 import { createClient } from "@/lib/supabase/server";
+import { isPlatformRole } from "@/lib/auth/capabilities";
 import { ACTIVE_INSTITUTION_COOKIE } from "@/lib/auth/membership";
+import { requestOrigin, tenantHost } from "@/lib/site-url";
+import type { MembershipRole } from "@/types/database";
 
 export type AuthFormState = {
   status: "idle" | "error" | "success";
@@ -24,12 +27,6 @@ function safeNext(value: string | null | undefined) {
     return "/onboarding";
   }
   return value;
-}
-
-function originFromHeaders(host: string | null, protocol: string | null) {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
-  if (!host) return "http://localhost:3000";
-  return `${protocol ?? "http"}://${host}`;
 }
 
 export async function signInAction(
@@ -72,22 +69,26 @@ export async function signInAction(
       .eq("user_id", user.id)
       .eq("status", "active");
     const rows = (data ?? []) as unknown as {
-      role: string;
+      role: MembershipRole;
       institution_id: string | null;
       institutions: { slug: string; status: string } | null;
     }[];
     const platform = rows.some(
-      (row) =>
-        (row.role === "super_admin" || row.role === "platform_staff") &&
-        !row.institution_id,
+      (row) => isPlatformRole(row.role) && !row.institution_id,
     );
     const cookieStore = await cookies();
+    if (platform) {
+      // Platform staff always return to the platform after sign-in. Clear any
+      // tenant left open before sign-out and ignore tenant destinations so a
+      // re-login never drops them straight into a tenant.
+      cookieStore.delete(ACTIVE_INSTITUTION_COOKIE);
+      redirect(next.startsWith("/platform") ? next : "/platform");
+    }
     const preferred = cookieStore.get(ACTIVE_INSTITUTION_COOKIE)?.value;
     let member = preferred
       ? rows.find(
           (row) =>
-            row.role !== "super_admin" &&
-            row.role !== "platform_staff" &&
+            !isPlatformRole(row.role) &&
             row.institution_id === preferred &&
             row.institutions?.status === "active" &&
             row.institutions?.slug,
@@ -96,32 +97,37 @@ export async function signInAction(
     if (!member) {
       member = rows.find(
         (row) =>
-          row.role !== "super_admin" &&
-          row.role !== "platform_staff" &&
+          !isPlatformRole(row.role) &&
           row.institutions?.status === "active" &&
           row.institutions?.slug,
       );
     }
-    if (!platform && member?.institutions?.slug) {
+    if (member?.institutions?.slug) {
       const headerStore = await headers();
       const host = headerStore.get("host") ?? "localhost:3000";
       const protocol = headerStore.get("x-forwarded-proto") ?? "http";
-      const apexHost = host.split(":")[0];
-      const parts = apexHost.split(".");
-      const apex = parts.length >= 4 ? parts.slice(1).join(".") : apexHost;
+      const targetHost = tenantHost(member.institutions.slug, host);
       const targetPath =
         member.role === "lecturer"
           ? "/lecturer"
           : member.role === "student"
             ? "/student"
             : "/institution";
-      redirect(
-        `${protocol}://${member.institutions.slug}.${apex}${next === "/onboarding" ? targetPath : next}`,
-      );
+      if (targetHost) {
+        redirect(
+          `${protocol}://${targetHost}${next === "/onboarding" ? targetPath : next}`,
+        );
+      }
     }
   }
 
   redirect(next);
+}
+
+/** Clears the active-institution cookie when a user signs out. */
+export async function clearActiveInstitutionAction() {
+  const cookieStore = await cookies();
+    cookieStore.delete(ACTIVE_INSTITUTION_COOKIE);
 }
 
 export async function requestPasswordResetAction(
@@ -137,11 +143,7 @@ export async function requestPasswordResetAction(
     return { status: "error", message: "Enter the email address on your account." };
   }
 
-  const headerStore = await headers();
-  const origin = originFromHeaders(
-    headerStore.get("host"),
-    headerStore.get("x-forwarded-proto"),
-  );
+  const origin = await requestOrigin();
 
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, {
