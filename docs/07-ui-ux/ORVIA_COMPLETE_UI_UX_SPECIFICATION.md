@@ -1,6 +1,6 @@
 # Orvia — Complete UI/UX Specification
 
-> **Document ID:** UX-COMP-001 · **Version:** 1.2 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
+> **Document ID:** UX-COMP-001 · **Version:** 1.3 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
 > **Sources:** [`ORVIA_UI_UX_Blueprint.pdf`](ORVIA_UI_UX_Blueprint.pdf) · [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · [`SCREEN_INVENTORY.md`](SCREEN_INVENTORY.md) · [`PRD.md`](../03-requirements/PRD.md) · [`SRS.md`](../03-requirements/SRS.md) · [`SYSTEM_ARCHITECTURE.md`](../04-architecture/SYSTEM_ARCHITECTURE.md)
 > **Purpose:** One document a designer can use to design the complete Orvia website without inventing anything. Every route, layout, copy, component and state below is taken from the product requirements and the implemented application.
 
@@ -894,6 +894,34 @@ This section adds the imagery, backgrounds, illustrations and animations that ma
 - Illustrations are SVG and inherit currentColor where possible.
 - Empty-state illustrations are reused across areas; do not create duplicates.
 
+### 12.12 Visual references (reference screenshots)
+
+These three reference screenshots are the visual source of truth for the public and authentication screens. They are stored in `docs/reference/` and embedded here so a designer can build from them without leaving the document. Images supplement the copy above; they do not replace any requirement.
+
+#### Homepage reference
+
+![Homepage reference — Orvia landing page](../reference/file_0000000005c891f4937b02cd40ca1884.png)
+
+- Route: `/` (public landing). File: `src/app/(public)/page.tsx`.
+- Layout: sticky navy header, two-column hero (copy + sample dashboard card on a light blue abstract background), four capability cards, "How it works" with numbered steps and connecting lines, "Trust and governance" with a campus building illustration, dark navy footer.
+- See section 12.1 (`/`) for exact copy and components.
+
+#### Sign-in reference
+
+![Sign-in reference — Orvia sign in](../reference/file_000000003d3491f4a73536eeea1832c8.png)
+
+- Route: `/sign-in`. Files: `src/app/(auth)/sign-in/page.tsx`, `sign-in-form.tsx`.
+- Layout: light blue gradient background with abstract wave shapes and a campus building illustration at the bottom; centred white card with logo, "Sign in to Orvia", three input fields (institution identifier, email/student ID, password with "Forgot password?"), blue "Sign in" button, "Help" divider, "New to Orvia? Create an account", and an info box below the card.
+- See section 12.1 (`/sign-in`) for exact copy.
+
+#### Sign-up reference
+
+![Sign-up reference — Orvia create an account](../reference/file_0000000077e491f4a300c66009478f81.png)
+
+- Route: `/sign-up`. File: `src/app/(auth)/sign-up/page.tsx`.
+- Layout: light blue gradient background with a campus building illustration at the bottom and a dark navy footer; top-left logo, top-right "Back to Sign In" pill; centred headings; white card "Select Your Institution" with institution items (logo, name, location, motto, "Continue" button), an "OR" divider, and an info banner; "Already have an account? Sign in." below.
+- See section 12.1 (`/sign-up`) for exact copy.
+
 ## 13. Build order and design handoff
 
 ### 13.1 Recommended build order (from blueprint)
@@ -937,3 +965,4 @@ This document is a product-design blueprint and visual wireframe guide. It is no
 | 1.0 | 2026-12-26 | Design | Initial complete UI/UX specification compiled from Orvia blueprint, design system, screen inventory, PRD, SRS and implemented routes |
 | 1.1 | 2026-12-26 | Design | Filled field-level detail for all implemented routes; added scope/status note and planned-routes appendix |
 | 1.2 | 2026-12-26 | Design | Added section 12.11 visual media, illustration and motion guidance |
+| 1.3 | 2026-12-26 | Design | Added section 12.12 visual references: embedded the three reference screenshots (homepage, sign-in, sign-up) |

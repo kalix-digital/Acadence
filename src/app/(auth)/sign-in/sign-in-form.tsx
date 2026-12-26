@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Building2, Mail, Lock } from "lucide-react";
 import { signInAction, type AuthFormState } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,13 +21,25 @@ export function SignInForm({
   const [state, formAction, pending] = useActionState(signInAction, initialState);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} className="space-y-3">
       <input type="hidden" name="next" value={next} />
 
-      <div className="space-y-1.5">
-        <label htmlFor="email" className="text-sm font-medium">
-          Email address
-        </label>
+      {/* Institution identifier */}
+      <div className="relative">
+        <Building2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          id="institution"
+          name="institution"
+          type="text"
+          autoComplete="organization"
+          placeholder="Institution identifier"
+          className="h-11 rounded-xl pl-10"
+        />
+      </div>
+
+      {/* Email / student ID */}
+      <div className="relative">
+        <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           id="email"
           name="email"
@@ -35,31 +47,29 @@ export function SignInForm({
           autoComplete="email"
           required
           defaultValue={defaultEmail || undefined}
-          placeholder="you@institution.edu.ng"
-          className="h-10 rounded-xl"
+          placeholder="Email / student ID"
+          className="h-11 rounded-xl pl-10"
         />
       </div>
 
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <label htmlFor="password" className="text-sm font-medium">
-            Password
-          </label>
-          <Link
-            href="/forgot-password"
-            className="text-xs text-muted-foreground transition-colors hover:text-primary"
-          >
-            Forgot password?
-          </Link>
-        </div>
+      {/* Password */}
+      <div className="relative">
+        <Lock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           id="password"
           name="password"
           type="password"
           autoComplete="current-password"
           required
-          className="h-10 rounded-xl"
+          placeholder="Password"
+          className="h-11 rounded-xl pl-10 pr-28"
         />
+        <Link
+          href="/forgot-password"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary hover:underline"
+        >
+          Forgot password?
+        </Link>
       </div>
 
       {state.status === "error" && (
@@ -74,7 +84,7 @@ export function SignInForm({
       <Button
         type="submit"
         disabled={pending || !configured}
-        className="h-10 w-full rounded-xl"
+        className="h-11 w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
       >
         {pending && <Loader2 className="animate-spin" />}
         Sign in
