@@ -14,8 +14,9 @@ export default async function InstitutionSignUpPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const chooserUrl = await apexChooserUrl();
   const institution = await activeInstitutionBySlug(slug);
-  if (!institution) redirect(await apexChooserUrl());
+  if (!institution) redirect(chooserUrl);
 
   return (
     <div>
@@ -75,7 +76,7 @@ export default async function InstitutionSignUpPage({
           Sign in
         </Link>
         .{" "}
-        <Link href="/sign-up" className="underline-offset-4 hover:text-foreground hover:underline">
+        <Link href={chooserUrl} className="underline-offset-4 hover:text-foreground hover:underline">
           Choose another institution
         </Link>
         .

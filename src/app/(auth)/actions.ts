@@ -81,8 +81,8 @@ export async function signInAction(
       // Platform staff always return to the platform after sign-in. Clear any
       // tenant left open before sign-out and ignore tenant destinations so a
       // re-login never drops them straight into a tenant.
-      cookieStore.delete(ACTIVE_INSTITUTION_COOKIE);
-      redirect(next.startsWith("/platform") ? next : "/platform");
+      const target = next.startsWith("/platform") ? next : "/platform";
+      redirect(`/auth/clear-institution?next=${encodeURIComponent(target)}`);
     }
     const preferred = cookieStore.get(ACTIVE_INSTITUTION_COOKIE)?.value;
     let member = preferred
@@ -127,7 +127,7 @@ export async function signInAction(
 /** Clears the active-institution cookie when a user signs out. */
 export async function clearActiveInstitutionAction() {
   const cookieStore = await cookies();
-    cookieStore.delete(ACTIVE_INSTITUTION_COOKIE);
+  cookieStore.delete(ACTIVE_INSTITUTION_COOKIE);
 }
 
 export async function requestPasswordResetAction(

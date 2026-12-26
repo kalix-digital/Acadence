@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Bell,
   ChevronRight,
@@ -53,7 +52,6 @@ function initials(name: string) {
 }
 
 export function Topbar({ identity }: { identity: ShellIdentity }) {
-  const router = useRouter();
   const variant = identity.variant ?? "institution";
   const homeHref = identity.homeHref ?? (variant === "platform" ? "/platform" : "/institution");
   const institutions = identity.institutions ?? [];
@@ -68,8 +66,7 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
         clearActiveInstitutionAction(),
       ]);
     } finally {
-      router.replace("/sign-in");
-      router.refresh();
+      window.location.assign("/auth/clear-institution?next=/sign-in");
     }
   }
 

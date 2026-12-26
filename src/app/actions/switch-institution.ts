@@ -1,11 +1,13 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   ACTIVE_INSTITUTION_COOKIE,
   getAuthContext,
 } from "@/lib/auth/membership";
+import { createClient } from "@/lib/supabase/server";
+import { cookieDomain, tenantHost } from "@/lib/site-url";
 
 /**
  * Sets the active tenant for a multi-institution user. The requested id is
@@ -23,13 +25,28 @@ export async function switchInstitutionAction(formData: FormData) {
   );
   if (!allowed) redirect("/no-access?reason=forbidden");
 
+  const headerStore = await headers();
+  const host = headerStore.get("host") ?? "localhost:3000";
+  const protocol = headerStore.get("x-forwarded-proto") ?? "http";
+  const domain = cookieDomain(host);
   const cookieStore = await cookies();
   cookieStore.set(ACTIVE_INSTITUTION_COOKIE, institutionId, {
     path: "/",
+    ...(domain ? { domain } : {}),
     httpOnly: true,
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 30,
   });
 
-  redirect("/institution");
+  const supabase = await createClient();
+  const { data: institution } = await supabase
+    .from("institutions")
+    .select("slug")
+    .eq("id", institutionId)
+    .maybeSingle();
+
+  const targetHost = institution?.slug
+    ? tenantHost(institution.slug, host)
+    : null;
+  redirect(targetHost ? `${protocol}://${targetHost}/institution` : "/institution");
 }

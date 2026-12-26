@@ -1,8 +1,9 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ACTIVE_INSTITUTION_COOKIE } from "@/lib/auth/membership";
+import { cookieDomain } from "@/lib/site-url";
 import { requirePlatformAdmin } from "@/lib/auth/require";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,9 +28,13 @@ export async function openTenantAction(formData: FormData) {
 
   if (!data) redirect("/platform/institutions?error=That%20institution%20no%20longer%20exists.");
 
+  const headerStore = await headers();
+  const domain = cookieDomain(headerStore.get("host") ?? "");
   const cookieStore = await cookies();
+  cookieStore.delete(ACTIVE_INSTITUTION_COOKIE);
   cookieStore.set(ACTIVE_INSTITUTION_COOKIE, institutionId, {
     path: "/",
+    ...(domain ? { domain } : {}),
     httpOnly: true,
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 30,

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2, LogOut } from "lucide-react";
 import { clearActiveInstitutionAction } from "@/app/(auth)/actions";
@@ -15,7 +14,6 @@ export function SignOutButton({
   className?: string;
   variant?: "outline" | "ghost" | "default";
 }) {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
 
   async function signOut() {
@@ -26,8 +24,7 @@ export function SignOutButton({
         clearActiveInstitutionAction(),
       ]);
     } finally {
-      router.replace("/sign-in");
-      router.refresh();
+      window.location.assign("/auth/clear-institution?next=/sign-in");
     }
   }
 

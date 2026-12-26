@@ -48,6 +48,21 @@ export function tenantRootHost(host: string): string | null {
   return hostname;
 }
 
+/**
+ * Domain attribute for cookies shared across tenant subdomains, or undefined
+ * when the host cannot share cookies (preview, local, IPs, vercel.app).
+ */
+export function cookieDomain(host: string): string | undefined {
+  const hostname = bareHost(host);
+  if (!hostname || isPreviewHost(hostname)) return undefined;
+  if (hostname === "vercel.app" || hostname.endsWith(".vercel.app")) {
+    return undefined;
+  }
+  const root = tenantRootHost(host);
+  if (!root) return undefined;
+  return `.${root}`;
+}
+
 /** Hostname (with port, when present) for an institution subdomain. */
 export function tenantHost(slug: string, host: string): string | null {
   const root = tenantRootHost(host);
@@ -91,6 +106,22 @@ export async function requestOrigin() {
     headerStore.get("host"),
     headerStore.get("x-forwarded-proto"),
   );
+}
+
+/**
+ * Absolute URL of the public home page on the apex domain. Used to leave an
+ * institution subdomain, where "/" is rewritten to that institution's sign-up.
+ */
+export async function apexHomeUrl() {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  const headerStore = await headers();
+  const host = configured
+    ? new URL(configured).host
+    : (headerStore.get("host") ?? "localhost:3000");
+  const protocol = configured
+    ? new URL(configured).protocol.replace(":", "")
+    : (headerStore.get("x-forwarded-proto") ?? "http");
+  return `${protocol}://${apexHost(host)}/`;
 }
 
 /**

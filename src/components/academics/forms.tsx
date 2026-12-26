@@ -109,7 +109,7 @@ function blocker(entity: AcademicEntity, lookups: AcademicLookups) {
       lookups.faculties.length === 0) {
     return "Create a faculty first.";
   }
-  if ((entity === "department" || entity === "programme" || entity === "course") &&
+  if ((entity === "programme" || entity === "course") &&
       lookups.departments.length === 0) {
     return "Create a department first.";
   }
