@@ -35,7 +35,7 @@ export type AuthContext = {
   institution: { id: string; name: string } | null;
   /** Tenant setup is platform-owned unless the institution opted in. */
   selfServiceSetup: boolean;
-  /** True when the caller acts as Acadence platform staff. */
+  /** True when the caller acts as Orvia platform staff. */
   isPlatform: boolean;
 };
 
@@ -52,7 +52,7 @@ type MembershipQueryRow = {
 function displayName(user: User) {
   const metaName = user.user_metadata?.full_name;
   if (typeof metaName === "string" && metaName.trim()) return metaName.trim();
-  return user.email?.split("@")[0] ?? "Acadence user";
+  return user.email?.split("@")[0] ?? "Orvia user";
 }
 
 /**

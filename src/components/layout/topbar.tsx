@@ -88,7 +88,7 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
           </Button>
         </SheetTrigger>
         <SheetContent side="left" className="w-72 bg-sidebar p-0">
-          <SheetTitle className="sr-only">Acadence navigation</SheetTitle>
+          <SheetTitle className="sr-only">Orvia navigation</SheetTitle>
           <SidebarNav
             capabilities={identity.capabilities}
             roleLabel={identity.roleLabel}
@@ -104,7 +104,7 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
           href={homeHref}
           className="max-w-[16rem] truncate text-muted-foreground transition-colors hover:text-foreground"
         >
-          {variant === "platform" ? "Acadence platform" : identity.institutionName}
+          {variant === "platform" ? "Orvia platform" : identity.institutionName}
         </Link>
         <ChevronRight className="size-3.5 text-muted-foreground/50" />
         <span className="font-medium">
@@ -124,7 +124,7 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
         <Input
           type="search"
           placeholder="Search courses, lecturers, rooms…"
-          aria-label="Search Acadence"
+          aria-label="Search Orvia"
           className="h-9 rounded-xl border-border/80 bg-card/70 pl-9 pr-14"
         />
         <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[0.65rem] text-muted-foreground sm:block">

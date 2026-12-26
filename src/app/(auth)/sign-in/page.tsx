@@ -23,7 +23,7 @@ export default async function SignInPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Sign in to Acadence</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Sign in to Orvia</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
         Use your personal email address. Staff and students may sign up with their roster
         identifier; institutions are activated after platform approval.
@@ -47,7 +47,7 @@ export default async function SignInPage({
       </div>
 
       <p className="mt-6 text-sm">
-        New to Acadence?{" "}
+        New to Orvia?{" "}
         <Link
           href="/sign-up"
           className="font-medium text-primary underline-offset-4 hover:underline"

@@ -2,7 +2,7 @@ import { buildFeed, resolveFeedToken } from "@/lib/calendar/feed";
 
 export const dynamic = "force-dynamic";
 
-const NOT_FOUND = "This calendar feed is not active. Create a new link in Acadence.\n";
+const NOT_FOUND = "This calendar feed is not active. Create a new link in Orvia.\n";
 
 /**
  * Public ICS feed. The token in the path is the only credential, because

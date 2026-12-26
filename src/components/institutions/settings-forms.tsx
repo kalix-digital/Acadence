@@ -99,7 +99,7 @@ export function InstitutionProfileForm({
             className="h-9 font-mono text-sm"
           />
           <p className="text-xs text-muted-foreground">
-            Platform-controlled; request a change from Acadence support.
+            Platform-controlled; request a change from Orvia support.
           </p>
         </div>
 

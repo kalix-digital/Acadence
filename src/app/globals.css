@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-heading: var(--font-space-grotesk);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,77 +49,78 @@
 }
 
 :root {
-  --radius: 0.85rem;
+  --radius: 0.75rem;
 
-  --background: #f3f6fc;
-  --foreground: #0b1220;
-  --card: #ffffff;
-  --card-foreground: #0b1220;
-  --popover: #ffffff;
-  --popover-foreground: #0b1220;
-  --primary: #2563eb;
-  --primary-foreground: #f8fafc;
-  --secondary: #e7eefb;
-  --secondary-foreground: #12233d;
-  --muted: #eef2fa;
-  --muted-foreground: #5a6b86;
-  --accent: #e6effe;
-  --accent-foreground: #12233d;
-  --destructive: #dc2626;
-  --border: #dbe4f3;
-  --input: #dbe4f3;
-  --ring: #2563eb;
+  /* Orvia brand tokens */
+  --background: #F5F7FC;
+  --foreground: #17233B;
+  --card: #FFFFFF;
+  --card-foreground: #17233B;
+  --popover: #FFFFFF;
+  --popover-foreground: #17233B;
+  --primary: #356DFF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EAF1FD;
+  --secondary-foreground: #17233B;
+  --muted: #EEF2F8;
+  --muted-foreground: #69758B;
+  --accent: #E6EFFE;
+  --accent-foreground: #17233B;
+  --destructive: #DC2626;
+  --border: #E5EAF2;
+  --input: #E5EAF2;
+  --ring: #356DFF;
 
-  --chart-1: #2563eb;
-  --chart-2: #06b6d4;
-  --chart-3: #8b5cf6;
-  --chart-4: #10b981;
-  --chart-5: #f59e0b;
+  --chart-1: #356DFF;
+  --chart-2: #16B8A6;
+  --chart-3: #8B5CF6;
+  --chart-4: #10B981;
+  --chart-5: #F59E0B;
 
-  --sidebar: #ffffff;
-  --sidebar-foreground: #3d4d66;
-  --sidebar-primary: #2563eb;
-  --sidebar-primary-foreground: #f8fafc;
-  --sidebar-accent: #eaf1fd;
-  --sidebar-accent-foreground: #12233d;
-  --sidebar-border: #e3eaf6;
-  --sidebar-ring: #2563eb;
+  --sidebar: #101B35;
+  --sidebar-foreground: #E8ECF5;
+  --sidebar-primary: #356DFF;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #18243D;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #1E2A4A;
+  --sidebar-ring: #356DFF;
 }
 
 .dark {
-  --background: #060c19;
-  --foreground: #e8eefc;
-  --card: #0d1729;
-  --card-foreground: #e8eefc;
-  --popover: #0f1b30;
-  --popover-foreground: #e8eefc;
-  --primary: #3b82f6;
-  --primary-foreground: #f8fafc;
-  --secondary: #152239;
-  --secondary-foreground: #dbe6f9;
-  --muted: #132032;
-  --muted-foreground: #8ba0c0;
-  --accent: #17263f;
-  --accent-foreground: #e8eefc;
-  --destructive: #ef4444;
-  --border: #1a2740;
-  --input: #1c2a45;
-  --ring: #3b82f6;
+  --background: #0B1220;
+  --foreground: #E8ECF5;
+  --card: #101B35;
+  --card-foreground: #E8ECF5;
+  --popover: #101B35;
+  --popover-foreground: #E8ECF5;
+  --primary: #5B8CFF;
+  --primary-foreground: #0B1220;
+  --secondary: #18243D;
+  --secondary-foreground: #E8ECF5;
+  --muted: #141F33;
+  --muted-foreground: #9AA8C2;
+  --accent: #1A2740;
+  --accent-foreground: #E8ECF5;
+  --destructive: #EF4444;
+  --border: #1E2A4A;
+  --input: #1E2A4A;
+  --ring: #5B8CFF;
 
-  --chart-1: #3b82f6;
-  --chart-2: #22d3ee;
-  --chart-3: #a78bfa;
-  --chart-4: #34d399;
-  --chart-5: #fbbf24;
+  --chart-1: #5B8CFF;
+  --chart-2: #2DD4BF;
+  --chart-3: #A78BFA;
+  --chart-4: #34D399;
+  --chart-5: #FBBF24;
 
-  --sidebar: #091323;
-  --sidebar-foreground: #b7c6de;
-  --sidebar-primary: #3b82f6;
-  --sidebar-primary-foreground: #f8fafc;
-  --sidebar-accent: #14223a;
-  --sidebar-accent-foreground: #e8eefc;
-  --sidebar-border: #16233a;
-  --sidebar-ring: #3b82f6;
+  --sidebar: #060C19;
+  --sidebar-foreground: #B7C2D6;
+  --sidebar-primary: #5B8CFF;
+  --sidebar-primary-foreground: #060C19;
+  --sidebar-accent: #101B35;
+  --sidebar-accent-foreground: #E8ECF5;
+  --sidebar-border: #141F33;
+  --sidebar-ring: #5B8CFF;
 }
 
 @layer base {
@@ -133,14 +134,16 @@
   html {
     @apply font-sans;
   }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
 }
 
 @layer components {
-  /* Subtle academic-workspace texture behind the dashboard content. */
   .dashboard-surface {
     background-image:
-      radial-gradient(60rem 30rem at 15% -10%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 60%),
-      radial-gradient(50rem 26rem at 100% 0%, color-mix(in oklab, var(--chart-2) 12%, transparent), transparent 55%);
+      radial-gradient(60rem 30rem at 15% -10%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 60%),
+      radial-gradient(50rem 26rem at 100% 0%, color-mix(in oklab, var(--chart-2) 10%, transparent), transparent 55%);
   }
 
   .glass-panel {
@@ -149,7 +152,6 @@
   }
 }
 
-/* Recharts: keep tooltips on the Acadence surface instead of the browser default. */
 .recharts-default-tooltip {
   border-radius: 0.75rem !important;
   border: 1px solid var(--border) !important;

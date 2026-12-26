@@ -68,7 +68,7 @@ export default async function OnboardingPage() {
     <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col justify-center gap-6 px-6 py-16">
       <div>
         <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-          Acadence · account application
+          Orvia · account application
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">
           Hello, {context.user.name}

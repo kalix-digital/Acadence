@@ -19,7 +19,7 @@ const COPY: Record<SignUpKind, { heading: string; blurb: string; submit: string 
   institution: {
     heading: "Register your institution",
     blurb:
-      "Tell us who you are. A platform super admin approves the institution before it goes live, then the Acadence team sets up your structure.",
+      "Tell us who you are. A platform super admin approves the institution before it goes live, then the Orvia team sets up your structure.",
     submit: "Apply for an institution account",
   },
   staff: {

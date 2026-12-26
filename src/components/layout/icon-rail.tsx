@@ -33,7 +33,7 @@ export function IconRail({ identity }: { identity: ShellIdentity }) {
     <aside className="hidden w-16 shrink-0 flex-col items-center gap-2 border-r border-sidebar-border bg-sidebar/80 py-5 lg:flex">
       <Link
         href={homeHref}
-        aria-label="Acadence home"
+        aria-label="Orvia home"
         className="mb-4 grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/30"
       >
         <GraduationCap className="size-5" />

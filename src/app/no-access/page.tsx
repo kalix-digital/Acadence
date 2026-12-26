@@ -79,7 +79,7 @@ export default async function NoAccessPage({
           <span className="font-medium text-foreground">{context.user.email}</span>,
           but this account has no active membership yet. Lecturers and students can
           apply from the sign-up page; an institution may apply and is activated by
-          the Acadence platform team. Either way, nothing is visible until access is
+          the Orvia platform team. Either way, nothing is visible until access is
           approved.
         </p>
 
