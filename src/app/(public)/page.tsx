@@ -145,7 +145,7 @@ export default function LandingPage() {
                     Sign in
                   </Link>
                   <Link
-                    href="/sign-up"
+                    href="/get-started"
                     onClick={() => setMobileOpen(false)}
                     className="block rounded-lg px-3 py-2 text-sm font-medium text-primary hover:bg-sidebar-accent"
                   >
@@ -163,7 +163,7 @@ export default function LandingPage() {
               <Link href="/sign-in">Sign in</Link>
             </Button>
             <Button asChild className="h-11 rounded-xl sm:h-9">
-              <Link href="/sign-up">Get started</Link>
+              <Link href="/get-started">Get started</Link>
             </Button>
           </div>
         </div>
@@ -401,7 +401,7 @@ export default function LandingPage() {
                 Sign in
               </Link>
               <Button asChild size="sm" className="h-8 rounded-lg">
-                <Link href="/sign-up">Get started</Link>
+                <Link href="/get-started">Get started</Link>
               </Button>
             </nav>
           </div>
