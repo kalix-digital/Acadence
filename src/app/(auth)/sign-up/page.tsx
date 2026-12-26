@@ -26,7 +26,7 @@ export default async function SignUpChooserPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight">Create an Acadence account</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Create an Orvia account</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
         First choose your institution. Then sign up as staff or as a student on that
         institution&apos;s page. Institutions register separately.

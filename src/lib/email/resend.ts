@@ -27,7 +27,7 @@ export async function sendInvitationEmail(
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return { sent: false };
 
-  const from = process.env.EMAIL_FROM ?? "Acadence <invitations@acadence.app>";
+  const from = process.env.EMAIL_FROM ?? "Orvia <invitations@orvia.app>";
   const institution = escapeHtml(input.institutionName);
   const acceptUrl = escapeHtml(input.acceptUrl);
   const joinAs = escapeHtml(input.joinAs);
@@ -42,19 +42,19 @@ export async function sendInvitationEmail(
       body: JSON.stringify({
         from,
         to: [input.to],
-        subject: `Your ${input.institutionName} invitation to Acadence`,
+        subject: `Your ${input.institutionName} invitation to Orvia`,
         text: [
-          `${input.inviterName} invited you to ${input.institutionName} on Acadence as ${input.roleLabel}.`,
+          `${input.inviterName} invited you to ${input.institutionName} on Orvia as ${input.roleLabel}.`,
           "",
           `Open this link to accept or reject the invitation: ${input.acceptUrl}`,
           "",
-          `If you do not have an Acadence account yet, the link asks you to sign up as ${input.joinAs} and confirm your email first. Your role is assigned automatically after you confirm.`,
+          `If you do not have an Orvia account yet, the link asks you to sign up as ${input.joinAs} and confirm your email first. Your role is assigned automatically after you confirm.`,
           "",
           "The link is single-use and expires soon. If you were not expecting it, ignore this email.",
         ].join("\n"),
         html: `
           <div style="font-family:ui-sans-serif,system-ui,sans-serif;line-height:1.6;color:#0f172a">
-            <h1 style="font-size:20px;margin:0 0 12px">Join ${institution} on Acadence</h1>
+            <h1 style="font-size:20px;margin:0 0 12px">Join ${institution} on Orvia</h1>
             <p style="margin:0 0 8px">
               ${escapeHtml(input.inviterName)} invited you as
               <strong>${escapeHtml(input.roleLabel)}</strong>.
@@ -65,7 +65,7 @@ export async function sendInvitationEmail(
               </a>
             </p>
             <p style="margin:0 0 8px;font-size:13px">
-              If you do not have an Acadence account yet, the link asks you to sign up as
+              If you do not have an Orvia account yet, the link asks you to sign up as
               <strong>${joinAs}</strong> and confirm your email first. Your role is assigned
               automatically after you confirm.
             </p>
@@ -110,13 +110,13 @@ export async function sendSignupDecisionEmail(
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return { sent: false };
 
-  const from = process.env.EMAIL_FROM ?? "Acadence <notifications@acadence.app>";
+  const from = process.env.EMAIL_FROM ?? "Orvia <notifications@orvia.app>";
   const name = input.applicantName?.trim() || "there";
   const institution = input.institutionName?.trim();
   const subject =
     input.decision === "approved"
-      ? `Your Acadence sign-up request was approved${institution ? ` - ${institution}` : ""}`
-      : `Your Acadence sign-up request was not approved${institution ? ` - ${institution}` : ""}`;
+      ? `Your Orvia sign-up request was approved${institution ? ` - ${institution}` : ""}`
+      : `Your Orvia sign-up request was not approved${institution ? ` - ${institution}` : ""}`;
 
   const approvedBody = [
     `Hi ${name},`,
@@ -124,7 +124,7 @@ export async function sendSignupDecisionEmail(
     `Good news: your sign-up request${institution ? ` for ${institution}` : ""} has been approved.`,
     input.kind ? `Role: ${input.kind}.` : "",
     "",
-    input.signInUrl ? `Sign in here: ${input.signInUrl}` : "You can now sign in to Acadence with your account.",
+    input.signInUrl ? `Sign in here: ${input.signInUrl}` : "You can now sign in to Orvia with your account.",
     "",
     "If you have questions, reply to this email.",
   ]

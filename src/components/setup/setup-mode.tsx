@@ -35,7 +35,7 @@ export function SetupLockedNotice() {
     <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
       <Lock className="mt-0.5 size-3.5 shrink-0" />
       <p>
-        Your institution did not opt into self-service setup. Acadence platform
+        Your institution did not opt into self-service setup. Orvia platform
         staff maintain the academic structure and facilities. Ask platform staff
         to make a change.
       </p>

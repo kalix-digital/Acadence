@@ -47,7 +47,7 @@ export default async function PlatformOverviewPage() {
             Platform administration
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-            Acadence platform
+            Orvia platform
           </h1>
         </div>
         <div className="flex gap-2">

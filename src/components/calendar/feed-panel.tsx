@@ -49,7 +49,7 @@ export function FeedPanel({
         {url ? (
           <div className="space-y-2">
             <p className="text-xs font-medium text-chart-5">
-              Copy this link now. Acadence stores only a hash and cannot show it again.
+              Copy this link now. Orvia stores only a hash and cannot show it again.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <code className="min-w-0 flex-1 break-all rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs">

@@ -61,7 +61,7 @@ export default async function InstitutionSettingsPage() {
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
           Provisioned {formatDate(institution.created_at)}. Status and slug are
-          managed by Acadence platform administrators.
+          managed by Orvia platform administrators.
         </p>
       </div>
 

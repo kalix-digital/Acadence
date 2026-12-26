@@ -110,7 +110,7 @@ export function SidebarNav({
         </span>
         <div className="leading-tight">
           <p className="text-sm font-semibold tracking-tight text-sidebar-foreground">
-            Acadence
+            Orvia
           </p>
           <p className="text-[0.7rem] text-sidebar-foreground/50">
             Academic operations
