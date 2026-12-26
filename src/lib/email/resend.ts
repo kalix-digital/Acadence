@@ -60,7 +60,7 @@ export async function sendInvitationEmail(
               <strong>${escapeHtml(input.roleLabel)}</strong>.
             </p>
             <p style="margin:0 0 20px">
-              <a href="${acceptUrl}" style="background:#2563eb;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;display:inline-block">
+              <a href="${acceptUrl}" style="background:#356DFF;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;display:inline-block">
                 Accept or reject invitation
               </a>
             </p>

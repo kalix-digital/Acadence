@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -44,6 +47,7 @@ const navLinks = [
 ];
 
 export default function LandingPage() {
+  const [mobileOpen, setMobileOpen] = useState(false);
   return (
     <div className="min-h-svh bg-background text-foreground">
       <header className="sticky top-0 z-30 bg-sidebar text-sidebar-foreground shadow-sm">
@@ -71,38 +75,46 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <details className="relative md:hidden">
-              <summary
+            <div className="relative md:hidden">
+              <button
+                type="button"
                 aria-label="Open menu"
-                className="list-none cursor-pointer rounded-lg p-3 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground [&::-webkit-details-marker]:hidden"
+                aria-expanded={mobileOpen}
+                onClick={() => setMobileOpen((v) => !v)}
+                className="rounded-lg p-3 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
               >
                 <Menu className="size-5" />
-              </summary>
-              <div className="absolute right-0 top-12 z-40 w-44 rounded-xl border border-sidebar-border bg-sidebar p-2 shadow-lg">
-                {navLinks.map((link) => (
+              </button>
+              {mobileOpen && (
+                <div className="absolute right-0 top-12 z-40 w-44 rounded-xl border border-sidebar-border bg-sidebar p-2 shadow-lg">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                  <div className="my-1 border-t border-sidebar-border" />
                   <Link
-                    key={link.label}
-                    href={link.href}
+                    href="/sign-in"
+                    onClick={() => setMobileOpen(false)}
                     className="block rounded-lg px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                   >
-                    {link.label}
+                    Sign in
                   </Link>
-                ))}
-                <div className="my-1 border-t border-sidebar-border" />
-                <Link
-                  href="/sign-in"
-                  className="block rounded-lg px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/sign-up"
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-primary hover:bg-sidebar-accent"
-                >
-                  Get started
-                </Link>
-              </div>
-            </details>
+                  <Link
+                    href="/sign-up"
+                    onClick={() => setMobileOpen(false)}
+                    className="block rounded-lg px-3 py-2 text-sm font-medium text-primary hover:bg-sidebar-accent"
+                  >
+                    Get started
+                  </Link>
+                </div>
+              )}
+            </div>
 
             <Button
               asChild
@@ -228,15 +240,15 @@ export default function LandingPage() {
             <h2 className="text-xl font-semibold">How it works</h2>
             <ol className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li className="flex gap-3">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#16B8A6]" />
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-chart-2" />
                 <span>Institution setup: profile, faculties, sessions, programmes and courses.</span>
               </li>
               <li className="flex gap-3">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#16B8A6]" />
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-chart-2" />
                 <span>User onboarding: invite or approved self-registration, then role confirmation.</span>
               </li>
               <li className="flex gap-3">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#16B8A6]" />
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-chart-2" />
                 <span>Daily academic workspace: timetable, courses, AI learning, attendance and messages.</span>
               </li>
             </ol>
@@ -268,11 +280,11 @@ export default function LandingPage() {
               aria-label="Footer"
               className="flex flex-wrap gap-4"
             >
-              <Link href="#" className="hover:text-foreground">About</Link>
-              <Link href="#" className="hover:text-foreground">Contact</Link>
-              <Link href="#" className="hover:text-foreground">Help</Link>
-              <Link href="#" className="hover:text-foreground">Privacy</Link>
-              <Link href="#" className="hover:text-foreground">Terms</Link>
+              <span>About</span>
+              <span>Contact</span>
+              <span>Help</span>
+              <span>Privacy</span>
+              <span>Terms</span>
               <Link href="/sign-in" className="hover:text-foreground">Sign in</Link>
               <Link href="/sign-up" className="hover:text-foreground">Get started</Link>
             </nav>
