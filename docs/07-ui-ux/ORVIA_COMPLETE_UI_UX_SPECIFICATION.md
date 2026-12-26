@@ -1,6 +1,6 @@
 # Orvia — Complete UI/UX Specification
 
-> **Document ID:** UX-COMP-001 · **Version:** 1.3 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
+> **Document ID:** UX-COMP-001 · **Version:** 1.4 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
 > **Sources:** [`ORVIA_UI_UX_Blueprint.pdf`](ORVIA_UI_UX_Blueprint.pdf) · [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · [`SCREEN_INVENTORY.md`](SCREEN_INVENTORY.md) · [`PRD.md`](../03-requirements/PRD.md) · [`SRS.md`](../03-requirements/SRS.md) · [`SYSTEM_ARCHITECTURE.md`](../04-architecture/SYSTEM_ARCHITECTURE.md)
 > **Purpose:** One document a designer can use to design the complete Orvia website without inventing anything. Every route, layout, copy, component and state below is taken from the product requirements and the implemented application.
 
@@ -280,13 +280,23 @@ Every route in the application. Each entry: route, title, roles, purpose, layout
 - **Trust and governance:** H2 "Trust and governance". Body: "Institution-level data isolation, role-based access, audit trails for changes, secure exports and privacy-aware handling of student records." Badges: Row-level security, Least-privilege roles, Audit log.
 - **Footer:** "{APP_NAME} · One connected academic space." Links (text, not navigation): About, Contact, Help, Privacy, Terms, Sign in, Get started.
 
+#### `/get-started` — Get started (choice)
+- **Title:** Get started
+- **Roles:** Public
+- **Source:** `src/app/(auth)/get-started/page.tsx`
+- **Layout:** Auth background (light blue gradient, wave shapes, campus building illustration). Top bar: logo left, "Back to Sign In" pill right. H1 "Get started with Orvia". Body: "Choose how you want to begin. Register your institution or join one that is already on Orvia."
+- **Choice card:** White card with two link cards. "Register a school" (Building2 icon) — "Create a new institution account. A platform super admin reviews and activates it." Links to `/register-institution`. "Join a school" (UsersRound icon) — "Sign up as staff or as a student at an institution that is already on Orvia." Links to `/sign-up`.
+- **Below choices:** "OR" divider, then info banner: "New institutions start with a verified onboarding request. Staff and students join through an invitation or approved institution code."
+- **Footer:** "Already have an account? Sign in." Footer: "{APP_NAME} | One connected academic space."
+- **Entry points:** Homepage "Get started" buttons (header, mobile menu, footer) link here.
+
 #### `/sign-in` — Sign in
 - **Title:** Sign in
 - **Roles:** Public
 - **Source:** `src/app/(auth)/sign-in/page.tsx`, `sign-in-form.tsx`
 - **Layout:** Auth card. H1 "Sign in to Orvia". Body: "Use your personal email address. Staff and students may sign up with their roster identifier; institutions are activated after platform approval."
 - **Error alert (link):** "That link is invalid or has expired. Request a new one below."
-- **Form:** institution identifier, email/student ID, password, forgot password, help link. Next step: role-aware workspace.
+- **Form:** email/student ID, password, forgot password, help link. Next step: role-aware workspace.
 - **Footer links:** "New to Orvia? Create an account". Note: "Your role and institution are confirmed after review. Signed in with no membership yet? You will see your application status instead of an empty dashboard."
 
 #### `/sign-up` — Create an account (chooser)
@@ -966,3 +976,4 @@ This document is a product-design blueprint and visual wireframe guide. It is no
 | 1.1 | 2026-12-26 | Design | Filled field-level detail for all implemented routes; added scope/status note and planned-routes appendix |
 | 1.2 | 2026-12-26 | Design | Added section 12.11 visual media, illustration and motion guidance |
 | 1.3 | 2026-12-26 | Design | Added section 12.12 visual references: embedded the three reference screenshots (homepage, sign-in, sign-up) |
+| 1.4 | 2026-12-26 | Design | Added /get-started choice route; removed unused institution identifier field from sign-in form |

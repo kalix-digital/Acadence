@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { Loader2, Building2, Mail, Lock } from "lucide-react";
+import { Loader2, Mail, Lock } from "lucide-react";
 import { signInAction, type AuthFormState } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,19 +23,6 @@ export function SignInForm({
   return (
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="next" value={next} />
-
-      {/* Institution identifier */}
-      <div className="relative">
-        <Building2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          id="institution"
-          name="institution"
-          type="text"
-          autoComplete="organization"
-          placeholder="Institution identifier"
-          className="h-11 rounded-xl pl-10"
-        />
-      </div>
 
       {/* Email / student ID */}
       <div className="relative">
