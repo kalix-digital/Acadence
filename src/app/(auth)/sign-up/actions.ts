@@ -179,11 +179,8 @@ export async function signUpAction(
   // can see their application immediately.
   if (data.session) redirect("/onboarding");
 
-  return {
-    status: "success",
-    message:
-      kind === "institution"
-        ? "Application received. Confirm your email, then sign in. A platform super admin reviews the institution before it goes live."
-        : "Request received. Confirm your email, then sign in. Your institution reviews the claim before the account is linked.",
-  };
+  // With email confirmation on there is no session yet, so send the person to
+  // a page that explains the next steps: confirm the email, then wait for review.
+  const next = new URLSearchParams({ email, kind });
+  redirect(`/sign-up/confirm-email?${next.toString()}`);
 }
