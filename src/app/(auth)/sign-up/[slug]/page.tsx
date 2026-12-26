@@ -64,7 +64,7 @@ export default async function InstitutionSignUpPage({
               <ArrowRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
             </span>
             <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-              Claim your student record with your matriculation number.
+              Claim your student record with your matriculation or JAMB registration number.
             </span>
           </span>
         </Link>

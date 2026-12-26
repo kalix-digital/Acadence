@@ -68,8 +68,9 @@ export async function signUpAction(
   }
 
   const institutionId = text(formData, "institutionId");
-  const identifier = text(formData, "identifier").toUpperCase();
-  const alternateIdentifier = text(formData, "alternateIdentifier").toUpperCase();
+  const identifierType = text(formData, "identifierType");
+  let identifier = text(formData, "identifier").toUpperCase();
+  let alternateIdentifier = text(formData, "alternateIdentifier").toUpperCase();
   const institutionName = text(formData, "institutionName");
   const institutionSlug = text(formData, "institutionSlug").toLowerCase();
   const institutionType = text(formData, "institutionType") || "university";
@@ -86,14 +87,22 @@ export async function signUpAction(
     if (!institutionId) {
       fieldErrors.institutionId = "Choose your institution.";
     }
-    if (!IDENTIFIER_PATTERN.test(identifier)) {
-      fieldErrors.identifier =
-        kind === "student"
-          ? "Enter your matriculation number."
-          : "Enter your staff number.";
-    }
-    if (kind === "student" && alternateIdentifier && !JAMB_PATTERN.test(alternateIdentifier)) {
-      fieldErrors.alternateIdentifier = "Enter a valid JAMB registration number, or leave it blank.";
+    if (kind === "student") {
+      if (identifierType === "matric") {
+        if (!IDENTIFIER_PATTERN.test(identifier)) {
+          fieldErrors.identifier = "Enter your matriculation number.";
+        }
+        alternateIdentifier = "";
+      } else if (identifierType === "jamb") {
+        if (!JAMB_PATTERN.test(alternateIdentifier)) {
+          fieldErrors.alternateIdentifier = "Enter a valid JAMB registration number.";
+        }
+        identifier = "";
+      } else {
+        fieldErrors.identifierType = "Choose matric number or JAMB number.";
+      }
+    } else if (!IDENTIFIER_PATTERN.test(identifier)) {
+      fieldErrors.identifier = "Enter your staff number.";
     }
     if (kind === "student" && !/^\d{3}$/.test(level)) {
       fieldErrors.level = "Choose your study level.";
@@ -140,7 +149,7 @@ export async function signUpAction(
         acadence_institution_id: kind === "institution" ? "" : institutionId,
         acadence_identifier: kind === "institution" ? "" : identifier,
         acadence_alternate_identifier:
-          kind === "student" ? alternateIdentifier : "",
+          kind === "student" && identifierType === "jamb" ? alternateIdentifier : "",
         acadence_level: kind === "student" ? level : "",
         acadence_programme: kind === "student" ? programmeName : "",
         acadence_programme_code: kind === "student" ? programmeCode : "",

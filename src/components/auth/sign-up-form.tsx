@@ -31,7 +31,7 @@ const COPY: Record<SignUpKind, { heading: string; blurb: string; submit: string 
   student: {
     heading: "Student sign-up",
     blurb:
-      "Use the matriculation number on your student record. If it is not there yet, give your JAMB registration number instead.",
+      "Choose either your matriculation number or your JAMB registration number, and use the one on your institution's record.",
     submit: "Request student access",
   },
 };
@@ -82,6 +82,7 @@ export function SignUpForm({
   const [institutionId, setInstitutionId] = useState(
     defaultInstitutionId || (institutions.length === 1 ? institutions[0].id : ""),
   );
+  const [identifierType, setIdentifierType] = useState<"matric" | "jamb">("matric");
   const availableProgrammes = programmes.filter(
     (programme) => programme.institutionId === institutionId,
   );
@@ -202,34 +203,99 @@ export function SignUpForm({
               )}
             </Field>
 
-            <Field
-              htmlFor="identifier"
-              label={kind === "student" ? "Matriculation number" : "Staff number"}
-              hint="Exactly as it appears on your institution's roster."
-              error={errors.identifier}
-            >
-              <Input
-                id="identifier"
-                name="identifier"
-                required
-                className="h-10 rounded-xl font-mono text-sm uppercase"
-              />
-            </Field>
-
-            {kind === "student" && (
+            {kind === "lecturer" ? (
+              <Field
+                htmlFor="identifier"
+                label="Staff number"
+                hint="Exactly as it appears on your institution's roster."
+                error={errors.identifier}
+              >
+                <Input
+                  id="identifier"
+                  name="identifier"
+                  required
+                  className="h-10 rounded-xl font-mono text-sm uppercase"
+                />
+              </Field>
+            ) : (
               <>
-                <Field
-                  htmlFor="alternateIdentifier"
-                  label="JAMB registration number"
-                  hint="Only needed if your matriculation number is not on the roster yet."
-                  error={errors.alternateIdentifier}
-                >
-                  <Input
-                    id="alternateIdentifier"
-                    name="alternateIdentifier"
-                    className="h-10 rounded-xl font-mono text-sm uppercase"
-                  />
-                </Field>
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium">Choose your identity number</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label
+                      className={`flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-3 text-sm transition-colors ${
+                        identifierType === "matric"
+                          ? "border-primary bg-primary/5"
+                          : "border-input text-muted-foreground hover:bg-muted/40"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="identifierType"
+                        value="matric"
+                        checked={identifierType === "matric"}
+                        onChange={() => setIdentifierType("matric")}
+                        className="accent-primary"
+                      />
+                      Matric number
+                    </label>
+                    <label
+                      className={`flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-3 text-sm transition-colors ${
+                        identifierType === "jamb"
+                          ? "border-primary bg-primary/5"
+                          : "border-input text-muted-foreground hover:bg-muted/40"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="identifierType"
+                        value="jamb"
+                        checked={identifierType === "jamb"}
+                        onChange={() => setIdentifierType("jamb")}
+                        className="accent-primary"
+                      />
+                      JAMB number
+                    </label>
+                  </div>
+                  {errors.identifierType ? (
+                    <p className="text-[0.7rem] text-destructive">{errors.identifierType}</p>
+                  ) : (
+                    <p className="text-[0.7rem] text-muted-foreground">
+                      Pick the number you have on your institution&apos;s record.
+                    </p>
+                  )}
+                </div>
+
+                {identifierType === "matric" ? (
+                  <Field
+                    htmlFor="identifier"
+                    label="Matriculation number"
+                    hint="Exactly as it appears on your institution's roster."
+                    error={errors.identifier}
+                  >
+                    <Input
+                      id="identifier"
+                      name="identifier"
+                      required
+                      className="h-10 rounded-xl font-mono text-sm uppercase"
+                    />
+                  </Field>
+                ) : (
+                  <Field
+                    htmlFor="alternateIdentifier"
+                    label="JAMB registration number"
+                    hint="Exactly as it appears on your JAMB result."
+                    error={errors.alternateIdentifier}
+                  >
+                    <Input
+                      id="alternateIdentifier"
+                      name="alternateIdentifier"
+                      required
+                      className="h-10 rounded-xl font-mono text-sm uppercase"
+                    />
+                  </Field>
+                )}
+
                 <Field htmlFor="level" label="Level" hint="Your current study level." error={errors.level}>
                   <select id="level" name="level" required className={selectClass} defaultValue="">
                     <option value="" disabled>
