@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
+import { Building2 } from "lucide-react";
 import {
   updateInstitutionProfileAction,
   updateInstitutionSettingsAction,
@@ -68,6 +69,17 @@ export function InstitutionProfileForm({
     IDLE_FORM_STATE,
   );
   const errors = state.fieldErrors ?? {};
+  const [logoPreview, setLogoPreview] = useState<string | null>(institution.logo_url);
+  const previewUrlRef = useRef<string | null>(null);
+
+  function handleLogoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    const url = URL.createObjectURL(file);
+    previewUrlRef.current = url;
+    setLogoPreview(url);
+  }
 
   return (
     <form action={formAction} className="space-y-4">
@@ -135,20 +147,41 @@ export function InstitutionProfileForm({
           <ErrorText message={errors.timezone} />
         </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="logoUrl" className="text-sm font-medium">
-            Logo URL
+        <div className="space-y-1.5 sm:col-span-2">
+          <label htmlFor="logoFile" className="text-sm font-medium">
+            Institution logo
           </label>
-          <Input
-            id="logoUrl"
-            name="logoUrl"
-            type="url"
-            defaultValue={institution.logo_url ?? ""}
-            placeholder="https://…"
-            aria-invalid={Boolean(errors.logoUrl)}
-            className="h-9"
-          />
-          <ErrorText message={errors.logoUrl} />
+          <div className="flex items-center gap-4">
+            <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-border bg-white p-1.5">
+              {logoPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={logoPreview}
+                  alt="Institution logo preview"
+                  className="size-full object-contain"
+                />
+              ) : (
+                <Building2 className="size-6 text-muted-foreground" aria-hidden />
+              )}
+            </span>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Input
+                id="logoFile"
+                name="logoFile"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                onChange={handleLogoChange}
+                aria-invalid={Boolean(errors.logoUrl)}
+                className="h-9 file:mr-2 file:rounded-md file:border-0 file:bg-muted file:px-2 file:py-1 file:text-xs"
+              />
+              <p className="text-xs text-muted-foreground">
+                PNG, JPG, WebP or SVG, up to 2 MB. Shown beside your institution
+                on the choose-institution page.
+              </p>
+              <ErrorText message={errors.logoUrl} />
+            </div>
+          </div>
+          <input type="hidden" name="logoUrl" value={institution.logo_url ?? ""} />
         </div>
 
         <div className="space-y-1.5">

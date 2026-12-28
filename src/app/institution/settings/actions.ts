@@ -7,7 +7,63 @@ import {
   parseInstitutionProfile,
   parseInstitutionSettings,
 } from "@/lib/institutions/validation";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+
+const LOGO_BUCKET = "branding";
+const LOGO_TYPES: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/svg+xml": "svg",
+};
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+
+/** Upload a new logo to the public branding bucket and return its URL. */
+async function uploadLogo(
+  institutionId: string,
+  file: File,
+): Promise<{ url: string } | { error: string }> {
+  const extension = LOGO_TYPES[file.type];
+  if (!extension) {
+    return { error: "Upload a PNG, JPG, WebP or SVG image." };
+  }
+  if (file.size > MAX_LOGO_BYTES) {
+    return { error: "The logo must be 2 MB or smaller." };
+  }
+
+  const admin = createAdminClient();
+  const { data: bucket, error: bucketError } = await admin.storage.getBucket(LOGO_BUCKET);
+  if (bucketError) {
+    const { error: createError } = await admin.storage.createBucket(LOGO_BUCKET, {
+      public: true,
+      fileSizeLimit: MAX_LOGO_BYTES,
+      allowedMimeTypes: Object.keys(LOGO_TYPES),
+    });
+    if (createError) {
+      console.error("[settings] logo bucket setup failed", createError.message);
+      return { error: "The logo could not be uploaded. Try again." };
+    }
+  } else if (!bucket?.public) {
+    await admin.storage.updateBucket(LOGO_BUCKET, {
+      public: true,
+      fileSizeLimit: MAX_LOGO_BYTES,
+      allowedMimeTypes: Object.keys(LOGO_TYPES),
+    });
+  }
+
+  const path = `${institutionId}/logo-${Date.now()}.${extension}`;
+  const { error: uploadError } = await admin.storage
+    .from(LOGO_BUCKET)
+    .upload(path, file, { contentType: file.type, cacheControl: "3600" });
+  if (uploadError) {
+    console.error("[settings] logo upload failed", uploadError.message);
+    return { error: "The logo could not be uploaded. Try again." };
+  }
+
+  const { data } = admin.storage.from(LOGO_BUCKET).getPublicUrl(path);
+  return { url: data.publicUrl };
+}
 
 export async function updateInstitutionProfileAction(
   _previous: FormState,
@@ -29,6 +85,20 @@ export async function updateInstitutionProfileAction(
     };
   }
 
+  let logoUrl = parsed.data.logoUrl;
+  const logoFile = formData.get("logoFile");
+  if (logoFile instanceof File && logoFile.size > 0) {
+    const uploaded = await uploadLogo(institutionId, logoFile);
+    if ("error" in uploaded) {
+      return {
+        status: "error",
+        message: "Check the highlighted fields and try again.",
+        fieldErrors: { logoUrl: uploaded.error },
+      };
+    }
+    logoUrl = uploaded.url;
+  }
+
   // Status and slug are platform-level controls; the database trigger rejects
   // them for institution administrators, so they are not part of this update.
   const supabase = await createClient();
@@ -38,7 +108,7 @@ export async function updateInstitutionProfileAction(
       name: parsed.data.name,
       type: parsed.data.type,
       timezone: parsed.data.timezone,
-      logo_url: parsed.data.logoUrl,
+      logo_url: logoUrl,
       brand_primary: parsed.data.brandPrimary,
       brand_accent: parsed.data.brandAccent,
     })

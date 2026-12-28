@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Building2 } from "lucide-react";
 import { isSupabaseConfigured } from "@/config/env";
 import { activeInstitutionOptions } from "@/lib/institutions/signups";
 import { requestOrigin, tenantHost } from "@/lib/site-url";
-import { COVER_IMAGES } from "@/config/visuals";
 
 export const metadata: Metadata = { title: "Create an account" };
 
@@ -82,14 +80,17 @@ export default async function SignUpChooserPage() {
                 key={institution.id}
                 className="group flex flex-col gap-3 rounded-2xl border border-border/80 bg-white p-3.5 transition-colors hover:border-primary/35 hover:bg-[#F8FBFF] sm:flex-row sm:items-center"
               >
-                <span className="relative h-16 w-full shrink-0 overflow-hidden rounded-xl bg-[#0A1630] sm:size-16">
-                  <Image
-                    src={COVER_IMAGES.campusHall}
-                    alt=""
-                    fill
-                    sizes="64px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-border/70 bg-white p-1.5">
+                  {institution.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={institution.logoUrl}
+                      alt={`${institution.name} logo`}
+                      className="size-full object-contain"
+                    />
+                  ) : (
+                    <Building2 className="size-6 text-muted-foreground" aria-hidden />
+                  )}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-heading text-[0.95rem] font-semibold tracking-[-0.015em] text-[#071126]">
