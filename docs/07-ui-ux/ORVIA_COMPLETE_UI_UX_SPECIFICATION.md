@@ -1012,8 +1012,9 @@ This section defines the advanced design that is implemented across the site. It
 
 ### 14.3 Colour, surfaces and controls
 
-- Core palette stays: Midnight Navy `#0A1630` (new deeper value), Electric Blue `#2F6BFF`, Cloud White `#F5F7FC`, Teal `#12B8A6`.
-- Supporting values: Ice `#E8F1FF`, Sky `#DCEBFF`, Soft Border `#DDE6F4`, Ink `#0B1630`, Muted `#66748D`.
+- Core palette stays: Midnight Navy `#0A1630` (new deeper value), Electric Blue `#2459E0` for text and primary buttons (gradient buttons run `#2A63F0` to `#1B49CF`), Cloud White `#F4F7FC`, Teal `#0F766E`.
+- Supporting values: Ice `#E8F1FF`, Sky `#DCEBFF`, Soft Border `#DDE6F4`, Ink `#0B1630`, Muted `#5A677F`. Status tones use `chart-2` `#0F766E`, `chart-3` `#6D4AE0`, `chart-4` `#047857`, `chart-5` `#B45309` so text on white reaches 4.5:1 or more.
+- Contrast rule: every text colour on white or Cloud White meets WCAG AA (4.5:1 for normal text, 3:1 for large text). Decorative gradients and brand tints do not carry text.
 - Sidebar: deep navy gradient from `#0A1630` to `#0D1D3D`, white wordmark, soft blue active pill with a bright left edge.
 - Top bar: 64 px, glass white (`backdrop-blur`), thin border, route-aware breadcrumb, soft-shadow search field.
 - Cards and surfaces: `rounded-2xl` (18–22 px), white surface, 1 px soft border, low navy shadow; hover lifts 2 px on pointer devices only. Cards never carry heavy shadows by default.
@@ -1164,3 +1165,4 @@ Every authenticated page using `DashboardShell` opens with a **PageCover** compo
 | 1.4 | 2026-12-26 | Design | Added /get-started choice route; removed unused institution identifier field from sign-in form |
 | 1.5 | 2026-12-26 | Design | Removed unused .orvia-hero-bg CSS class; added section 11.8 subdomain routing rules |
 | 2.0 | 2026-12-28 | Design | Added section 14 advanced visual redesign: Sora + Plus Jakarta Sans + JetBrains Mono, real photo library, photo cover on every authenticated route, new homepage and split-screen auth, live verification plan |
+| 2.1 | 2026-12-28 | Design | Live dashboard check: darkened primary, muted and status tones for AA contrast; one active sidebar item per route; dark scrollbars; mobile brand in the top bar; modern student profile record, facilities overview cards, portal quick links and read-only empty weeks |

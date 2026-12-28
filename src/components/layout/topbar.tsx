@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   ChevronRight,
+  GraduationCap,
   Loader2,
   LogOut,
   Menu,
@@ -106,6 +107,17 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
           />
         </SheetContent>
       </Sheet>
+
+      <Link
+        href={homeHref}
+        aria-label="Orvia home"
+        className="flex items-center gap-2 md:hidden"
+      >
+        <span className="grid size-8 place-items-center rounded-[0.7rem] bg-gradient-to-br from-[#4A85FF] to-[#2153DA] text-white shadow-md shadow-primary/25">
+          <GraduationCap className="size-4" />
+        </span>
+        <span className="orvia-wordmark text-[0.95rem] font-bold text-foreground">Orvia</span>
+      </Link>
 
       <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-sm md:flex">
         <Link

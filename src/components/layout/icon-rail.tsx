@@ -32,6 +32,13 @@ export function IconRail({ identity }: { identity: ShellIdentity }) {
   const items = railItemsFor(identity.variant ?? "institution", identity.role).filter(
     (item) => !item.capability || identity.capabilities.includes(item.capability),
   );
+  // Match the sidebar rule: one active item, preferring the most specific path.
+  const visibleHrefs = items.map((item) => item.href);
+  const activeHref = visibleHrefs.includes(pathname)
+    ? pathname
+    : (visibleHrefs
+        .filter((href) => pathname.startsWith(`${href}/`))
+        .sort((a, b) => b.length - a.length)[0] ?? null);
 
   return (
     <aside className="hidden w-[68px] shrink-0 flex-col items-center gap-2 border-r border-white/8 bg-[#081327] py-5 lg:flex">
@@ -46,11 +53,7 @@ export function IconRail({ identity }: { identity: ShellIdentity }) {
       <nav className="flex flex-1 flex-col items-center gap-1.5">
         {items.map((item) => {
           const Icon = item.icon;
-          const active =
-            pathname === item.href ||
-            (item.href !== "/institution" &&
-              item.href !== "/platform" &&
-              pathname.startsWith(`${item.href}/`));
+          const active = item.href === activeHref;
           const planned = Boolean(item.phase);
 
           return (

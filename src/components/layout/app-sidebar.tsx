@@ -12,13 +12,14 @@ import { cn } from "@/lib/utils";
 function NavSectionBlock({
   section,
   capabilities,
+  activeHref,
   onNavigate,
 }: {
   section: NavSection;
   capabilities: Capability[];
+  activeHref: string | null;
   onNavigate?: () => void;
 }) {
-  const pathname = usePathname();
   const [open, setOpen] = useState(true);
   const items = section.items.filter(
     (item) => !item.capability || capabilities.includes(item.capability),
@@ -44,11 +45,7 @@ function NavSectionBlock({
         <ul className="space-y-0.5">
           {items.map((item) => {
             const Icon = item.icon;
-            const active =
-              pathname === item.href ||
-              (item.href !== "/institution" &&
-                item.href !== "/platform" &&
-                pathname.startsWith(`${item.href}/`));
+            const active = item.href === activeHref;
             const planned = Boolean(item.phase);
 
             return (
@@ -110,7 +107,20 @@ export function SidebarNav({
    * inside the client bundle instead of being sent from a server component. */
   variant?: "institution" | "platform";
 }) {
+  const pathname = usePathname();
   const sections = sectionsFor(variant, role);
+  // One entry is active at a time: an exact match wins, otherwise the most
+  // specific section prefix wins, so nested routes never light up two items.
+  const visibleHrefs = sections.flatMap((section) =>
+    section.items
+      .filter((item) => !item.capability || capabilities.includes(item.capability))
+      .map((item) => item.href),
+  );
+  const activeHref = visibleHrefs.includes(pathname)
+    ? pathname
+    : (visibleHrefs
+        .filter((href) => pathname.startsWith(`${href}/`))
+        .sort((a, b) => b.length - a.length)[0] ?? null);
 
   return (
     <div className="flex h-full flex-col bg-gradient-to-b from-[#0A1630] to-[#0D1D3D]">
@@ -126,12 +136,13 @@ export function SidebarNav({
         </div>
       </div>
 
-      <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+      <div className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 pb-4">
         {sections.map((section) => (
           <NavSectionBlock
             key={section.id}
             section={section}
             capabilities={capabilities}
+            activeHref={activeHref}
             onNavigate={onNavigate}
           />
         ))}

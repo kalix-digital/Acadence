@@ -1,5 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  ArrowRight,
+  Building2,
+  CalendarCheck2,
+  Clock3,
+  DoorOpen,
+  Gauge,
+  ListChecks,
+  ShieldCheck,
+} from "lucide-react";
 import { FacilitiesNav } from "@/components/facilities/shell";
 import {
   Card,
@@ -18,31 +28,48 @@ const SECTIONS = [
     href: "/institution/facilities/buildings",
     title: "Buildings",
     description: "Buildings on each campus, with their code and address.",
+    icon: Building2,
   },
   {
     href: "/institution/facilities/rooms",
     title: "Rooms & equipment",
     description: "Classrooms, lecture halls, laboratories and studios, their seats and equipment.",
+    icon: DoorOpen,
   },
   {
     href: "/institution/facilities/features",
     title: "Feature catalogue",
     description: "The features and equipment this institution records against rooms.",
+    icon: ListChecks,
   },
   {
     href: "/institution/facilities/availability",
     title: "Availability",
     description: "Weekly opening windows per room, per semester. A room cannot be booked outside them.",
+    icon: Clock3,
   },
   {
     href: "/institution/facilities/bookings",
     title: "Bookings",
     description: "Ad-hoc room bookings. Two confirmed bookings can never overlap in one room.",
+    icon: CalendarCheck2,
   },
   {
     href: "/institution/facilities/utilisation",
     title: "Utilisation",
     description: "Booked hours over available hours per room, for one semester.",
+    icon: Gauge,
+  },
+];
+
+const CONFLICT_GUARDS = [
+  {
+    title: "Overlap is blocked at the database",
+    body: "A confirmed booking occupies a half-open time range. A database exclusion constraint rejects any second confirmed booking that overlaps it, including when two people book at the same moment.",
+  },
+  {
+    title: "Rules are checked before a row is written",
+    body: "Capacity, the semester window and the room's availability are checked by a trigger, so a booking that breaks them is refused with the reason rather than silently saved.",
   },
 ];
 
@@ -86,39 +113,59 @@ export default async function FacilitiesOverviewPage() {
         ))}
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        {SECTIONS.map((section) => (
-          <Card key={section.href}>
-            <CardHeader>
-              <CardTitle className="text-base">
-                <Link href={section.href} className="hover:text-primary">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {SECTIONS.map((section) => {
+          const Icon = section.icon;
+          return (
+            <Link
+              key={section.href}
+              href={section.href}
+              className="group orvia-photo-card flex flex-col p-4"
+            >
+              <div className="flex items-center gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-secondary text-primary ring-1 ring-primary/12 transition-colors group-hover:bg-gradient-to-br group-hover:from-[#3270FF] group-hover:to-[#1E4FD8] group-hover:text-white">
+                  <Icon className="size-4" />
+                </span>
+                <span className="font-heading text-[0.95rem] font-semibold tracking-tight">
                   {section.title}
-                </Link>
-              </CardTitle>
-              <CardDescription>{section.description}</CardDescription>
-            </CardHeader>
-          </Card>
-        ))}
+                </span>
+                <ArrowRight className="ml-auto size-4 text-primary opacity-0 transition-opacity group-hover:opacity-100" />
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                {section.description}
+              </p>
+            </Link>
+          );
+        })}
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">How conflicts are prevented</CardTitle>
-          <CardDescription>
-            The database, not the screen, is the source of truth.
-          </CardDescription>
+        <CardHeader className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-secondary text-primary ring-1 ring-primary/15">
+            <ShieldCheck className="size-5" />
+          </span>
+          <div>
+            <CardTitle>How conflicts are prevented</CardTitle>
+            <CardDescription>
+              The database, not the screen, is the source of truth.
+            </CardDescription>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>
-            A confirmed booking occupies a half-open time range. A database exclusion
-            constraint rejects any second confirmed booking that overlaps it, including
-            when two people book at the same moment.
-          </p>
-          <p>
-            Capacity, the semester window and the room&apos;s availability are checked by
-            a trigger before the row is written, so a booking that breaks them is
-            refused with the reason rather than silently saved.
-          </p>
+        <CardContent className="grid gap-3 md:grid-cols-2">
+          {CONFLICT_GUARDS.map((guard) => (
+            <div
+              key={guard.title}
+              className="rounded-2xl border border-border/70 bg-muted/40 p-4"
+            >
+              <p className="flex items-start gap-2 text-sm font-semibold text-foreground">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+                {guard.title}
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                {guard.body}
+              </p>
+            </div>
+          ))}
         </CardContent>
       </Card>
     </div>

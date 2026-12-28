@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { CalendarX2 } from "lucide-react";
 import { moveTimetableEntryAction } from "@/app/institution/timetables/actions";
 import {
   entryColour,
@@ -60,6 +61,18 @@ export function TimetableGrid({
         Set the institution&apos;s working days and teaching hours in settings before
         laying out a grid.
       </p>
+    );
+  }
+
+  // Read-only weeks with no classes show a short empty state instead of a large blank grid.
+  if (!editable && entries.length === 0 && emptyText) {
+    return (
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-10 text-center">
+        <span className="grid size-11 place-items-center rounded-2xl bg-card text-primary ring-1 ring-border">
+          <CalendarX2 className="size-5" />
+        </span>
+        <p className="max-w-md text-sm text-muted-foreground">{emptyText}</p>
+      </div>
     );
   }
 
@@ -208,7 +221,7 @@ export function TimetableGrid({
       </div>
 
       {entries.length === 0 && emptyText && (
-        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-sm text-muted-foreground">
           {emptyText}
         </p>
       )}

@@ -58,24 +58,24 @@
   --card-foreground: #0B1630;
   --popover: #FFFFFF;
   --popover-foreground: #0B1630;
-  --primary: #2F6BFF;
+  --primary: #2459E0;
   --primary-foreground: #FFFFFF;
   --secondary: #E8F1FF;
   --secondary-foreground: #0B1630;
   --muted: #EEF3FA;
-  --muted-foreground: #66748D;
+  --muted-foreground: #5A677F;
   --accent: #E3EEFF;
   --accent-foreground: #0B1630;
   --destructive: #DC2626;
   --border: #DDE6F4;
   --input: #D6E1F1;
-  --ring: #2F6BFF;
+  --ring: #2459E0;
 
-  --chart-1: #2F6BFF;
-  --chart-2: #12B8A6;
-  --chart-3: #7C5CFF;
-  --chart-4: #10B981;
-  --chart-5: #F59E0B;
+  --chart-1: #2459E0;
+  --chart-2: #0F766E;
+  --chart-3: #6D4AE0;
+  --chart-4: #047857;
+  --chart-5: #B45309;
 
   --sidebar: #0A1630;
   --sidebar-foreground: #E8EEF9;
@@ -190,9 +190,27 @@
     mask-image: radial-gradient(ellipse at 50% 20%, black 30%, transparent 78%);
   }
 
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  }
+  .sidebar-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .sidebar-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.36);
+  }
+
   .orvia-btn-primary {
-    background-image: linear-gradient(135deg, #2F6BFF 0%, #1E4FD8 100%);
-    box-shadow: 0 10px 24px -12px rgba(47, 107, 255, 0.75);
+    background-image: linear-gradient(135deg, #2A63F0 0%, #1B49CF 100%);
+    box-shadow: 0 10px 24px -12px rgba(36, 89, 224, 0.75);
   }
   .orvia-btn-primary:hover {
     background-image: linear-gradient(135deg, #3E7AFF 0%, #2357E2 100%);

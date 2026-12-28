@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock, FileText } from "lucide-react";
+import { ArrowRight, BellRing, CalendarDays, CalendarRange, Clock, FileText } from "lucide-react";
 import { NoticeList } from "@/components/notices/notice-list";
 import {
   Card,
@@ -91,7 +91,9 @@ export default async function LecturerDashboardPage() {
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle>This week</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <CalendarRange className="size-4 text-primary" /> This week
+            </CardTitle>
             <CardDescription>
               {result.entries.length} class{result.entries.length === 1 ? "" : "es"} in the live
               version.
@@ -129,7 +131,9 @@ export default async function LecturerDashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Class notices</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <BellRing className="size-4 text-primary" /> Class notices
+            </CardTitle>
             <CardDescription>Posted by you, visible to the class.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -146,11 +150,20 @@ export default async function LecturerDashboardPage() {
           <Link
             key={link.href}
             href={link.href}
-            className="rounded-xl border border-border/70 bg-card p-4 transition-colors hover:border-primary/40"
+            className="group orvia-photo-card p-4"
           >
-            <link.icon className="size-4 text-primary" />
-            <p className="mt-3 font-medium">{link.title}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{link.description}</p>
+            <div className="flex items-center gap-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-secondary text-primary ring-1 ring-primary/12 transition-colors group-hover:bg-gradient-to-br group-hover:from-[#3270FF] group-hover:to-[#1E4FD8] group-hover:text-white">
+                <link.icon className="size-4" />
+              </span>
+              <span className="font-heading text-[0.95rem] font-semibold tracking-tight">
+                {link.title}
+              </span>
+              <ArrowRight className="ml-auto size-4 text-primary opacity-0 transition-opacity group-hover:opacity-100" />
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+              {link.description}
+            </p>
           </Link>
         ))}
       </div>

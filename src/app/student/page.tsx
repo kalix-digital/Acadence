@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarDays } from "lucide-react";
+import { ArrowRight, BellRing, CalendarDays } from "lucide-react";
 import { NoticeList } from "@/components/notices/notice-list";
 import {
   Card,
@@ -50,7 +50,9 @@ export default async function StudentDashboardPage() {
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle>Lecture notices</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <BellRing className="size-4 text-primary" /> Lecture notices
+            </CardTitle>
             <CardDescription>
               A cancellation is separate from the published timetable, so the version you see
               stays as published.
@@ -66,7 +68,9 @@ export default async function StudentDashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Your timetable</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <CalendarDays className="size-4 text-primary" /> Your timetable
+            </CardTitle>
             <CardDescription>
               {lookups.semesters.length > 0
                 ? `${lookups.semesters[0].sessionName} · ${lookups.semesters[0].name}`
