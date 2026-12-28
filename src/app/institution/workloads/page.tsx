@@ -118,7 +118,7 @@ export default async function WorkloadsPage({
         >
           <ArrowLeft className="size-3.5" /> Dashboard
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Lecturer workload</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Lecturer workload</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
           Contact hours are derived from the live published timetable: every weekly entry counts
           once for each teaching occurrence of its weekday, with holiday dates removed. Add

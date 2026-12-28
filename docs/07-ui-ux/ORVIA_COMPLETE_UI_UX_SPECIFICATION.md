@@ -1,6 +1,6 @@
 # Orvia — Complete UI/UX Specification
 
-> **Document ID:** UX-COMP-001 · **Version:** 1.5 · **Status:** Draft for design handoff · **Date:** 2026-12-26 · **Owner:** Design
+> **Document ID:** UX-COMP-001 · **Version:** 2.0 · **Status:** Advanced redesign specified for implementation · **Date:** 2026-12-28 · **Owner:** Design
 > **Sources:** [`ORVIA_UI_UX_Blueprint.pdf`](ORVIA_UI_UX_Blueprint.pdf) · [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · [`SCREEN_INVENTORY.md`](SCREEN_INVENTORY.md) · [`PRD.md`](../03-requirements/PRD.md) · [`SRS.md`](../03-requirements/SRS.md) · [`SYSTEM_ARCHITECTURE.md`](../04-architecture/SYSTEM_ARCHITECTURE.md)
 > **Purpose:** One document a designer can use to design the complete Orvia website without inventing anything. Every route, layout, copy, component and state below is taken from the product requirements and the implemented application.
 
@@ -35,7 +35,7 @@
 
 ### 3.1 Design concept
 
-Modern premium SaaS · Responsive web · Light-first interface. The interface should feel calm, dependable and premium — not like a collection of disconnected portals.
+Modern premium SaaS · Responsive web · Light-first interface. The interface should feel calm, dependable and premium — not like a collection of disconnected portals. Version 2.0 moves the interface to a sharper editorial style: geometric type, real academic photography and confident navy-and-blue surfaces. Section 14 is the binding visual direction for the redesign.
 
 ### 3.2 Design principles
 
@@ -86,12 +86,13 @@ Two decorative treatments are part of the identity: `dashboard-surface` (soft bl
 
 ### 3.5 Typography
 
-- Headings: **Space Grotesk** or **Manrope**, semibold.
-- Interface / body: **Inter**, regular / medium.
-- Mono: **Geist Mono** for IDs, codes and table numerics.
-- Scale: page title 24/32 semibold · section title 16/22 medium · body 14/20 · table 14 · caption 12 · micro-label 10–11 uppercase with 0.14em tracking.
+- Headings and display: **Sora**, sharp geometric sans, semibold to bold, tight tracking.
+- Interface / body: **Plus Jakarta Sans**, regular / medium.
+- Mono: **JetBrains Mono** for IDs, codes and table numerics.
+- Scale: hero 44–80 px · page cover 24–32 px · page title 26–32 px · section title 16/22 medium · body 14–15/22 · table 14 · caption 12 · micro-label 10–11 uppercase with 0.14em tracking.
 - Numerals in metrics use tabular spacing; figures are semibold, labels regular and muted.
 - No text below 12 px in content areas; 10–11 px is reserved for tracked labels and badges.
+- These families replace Inter, Space Grotesk and Geist Mono from v1.x. Full rules are in section 14.2.
 
 ### 3.6 Spacing, radius, elevation
 
@@ -105,6 +106,10 @@ Two decorative treatments are part of the identity: `dashboard-surface` (soft bl
 ### 3.7 Iconography
 
 Lucide icons, consistent stroke weight. Icon-only controls always have an accessible name.
+
+### 3.8 Photography
+
+Real photography replaces decorative illustrations in v2.0. Photos use natural campus light, blue or navy overlays and consistent crops. Every route has at least one photo. Full asset rules and the route map are in sections 14.4–14.5.
 
 ---
 
@@ -123,7 +128,7 @@ Lucide icons, consistent stroke weight. Icon-only controls always have an access
 - Icon rail — hidden below `lg`; logo tile, six destination icons with tooltips, avatar at the bottom.
 - Sidebar — hidden below `lg` (available via the mobile sheet); collapsible groups (Workspace, Academic, People, Administration); active item marked with a blue inset bar; planned modules show a `P#` phase chip and are non-committal links.
 - Top bar — sticky, 64 px, translucent; mobile menu trigger, breadcrumbs, search with ⌘K hint, theme selector, notifications dropdown with unread dot, account menu with institution switching.
-- Content — page header (micro-label context line + title + status badge), then card sections.
+- Content — a photographic **page cover** (section 14.5) at the top of every route, then the page header (micro-label context line + title + status badge) and card sections. The cover does not repeat the page title.
 
 ---
 
@@ -978,7 +983,177 @@ This document is a product-design blueprint and visual wireframe guide. It is no
 
 ---
 
-## 14. Revision history
+## 14. Advanced visual redesign (v2.0)
+
+This section defines the advanced design that is implemented across the site. It keeps every route, role, field, action and exact functional copy from sections 11–12. Where the older visual notes in section 12.11 (illustrations, navy-only shell) or the centered auth layout in section 12.12 conflict with this section, **section 14 wins**. Section 12.12 remains the visual reference for brand colours, hierarchy and content; section 14 takes those references to a sharper, photo-led level.
+
+### 14.1 Design direction
+
+- **Style:** premium editorial academic platform. Confident navy, electric blue, large geometric type, real photography and generous white space.
+- **Light-first:** Cloud White and pale ice surfaces carry the content. Deep navy is used for the sidebar, top of the auth image panel, image overlays, the landing header and the footer.
+- **Photo-led:** real photography replaces decorative illustrations and abstract SVG scenes everywhere. Purely functional icons (Lucide) stay. The old bottom-of-page campus SVG and trust-card SVG are removed.
+- **Sharp and modern:** Sora replaces Space Grotesk for display type. Plus Jakarta Sans replaces Inter for interface text. Corners are slightly tighter on controls and softer on media cards.
+- **Calm operational screens:** dashboard and admin pages stay dense and scannable. The redesign changes the frame (cover photo, typography, surfaces, motion), not the data model or field order.
+
+### 14.2 Typography
+
+| Role | Family | Weight | Rules |
+| --- | --- | --- | --- |
+| Display / headings | **Sora** (`--font-heading`) | 600–700 | `letter-spacing: -0.035em` for display, `-0.02em` for section titles; line-height 1.05–1.2 |
+| Interface / body | **Plus Jakarta Sans** (`--font-sans`) | 400–600 | 14–16 px body, 1.55 line-height; medium for labels and nav |
+| Code / IDs / figures | **JetBrains Mono** (`--font-mono`) | 400–500 | Codes, slugs, registration numbers, small numerics |
+
+- Hero H1: `clamp(2.75rem, 6vw, 4.6rem)`, Sora 700, line-height 1.02.
+- Page cover title: Sora 600, 22–30 px, white on photo.
+- Page H1 inside content: Sora 600, 26–30 px. Page section titles: Sora 600, 16–20 px.
+- Micro-labels: Plus Jakarta Sans 700, 10–11 px, uppercase, 0.16em tracking.
+- All totals and table numerics use `font-variant-numeric: tabular-nums`.
+- Fonts load through `next/font/google` with `display: swap`. No external font `<link>` is added.
+
+### 14.3 Colour, surfaces and controls
+
+- Core palette stays: Midnight Navy `#0A1630` (new deeper value), Electric Blue `#2F6BFF`, Cloud White `#F5F7FC`, Teal `#12B8A6`.
+- Supporting values: Ice `#E8F1FF`, Sky `#DCEBFF`, Soft Border `#DDE6F4`, Ink `#0B1630`, Muted `#66748D`.
+- Sidebar: deep navy gradient from `#0A1630` to `#0D1D3D`, white wordmark, soft blue active pill with a bright left edge.
+- Top bar: 64 px, glass white (`backdrop-blur`), thin border, route-aware breadcrumb, soft-shadow search field.
+- Cards and surfaces: `rounded-2xl` (18–22 px), white surface, 1 px soft border, low navy shadow; hover lifts 2 px on pointer devices only. Cards never carry heavy shadows by default.
+- Controls: inputs 44–48 px tall, radius 14 px; primary buttons pill/14 px radius with blue-to-royal gradient and subtle shadow. Focus ring stays 3 px Electric Blue.
+- Photo overlays: horizontal navy gradient `rgba(6,15,35,.90)` to transparent for copy; vertical bottom gradient for captions. Text on photo is always white.
+
+### 14.4 Image library
+
+All site photography lives in `public/images/orvia/`. Each file is a real-looking photograph of higher education in Nigeria: natural light, contemporary campus architecture, African students and lecturers, no baked-in text, logos or watermarks. Images are served through `next/image` with responsive `sizes` and meaningful alt text.
+
+| File | Subject | Main use |
+| --- | --- | --- |
+| `hero-campus.jpg` | Modern campus building with students walking, clear morning light | Homepage hero, scheduling/generation covers |
+| `campus-hall.jpg` | Grand columned university hall with lawn and trees | Trust card, auth split panel, invite/access covers |
+| `students-collab.jpg` | Diverse students talking and walking together on campus | Members, claims, sign-ups, student overview |
+| `lecture-hall.jpg` | Full modern tiered lecture theatre in session | Timetables, facilities, timetable covers |
+| `study-library.jpg` | Students studying with laptops in a bright library | Academics, courses, programmes, AI learning |
+| `lecturer-teaching.jpg` | Lecturer teaching at the board in a modern classroom | Lecturer portal, workload, scheduling covers |
+| `campus-quad.jpg` | Green campus quad and buildings at golden hour | Calendar, institution/platform overview |
+| `registration-desk.jpg` | Students arriving at a bright campus welcome desk | Get started, registration, onboarding |
+| `empty-classroom.jpg` | Wide crop of a modern lecture theatre with large windows | Rooms, buildings, availability |
+| `portrait-student.jpg` | Close crop of two smiling students with notebooks | Student profile |
+| `campus-gate.jpg` | Centred crop of the columned university hall and steps | Settings, platform institutions, access denied |
+| `tutor-session.jpg` | Wide crop of students studying together at a long library table | Tutor support, student groups |
+
+Image rules:
+- Never add a photo that contains visible text, branding or a watermark. Overlay text is HTML, never part of the file.
+- Hero and auth photos are `priority`; all other photos lazy-load.
+- Decorative overlays are `aria-hidden`. The image `alt` describes the scene, not the page.
+- Crop focus stays on faces or the building centre at all breakpoints.
+
+### 14.5 Page cover (all authenticated routes)
+
+Every authenticated page using `DashboardShell` opens with a **PageCover** component rendered once by the shell and selected from the current pathname. This guarantees every route has a real photo with no duplicate work per page.
+
+- **Shape:** full content width, 176–208 px tall on desktop, 164 px on mobile, radius 22 px, `overflow: hidden`, 1 px white/10 inner ring.
+- **Image:** `fill`, `object-cover`, grade overlay + left navy gradient. Gentle zoom on hover for pointer users; none for reduced motion.
+- **Copy:** left aligned, max width 620 px. Top micro-label = route group (for example `ACADEMIC ADMINISTRATION · CAMPUSES`). Title = one short editorial line from the map below (Sora 600, 22–30 px, white). Supporting line = one sentence (Plus Jakarta Sans, white 78%).
+- **Spacing:** 20 px gap to page content. The cover does not repeat the page H1. Cover titles are not headings in the document outline; they are a `p` inside a labelled decorative banner so the page keeps one H1.
+- **Fallback:** any unmatched authenticated path resolves to its section image and a generic line from the route group. This keeps future routes covered.
+- **Do not** render the cover on `/feeds/[token]` (machine endpoint) or on redirect-only routes.
+
+| Route / pattern | Image | Cover title |
+| --- | --- | --- |
+| `/institution` | `campus-quad.jpg` | Your campus, at a glance |
+| `/institution/settings` | `campus-gate.jpg` | A workspace that fits your institution |
+| `/institution/members` | `students-collab.jpg` | The right people, the right access |
+| `/institution/claims` | `students-collab.jpg` | Verify every claim with confidence |
+| `/institution/academics` | `study-library.jpg` | The structure behind every course |
+| `/institution/academics/campuses` | `campus-hall.jpg` | Every campus, connected |
+| `/institution/academics/faculties` | `campus-hall.jpg` | Faculties that shape the institution |
+| `/institution/academics/departments` | `study-library.jpg` | Departments working as one |
+| `/institution/academics/sessions` | `campus-quad.jpg` | Plan the academic year with clarity |
+| `/institution/academics/programmes` | `study-library.jpg` | Programmes ready for every cohort |
+| `/institution/academics/courses` | `study-library.jpg` | A curriculum that stays in step |
+| `/institution/academics/offerings` | `lecture-hall.jpg` | Every course, every semester, in place |
+| `/institution/academics/students` | `students-collab.jpg` | Every student counted and connected |
+| `/institution/academics/lecturers` | `lecturer-teaching.jpg` | The people behind the teaching |
+| `/institution/academics/groups` | `tutor-session.jpg` | Cohorts that learn together |
+| `/institution/academics/calendar` | `campus-quad.jpg` | The rhythm of the academic year |
+| `/institution/academics/programme-requests` | `study-library.jpg` | New programmes, reviewed fairly |
+| `/institution/facilities` | `empty-classroom.jpg` | Spaces ready for every class |
+| `/institution/facilities/buildings` | `campus-hall.jpg` | Buildings that anchor campus life |
+| `/institution/facilities/rooms` | `empty-classroom.jpg` | The right room for every session |
+| `/institution/facilities/features` | `empty-classroom.jpg` | Equipment you can count on |
+| `/institution/facilities/availability` | `empty-classroom.jpg` | Open windows, clear schedules |
+| `/institution/facilities/bookings` | `lecture-hall.jpg` | Bookings without double-booking |
+| `/institution/facilities/utilisation` | `lecture-hall.jpg` | See how every room performs |
+| `/institution/timetables` | `lecture-hall.jpg` | Timetables, from draft to live |
+| `/institution/timetables/drafts/[id]` | `lecture-hall.jpg` | Shape the week before it goes live |
+| `/institution/timetables/views` | `lecture-hall.jpg` | One live timetable, many views |
+| `/institution/timetables/versions` | `study-library.jpg` | Every published version, kept safe |
+| `/institution/timetables/versions/[id]` | `lecture-hall.jpg` | A fixed snapshot of the semester |
+| `/institution/timetables/availability` | `lecturer-teaching.jpg` | Windows that work for every lecturer |
+| `/institution/timetables/requests` | `lecturer-teaching.jpg` | Changes reviewed, conflicts caught |
+| `/institution/timetables/generate` | `hero-campus.jpg` | Let the scheduler build the draft |
+| `/institution/timetables/generate/[runId]` | `hero-campus.jpg` | Watch the timetable take shape |
+| `/institution/workloads` | `lecturer-teaching.jpg` | Balanced teaching, measured fairly |
+| `/lecturer` | `lecturer-teaching.jpg` | Your teaching day, clearly laid out |
+| `/lecturer/timetable` | `lecture-hall.jpg` | Your classes and changes in one view |
+| `/lecturer/workload` | `lecturer-teaching.jpg` | Know your hours, own your week |
+| `/student` | `students-collab.jpg` | Everything for your academic day |
+| `/student/timetable` | `lecture-hall.jpg` | Your week, published and clear |
+| `/student/profile` | `portrait-student.jpg` | Your record, your programme |
+| `/shared/calendar` | `campus-quad.jpg` | Dates that keep the semester moving |
+| `/platform` | `campus-quad.jpg` | The whole platform at a glance |
+| `/platform/institutions` | `campus-gate.jpg` | Every institution, accounted for |
+| `/platform/institutions/new` | `registration-desk.jpg` | A clean start for a new institution |
+| `/platform/institutions/[id]` | `campus-hall.jpg` | One institution, every detail |
+| `/platform/signups` | `students-collab.jpg` | Applications reviewed with care |
+
+### 14.6 Public, authentication and gateway screens
+
+**Homepage `/`**
+- Sticky navy glass header. Logo left, rounded pill nav, subtle active/hover pill, "Sign in" outline pill and "Get started" gradient pill.
+- Hero on a light ice gradient with grid and glow. Left: badge, large Sora headline with blue full stop, supporting copy, gradient CTA + outline CTA, info note, and a small trust row (Secure by design · Built for Nigerian institutions · One connected space). Right: a large real campus photo in a 4:3 rounded frame; the sample dashboard card floats over the lower-left of the photo on desktop and sits below it on mobile.
+- Capability cards become photo cards: a 16:10 image with a blue-tinted overlay and white icon tile, then title and body. Order stays Timetable, AI learning, Attendance, Tutor support.
+- "How it works" card stays on the left. "Trust and governance" becomes a full photo card using `campus-hall.jpg` with navy overlay, white copy and three glass badges. No illustration.
+- Dark navy footer with logo, tagline, link row and gradient "Get started" button.
+
+**Authentication (all `(auth)` routes)**
+- Split-screen shell. Left panel (`lg` and up, 46% width): full-height `campus-hall.jpg` with navy gradient overlay, Orvia wordmark, sharp editorial headline "One connected academic space.", short supporting line, three benefit rows and a small bottom credit line. On mobile the photo becomes a 200 px rounded banner above the form.
+- Right panel: light ice gradient, scrollable, centered form column (max width 640 px for sign-up/registration forms, 460 px for sign-in/reset/confirm). A tip line sits beneath the card.
+- Sign-in, sign-up chooser and get-started keep every existing field, link and copy item. Sign-up institution rows use a small `campus-hall.jpg` thumbnail in place of the generic icon. The error/info banners are polished to match the new radii.
+- No SVG building illustration remains in the auth layout.
+
+**Onboarding `/onboarding`, no-access `/no-access`, invite `/invite/[token]`**
+- Same photo-led brand language: a soft full-page ice gradient with a photo header card (or side image card on wide screens), navy overlay and white editorial line. The functional cards keep all existing copy and actions.
+- Use `registration-desk.jpg` for onboarding, `campus-gate.jpg` for no-access and `campus-hall.jpg` for invitations.
+
+### 14.7 Shell and component updates
+
+- `DashboardShell` renders `PageCover` before children. Content max width stays 1500 px; page gutter grows to 20–28 px on desktop.
+- Sidebar and icon rail use the deep navy gradient. Active navigation uses a rounded blue pill and a bright indicator; section labels are lighter and more legible.
+- Topbar breadcrumb derives from the route map (for example `Institution / Academics / Campuses`) instead of always ending in "Dashboard".
+- Global card, input, button and table surfaces inherit the new radius, border and font tokens. No form behaviour, validation, action or permission changes.
+- Mobile: topbar menu, stacked cover copy and single-column hero. Tap targets remain at least 44 px.
+
+### 14.8 Motion, accessibility and performance
+
+- Hero media and cover images fade and rise 12 px on first paint (500 ms, `cubic-bezier(.2,.8,.2,1)`), staggered 70–80 ms for cards. Motion is disabled under `prefers-reduced-motion: reduce`.
+- Photo cards and buttons lift 2 px and deepen shadows on hover; focus rings never disappear.
+- All photos have alt text; overlays are hidden from assistive tech. Cover titles are not headings, so each page keeps a single H1.
+- Hero and auth photos use `priority` and explicit `sizes`. All other photos are lazy with responsive `sizes`.
+- Target: no layout shift from photos (`fill` with fixed aspect/height containers), readable contrast on overlays (navy 85–92% behind white text).
+
+### 14.9 Implementation and live verification
+
+1. Update this specification (this section) before implementation.
+2. Add the photo library under `public/images/orvia/`.
+3. Load Sora, Plus Jakarta Sans and JetBrains Mono in the root layout and map tokens in `globals.css`.
+4. Add `PageCover` and the route map; wire into `DashboardShell`.
+5. Rebuild homepage, auth layout/pages and gateway cards with the new photo system.
+6. Restyle the shared shell and UI primitives without changing behaviour.
+7. Run `npx tsc --noEmit -p tsconfig.json` and `npx next build`. Check public and auth pages in preview at desktop and mobile widths.
+8. Commit and push to `main`, wait for the Vercel deployment, then open `https://www.kds.name.ng` (the apex `https://kds.name.ng` redirects there) and verify the new fonts, images and key pages in a live browser.
+
+---
+
+## 15. Revision history
 
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
@@ -988,3 +1163,4 @@ This document is a product-design blueprint and visual wireframe guide. It is no
 | 1.3 | 2026-12-26 | Design | Added section 12.12 visual references: embedded the three reference screenshots (homepage, sign-in, sign-up) |
 | 1.4 | 2026-12-26 | Design | Added /get-started choice route; removed unused institution identifier field from sign-in form |
 | 1.5 | 2026-12-26 | Design | Removed unused .orvia-hero-bg CSS class; added section 11.8 subdomain routing rules |
+| 2.0 | 2026-12-28 | Design | Added section 14 advanced visual redesign: Sora + Plus Jakarta Sans + JetBrains Mono, real photo library, photo cover on every authenticated route, new homepage and split-screen auth, live verification plan |

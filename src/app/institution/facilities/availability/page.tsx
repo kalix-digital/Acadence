@@ -71,7 +71,7 @@ export default async function AvailabilityPage({
     <div className="space-y-5">
       <div>
         <FacilitiesBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Room availability</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Room availability</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           A booking must fit inside one of these windows. A room with no window in a
           semester cannot be booked, which is also what makes the utilisation report

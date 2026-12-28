@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { GraduationCap } from "lucide-react";
 import { railItemsFor } from "@/config/navigation";
 import { cn } from "@/lib/utils";
@@ -22,6 +25,7 @@ function initials(name: string) {
 }
 
 export function IconRail({ identity }: { identity: ShellIdentity }) {
+  const pathname = usePathname();
   const homeHref =
     identity.homeHref ??
     (identity.variant === "platform" ? "/platform" : "/institution");
@@ -30,19 +34,23 @@ export function IconRail({ identity }: { identity: ShellIdentity }) {
   );
 
   return (
-    <aside className="hidden w-16 shrink-0 flex-col items-center gap-2 border-r border-sidebar-border bg-sidebar/80 py-5 lg:flex">
+    <aside className="hidden w-[68px] shrink-0 flex-col items-center gap-2 border-r border-white/8 bg-[#081327] py-5 lg:flex">
       <Link
         href={homeHref}
         aria-label="Orvia home"
-        className="mb-4 grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+        className="mb-4 grid size-10 place-items-center rounded-[0.9rem] bg-gradient-to-br from-[#4A85FF] to-[#2153DA] text-white shadow-lg shadow-primary/30"
       >
         <GraduationCap className="size-5" />
       </Link>
 
       <nav className="flex flex-1 flex-col items-center gap-1.5">
-        {items.map((item, index) => {
+        {items.map((item) => {
           const Icon = item.icon;
-          const active = index === 0;
+          const active =
+            pathname === item.href ||
+            (item.href !== "/institution" &&
+              item.href !== "/platform" &&
+              pathname.startsWith(`${item.href}/`));
           const planned = Boolean(item.phase);
 
           return (
@@ -54,12 +62,12 @@ export function IconRail({ identity }: { identity: ShellIdentity }) {
                   aria-current={active ? "page" : undefined}
                   aria-disabled={planned || undefined}
                   className={cn(
-                    "grid size-10 place-items-center rounded-xl text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                    active && "bg-sidebar-accent text-primary ring-1 ring-primary/30",
-                    planned && "text-sidebar-foreground/35",
+                    "grid size-10 place-items-center rounded-xl text-white/55 transition-colors hover:bg-white/8 hover:text-white",
+                    active && "bg-white/10 text-[#8DB7FF] ring-1 ring-white/15",
+                    planned && "text-white/30",
                   )}
                 >
-                  <Icon className="size-5" />
+                  <Icon className="size-[1.15rem]" />
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="right">
@@ -73,8 +81,8 @@ export function IconRail({ identity }: { identity: ShellIdentity }) {
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <Avatar className="size-9 ring-1 ring-sidebar-border">
-            <AvatarFallback className="bg-sidebar-accent text-xs text-sidebar-accent-foreground">
+          <Avatar className="size-9 ring-1 ring-white/15">
+            <AvatarFallback className="bg-white/10 text-xs font-semibold text-white">
               {initials(identity.user.name)}
             </AvatarFallback>
           </Avatar>

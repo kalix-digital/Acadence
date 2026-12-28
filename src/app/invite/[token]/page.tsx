@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { GraduationCap, Mail, ShieldAlert } from "lucide-react";
 import {
   AutoAcceptInvitation,
@@ -8,6 +9,7 @@ import {
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/config/site";
+import { COVER_IMAGES } from "@/config/visuals";
 import { isSupabaseConfigured } from "@/config/env";
 import { ROLE_LABELS } from "@/lib/auth/capabilities";
 import { createClient } from "@/lib/supabase/server";
@@ -20,19 +22,38 @@ export const dynamic = "force-dynamic";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="dashboard-surface flex min-h-svh flex-col items-center justify-center px-5 py-12">
-      <Link href="/" className="mb-8 flex items-center gap-2.5">
-        <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/30">
-          <GraduationCap className="size-5" />
-        </span>
-        <span className="text-lg font-semibold tracking-tight">{APP_NAME}</span>
-      </Link>
-      <div className="w-full max-w-md rounded-2xl border border-border/70 bg-card/90 p-6 shadow-2xl shadow-primary/5">
-        {children}
+    <main className="relative flex min-h-svh items-center justify-center overflow-hidden bg-[linear-gradient(160deg,#EEF5FF_0%,#F8FAFF_50%,#EAF2FF_100%)] px-4 py-8 sm:px-6 sm:py-12">
+      <div aria-hidden className="orvia-grid-pattern pointer-events-none absolute inset-0 opacity-70" />
+      <div className="relative w-full max-w-md">
+        <Link href="/" className="mb-6 flex w-fit items-center gap-2.5">
+          <span className="grid size-10 place-items-center rounded-[0.85rem] bg-gradient-to-br from-[#4A85FF] to-[#2153DA] text-white shadow-lg shadow-primary/30">
+            <GraduationCap className="size-5" />
+          </span>
+          <span className="orvia-wordmark text-[1.35rem] font-bold text-[#071126]">{APP_NAME}</span>
+        </Link>
+
+        <div className="overflow-hidden rounded-[1.75rem] border border-white/80 bg-white/92 shadow-[0_36px_80px_-40px_rgba(10,22,48,0.45)] backdrop-blur-xl">
+          <div className="relative h-36 overflow-hidden bg-[#081327]">
+            <Image
+              src={COVER_IMAGES.campusHall}
+              alt="Columned university hall at golden hour"
+              fill
+              priority
+              sizes="(min-width: 448px) 448px, 100vw"
+              className="object-cover object-center"
+            />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#061025]/85 via-[#061025]/25 to-transparent" />
+            <p className="absolute bottom-4 left-5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/75">
+              You&apos;re invited to Orvia
+            </p>
+          </div>
+          <div className="p-6">{children}</div>
+        </div>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Access is by institutional invitation only.
+        </p>
       </div>
-      <p className="mt-6 text-xs text-muted-foreground">
-        Access is by institutional invitation only.
-      </p>
     </main>
   );
 }
@@ -40,14 +61,14 @@ function Shell({ children }: { children: React.ReactNode }) {
 function Invalid({ title, message }: { title: string; message: string }) {
   return (
     <Shell>
-      <span className="grid size-11 place-items-center rounded-xl bg-destructive/10 text-destructive ring-1 ring-destructive/25">
+      <span className="grid size-11 place-items-center rounded-2xl bg-destructive/10 text-destructive ring-1 ring-destructive/20">
         <ShieldAlert className="size-5" />
       </span>
-      <h1 className="mt-5 text-xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="mt-5 font-heading text-[1.65rem] font-bold leading-tight tracking-[-0.035em] text-[#071126]">{title}</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {message}
       </p>
-      <Button asChild variant="outline" className="mt-6 h-9 rounded-xl">
+      <Button asChild variant="outline" className="mt-6 h-10 rounded-xl">
         <Link href="/sign-in">Go to sign in</Link>
       </Button>
     </Shell>
@@ -123,10 +144,10 @@ export default async function InvitePage({
 
   return (
     <Shell>
-      <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+      <p className="text-[0.66rem] font-bold uppercase tracking-[0.16em] text-primary">
         {invitation.institution_name}
       </p>
-      <h1 className="mt-1 text-xl font-semibold tracking-tight">
+      <h1 className="mt-1.5 font-heading text-[1.65rem] font-bold leading-tight tracking-[-0.035em] text-[#071126]">
         You have been invited as {roleLabel}
       </h1>
       <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -136,7 +157,7 @@ export default async function InvitePage({
       {query.error === "accept" && (
         <p
           role="alert"
-          className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          className="mt-4 rounded-xl border border-destructive/25 bg-destructive/8 px-3.5 py-2.5 text-xs text-destructive"
         >
           The invitation could not be accepted. Sign in with the invited address and try
           again, or ask your administrator for a new invitation.
@@ -197,7 +218,7 @@ export default async function InvitePage({
           <>
             <p
               role="alert"
-              className="rounded-xl border border-chart-5/30 bg-chart-5/10 px-3 py-2 text-xs text-chart-5"
+              className="rounded-xl border border-chart-5/30 bg-chart-5/10 px-3.5 py-2.5 text-xs text-chart-5"
             >
               You are signed in as {user.email}, but this invitation was issued
               to {invitation.email}. Sign out and sign in with the invited

@@ -57,7 +57,7 @@ export default async function FeaturesPage({
     <div className="space-y-5">
       <div>
         <FacilitiesBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Room features</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Room features</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           The institution keeps its own catalogue — projectors, laboratory benches,
           hearing loops — so equipment can be filtered and checked rather than described

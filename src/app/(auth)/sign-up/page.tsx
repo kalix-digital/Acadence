@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, GraduationCap } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, ArrowUpRight, Building2 } from "lucide-react";
 import { isSupabaseConfigured } from "@/config/env";
 import { activeInstitutionOptions } from "@/lib/institutions/signups";
 import { requestOrigin, tenantHost } from "@/lib/site-url";
-import { APP_NAME } from "@/config/site";
+import { COVER_IMAGES } from "@/config/visuals";
 
 export const metadata: Metadata = { title: "Create an account" };
 
@@ -26,51 +27,45 @@ export default async function SignUpChooserPage() {
   const origin = await requestOrigin();
 
   return (
-    <div className="relative z-10">
-      {/* Top bar: logo left, back button right */}
-      <div className="mb-8 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/30">
-            <GraduationCap className="size-4" />
-          </span>
-          <span className="text-base font-bold tracking-tight text-[#071126]">{APP_NAME}</span>
-        </div>
+    <div className="w-full">
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <p className="text-[0.66rem] font-bold uppercase tracking-[0.18em] text-primary">
+          Join your campus
+        </p>
         <Link
           href="/sign-in"
-          className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card px-4 py-2 text-sm font-medium text-[#071126] transition-colors hover:bg-muted"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border/80 bg-white/75 px-4 text-xs font-semibold text-[#0B1630] backdrop-blur transition-colors hover:border-primary/30 hover:bg-white"
         >
           <span aria-hidden>←</span> Back to Sign In
         </Link>
       </div>
 
-      {/* Headings */}
-      <div className="mb-6 text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-[#071126] sm:text-3xl">
+      <div className="mb-6">
+        <h1 className="font-heading text-[2rem] font-bold leading-[1.08] tracking-[-0.04em] text-[#071126] sm:text-[2.35rem]">
           Create an Orvia account
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          First choose your institution. Then sign up as staff or as a student
-        </p>
-        <p className="text-sm text-muted-foreground">
-          on that institution&apos;s page. Institutions register separately.
+        <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          First choose your institution. Then sign up as staff or as a student on that
+          institution&apos;s page. Institutions register separately.
         </p>
       </div>
 
       {!isSupabaseConfigured && (
-        <p className="mb-4 rounded-xl border border-chart-5/30 bg-chart-5/10 px-3 py-2 text-xs text-chart-5">
+        <p className="mb-4 rounded-xl border border-chart-5/30 bg-chart-5/10 px-3.5 py-2.5 text-xs text-chart-5">
           Supabase is not configured yet, so sign-up cannot complete in this environment.
         </p>
       )}
 
-      {/* Select Your Institution card */}
-      <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-xl shadow-primary/10 sm:p-6">
-        <div className="mb-4 flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-full bg-primary/10 text-primary">
+      <div className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_30px_70px_-38px_rgba(10,22,48,0.45)] backdrop-blur-xl sm:p-7">
+        <div className="mb-5 flex items-center gap-3">
+          <span className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary">
             <Building2 className="size-5" />
           </span>
           <div>
-            <h2 className="text-base font-bold text-[#071126]">Select Your Institution</h2>
-            <p className="text-xs text-muted-foreground">
+            <h2 className="font-heading text-[1.05rem] font-semibold tracking-[-0.02em] text-[#071126]">
+              Select Your Institution
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Choose from the list of active institutions below.
             </p>
           </div>
@@ -78,47 +73,66 @@ export default async function SignUpChooserPage() {
 
         <div className="space-y-3">
           {institutions.length === 0 ? (
-            <p className="rounded-xl border border-border/70 p-4 text-sm text-muted-foreground">
+            <div className="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground">
               No active institutions are available yet.
-            </p>
+            </div>
           ) : (
             institutions.map((institution) => (
               <div
                 key={institution.id}
-                className="flex items-center gap-3 rounded-xl border border-border/60 p-4"
+                className="group flex flex-col gap-3 rounded-2xl border border-border/80 bg-white p-3.5 transition-colors hover:border-primary/35 hover:bg-[#F8FBFF] sm:flex-row sm:items-center"
               >
-                <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                  <Building2 className="size-6" />
+                <span className="relative h-16 w-full shrink-0 overflow-hidden rounded-xl bg-[#0A1630] sm:size-16">
+                  <Image
+                    src={COVER_IMAGES.campusHall}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-[#071126]">{institution.name}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  <p className="font-heading text-[0.95rem] font-semibold tracking-[-0.015em] text-[#071126]">
+                    {institution.name}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     Sign up as staff or as a student at this institution.
                   </p>
                 </div>
                 <Link
                   href={institutionHref(institution.slug, origin)}
-                  className="shrink-0 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-[#3270FF] to-[#1E4FD8] px-4 text-xs font-semibold text-white shadow-[0_10px_20px_-12px_rgba(47,107,255,0.85)] transition-all hover:brightness-110"
                 >
-                  Continue <span aria-hidden>→</span>
+                  Continue <ArrowRight className="size-3.5" />
                 </Link>
               </div>
             ))
           )}
         </div>
 
-        {/* OR divider */}
         <div className="relative my-5">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-border/60" />
+            <span className="w-full border-t border-border/70" />
           </div>
           <div className="relative flex justify-center">
-            <span className="bg-card px-3 text-xs font-medium text-muted-foreground">OR</span>
+            <span className="rounded-full bg-white px-3 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              OR
+            </span>
           </div>
         </div>
 
-        {/* Info banner */}
-        <div className="flex items-start gap-3 rounded-xl bg-primary/5 px-4 py-3">
+        <Link
+          href="/register-institution"
+          className="group flex items-center justify-between gap-3 rounded-2xl border border-primary/18 bg-gradient-to-r from-[#EAF2FF] to-[#F5F9FF] px-4 py-3.5 transition-colors hover:border-primary/40"
+        >
+          <span>
+            <span className="block font-heading text-sm font-semibold text-[#071126]">Register a new institution</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">Bring a new school onto Orvia.</span>
+          </span>
+          <ArrowUpRight className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </Link>
+
+        <div className="mt-4 flex items-start gap-3 rounded-2xl bg-primary/5 px-4 py-3">
           <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary text-[0.65rem] font-bold text-primary-foreground">
             i
           </span>
@@ -130,20 +144,10 @@ export default async function SignUpChooserPage() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/sign-in" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href="/sign-in" className="font-semibold text-primary underline-offset-4 hover:underline">
           Sign in.
         </Link>
       </p>
-
-      {/* Footer */}
-      <footer className="mt-10 border-t border-border/40 pt-4 text-center text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-2">
-          <GraduationCap className="size-3.5 text-primary" />
-          <span className="font-semibold text-[#071126]">{APP_NAME}</span>
-          <span className="text-border">|</span>
-          One connected academic space.
-        </span>
-      </footer>
     </div>
   );
 }

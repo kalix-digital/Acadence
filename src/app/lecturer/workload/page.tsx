@@ -54,7 +54,7 @@ export default async function LecturerWorkloadPage({
         >
           ← My timetable
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">My workload</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">My workload</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Contact hours come from the semester&apos;s live published timetable. Non-teaching load
           is entered by your department and is fixed once the workload is approved.

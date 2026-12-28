@@ -77,7 +77,7 @@ export default async function CalendarPage({
     <div className="space-y-5">
       <div>
         <AcademicsBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Academic calendar</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Academic calendar</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Events belong to a session and may be narrowed to one semester.
           Teaching weeks are derived from the semester&apos;s teaching window and

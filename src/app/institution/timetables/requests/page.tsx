@@ -184,7 +184,7 @@ export default async function ChangeRequestsPage({
     <div className="space-y-5">
       <div>
         <TimetablesBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Change requests</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Change requests</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           A lecturer asks for one published entry to move. Approval checks the change against the
           same conflicts as a normal publication, records the report, and publishes a new version;

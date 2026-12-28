@@ -68,7 +68,7 @@ export default async function GroupsPage({
     <div className="space-y-5">
       <div>
         <AcademicsBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Student groups</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Student groups</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           A group is a cohort: programme, level and session. Membership is
           many-to-many, so a student can sit in a cohort group and a lab group at

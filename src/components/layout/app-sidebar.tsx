@@ -20,7 +20,6 @@ function NavSectionBlock({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(true);
-  const Chevron = ChevronDown;
   const items = section.items.filter(
     (item) => !item.capability || capabilities.includes(item.capability),
   );
@@ -33,10 +32,10 @@ function NavSectionBlock({
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/45 transition-colors hover:text-sidebar-foreground/80"
+        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-[0.66rem] font-bold uppercase tracking-[0.18em] text-white/38 transition-colors hover:text-white/70"
       >
         {section.label}
-        <Chevron
+        <ChevronDown
           className={cn("size-3.5 transition-transform", !open && "-rotate-90")}
         />
       </button>
@@ -45,7 +44,11 @@ function NavSectionBlock({
         <ul className="space-y-0.5">
           {items.map((item) => {
             const Icon = item.icon;
-            const active = item.href === pathname;
+            const active =
+              pathname === item.href ||
+              (item.href !== "/institution" &&
+                item.href !== "/platform" &&
+                pathname.startsWith(`${item.href}/`));
             const planned = Boolean(item.phase);
 
             return (
@@ -56,22 +59,29 @@ function NavSectionBlock({
                   aria-current={active ? "page" : undefined}
                   aria-disabled={planned || undefined}
                   className={cn(
-                    "group flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-sidebar-foreground/80 transition-colors",
+                    "group relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[0.82rem] font-medium text-white/68 transition-all duration-200",
                     active
-                      ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-[inset_2px_0_0_0_var(--primary)]"
-                      : "hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
-                    planned && "text-sidebar-foreground/45",
+                      ? "bg-gradient-to-r from-[#2F6BFF]/35 to-[#2F6BFF]/10 text-white shadow-[inset_0_0_0_1px_rgba(141,183,255,0.22)]"
+                      : "hover:bg-white/7 hover:text-white",
+                    planned && "text-white/32",
                   )}
                 >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute left-0 h-5 w-[3px] rounded-r-full bg-[#7FB2FF] transition-opacity",
+                      active ? "opacity-100" : "opacity-0",
+                    )}
+                  />
                   <Icon
                     className={cn(
                       "size-4 shrink-0",
-                      active ? "text-primary" : "text-sidebar-foreground/50",
+                      active ? "text-[#8DB7FF]" : "text-white/45 group-hover:text-white/70",
                     )}
                   />
                   <span className="truncate">{item.label}</span>
                   {planned && (
-                    <span className="ml-auto rounded-md border border-sidebar-border px-1.5 py-0.5 text-[0.6rem] uppercase tracking-wide text-sidebar-foreground/40">
+                    <span className="ml-auto rounded-md border border-white/12 px-1.5 py-0.5 text-[0.55rem] uppercase tracking-wide text-white/35">
                       P{item.phase}
                     </span>
                   )}
@@ -103,22 +113,20 @@ export function SidebarNav({
   const sections = sectionsFor(variant, role);
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 px-4 py-5">
-        <span className="grid size-9 place-items-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/30">
+    <div className="flex h-full flex-col bg-gradient-to-b from-[#0A1630] to-[#0D1D3D]">
+      <div className="flex items-center gap-3 px-5 py-5">
+        <span className="grid size-10 place-items-center rounded-[0.85rem] bg-gradient-to-br from-[#4A85FF] to-[#2153DA] text-white shadow-lg shadow-primary/30">
           <GraduationCap className="size-5" />
         </span>
         <div className="leading-tight">
-          <p className="text-sm font-semibold tracking-tight text-sidebar-foreground">
-            Orvia
-          </p>
-          <p className="text-[0.7rem] text-sidebar-foreground/50">
+          <p className="orvia-wordmark text-[1.05rem] font-bold text-white">Orvia</p>
+          <p className="text-[0.68rem] font-medium text-white/45">
             Academic operations
           </p>
         </div>
       </div>
 
-      <div className="flex-1 space-y-5 overflow-y-auto px-2 pb-4">
+      <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
         {sections.map((section) => (
           <NavSectionBlock
             key={section.id}
@@ -129,9 +137,12 @@ export function SidebarNav({
         ))}
       </div>
 
-      <div className="m-3 rounded-xl border border-sidebar-border bg-sidebar-accent/60 p-3">
-        <p className="text-xs font-medium text-sidebar-foreground">{roleLabel}</p>
-        <p className="mt-1 text-[0.7rem] leading-relaxed text-sidebar-foreground/55">
+      <div className="m-3 rounded-2xl border border-white/10 bg-white/6 p-3.5 backdrop-blur-sm">
+        <p className="flex items-center gap-2 text-xs font-semibold text-white">
+          <span className="size-1.5 rounded-full bg-[#2DD4BF]" />
+          {roleLabel}
+        </p>
+        <p className="mt-1 text-[0.68rem] leading-relaxed text-white/45">
           Navigation is limited to your role.
         </p>
       </div>

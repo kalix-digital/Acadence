@@ -67,7 +67,7 @@ export default async function FacilitiesOverviewPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Classrooms & facilities</h1>
+        <h1 className="text-2xl font-heading font-semibold tracking-[-0.025em]">Classrooms & facilities</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Every room belongs to a building on a campus, and every booking is checked
           against the room&apos;s capacity, its availability window and the bookings
@@ -79,7 +79,7 @@ export default async function FacilitiesOverviewPage() {
 
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-border/70 bg-card/60 p-4">
+          <div key={stat.label} className="rounded-2xl border border-border/70 bg-card p-4 shadow-[0_1px_2px_rgba(10,22,48,0.04),0_16px_40px_-36px_rgba(10,22,48,0.35)]">
             <p className="text-xs text-muted-foreground">{stat.label}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{stat.value}</p>
           </div>

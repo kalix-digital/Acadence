@@ -119,7 +119,7 @@ export default async function TimetableDraftPage({
       <div>
         <TimetablesBackLink />
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{draft.title}</h1>
+          <h1 className="text-2xl font-heading font-semibold tracking-[-0.025em]">{draft.title}</h1>
           <TimetableStatusBadge status={draft.status} />
         </div>
         <p className="mt-1 text-sm text-muted-foreground">

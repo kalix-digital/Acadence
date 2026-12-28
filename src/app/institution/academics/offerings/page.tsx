@@ -83,7 +83,7 @@ export default async function OfferingsPage({
     <div className="space-y-5">
       <div>
         <AcademicsBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Course offerings</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Course offerings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           An offering is one course in one semester: a coordinator, the lecturers
           who teach it, and the student groups that attend. Timetabling in Phase 6

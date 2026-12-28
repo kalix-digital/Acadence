@@ -66,7 +66,7 @@ export default async function CoursesPage({
     <div className="space-y-5">
       <div>
         <AcademicsBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Courses and curriculum</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Courses and curriculum</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Courses belong to a department. A programme&apos;s curriculum links the
           courses it requires, at a level and as required or elective.

@@ -67,7 +67,7 @@ export default async function LecturerAvailabilityPage({
     <div className="space-y-5">
       <div>
         <TimetablesBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Lecturer availability</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Lecturer availability</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Weekly windows per lecturer per semester. Conflict detection treats an entry outside them
           as a hard conflict, and suggested slots stay inside them.

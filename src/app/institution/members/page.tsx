@@ -77,7 +77,7 @@ export default async function MembersPage({
         >
           <ArrowLeft className="size-3.5" /> Dashboard
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">
           Members and roles
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

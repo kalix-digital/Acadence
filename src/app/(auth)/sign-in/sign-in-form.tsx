@@ -21,48 +21,58 @@ export function SignInForm({
   const [state, formAction, pending] = useActionState(signInAction, initialState);
 
   return (
-    <form action={formAction} className="space-y-3">
+    <form action={formAction} className="space-y-3.5">
       <input type="hidden" name="next" value={next} />
 
-      {/* Email / student ID */}
-      <div className="relative">
-        <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          defaultValue={defaultEmail || undefined}
-          placeholder="Email / student ID"
-          className="h-11 rounded-xl pl-10"
-        />
+      <div className="space-y-1.5">
+        <label htmlFor="email" className="text-xs font-semibold text-[#253451]">
+          Email / student ID
+        </label>
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            defaultValue={defaultEmail || undefined}
+            placeholder="Email / student ID"
+            className="h-12 rounded-2xl pl-10"
+          />
+        </div>
       </div>
 
-      {/* Password */}
-      <div className="relative">
-        <Lock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          placeholder="Password"
-          className="h-11 rounded-xl pl-10 pr-28"
-        />
-        <Link
-          href="/forgot-password"
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary hover:underline"
-        >
-          Forgot password?
-        </Link>
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="password" className="text-xs font-semibold text-[#253451]">
+            Password
+          </label>
+          <Link
+            href="/forgot-password"
+            className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
+        <div className="relative">
+          <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            placeholder="Password"
+            className="h-12 rounded-2xl pl-10"
+          />
+        </div>
       </div>
 
       {state.status === "error" && (
         <p
           role="alert"
-          className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          className="rounded-xl border border-destructive/25 bg-destructive/8 px-3.5 py-2.5 text-xs text-destructive"
         >
           {state.message}
         </p>
@@ -71,14 +81,14 @@ export function SignInForm({
       <Button
         type="submit"
         disabled={pending || !configured}
-        className="h-11 w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
+        className="h-12 w-full rounded-2xl text-[0.95rem]"
       >
         {pending && <Loader2 className="animate-spin" />}
         Sign in
       </Button>
 
       {!configured && (
-        <p className="rounded-xl border border-chart-5/30 bg-chart-5/10 px-3 py-2 text-xs text-chart-5">
+        <p className="rounded-xl border border-chart-5/30 bg-chart-5/10 px-3.5 py-2.5 text-xs text-chart-5">
           Supabase is not configured. Add your project URL and anon key to
           <span className="font-mono"> .env.local</span> to enable sign-in.
         </p>

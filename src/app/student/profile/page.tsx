@@ -47,7 +47,7 @@ export default async function StudentProfilePage({
         <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
           {context.institution?.name}
         </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">Your profile</h1>
+        <h1 className="mt-1 text-2xl font-heading font-semibold tracking-[-0.025em]">Your profile</h1>
       </div>
 
       {params.submitted && (

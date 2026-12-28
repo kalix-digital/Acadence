@@ -66,7 +66,7 @@ export default async function StudentsPage({
     <div className="space-y-5">
       <div>
         <AcademicsBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Students</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Students</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           A student record exists before any account does: import or enter the
           roster now, and link each person to an account when they accept an

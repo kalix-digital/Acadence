@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-space-grotesk);
+  --font-heading: var(--font-heading);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,62 +49,62 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.875rem;
 
-  /* Orvia brand tokens */
-  --background: #F5F7FC;
-  --foreground: #17233B;
+  /* Orvia v2 brand tokens */
+  --background: #F4F7FC;
+  --foreground: #0B1630;
   --card: #FFFFFF;
-  --card-foreground: #17233B;
+  --card-foreground: #0B1630;
   --popover: #FFFFFF;
-  --popover-foreground: #17233B;
-  --primary: #356DFF;
+  --popover-foreground: #0B1630;
+  --primary: #2F6BFF;
   --primary-foreground: #FFFFFF;
-  --secondary: #EAF1FD;
-  --secondary-foreground: #17233B;
-  --muted: #EEF2F8;
-  --muted-foreground: #69758B;
-  --accent: #E6EFFE;
-  --accent-foreground: #17233B;
+  --secondary: #E8F1FF;
+  --secondary-foreground: #0B1630;
+  --muted: #EEF3FA;
+  --muted-foreground: #66748D;
+  --accent: #E3EEFF;
+  --accent-foreground: #0B1630;
   --destructive: #DC2626;
-  --border: #E5EAF2;
-  --input: #E5EAF2;
-  --ring: #356DFF;
+  --border: #DDE6F4;
+  --input: #D6E1F1;
+  --ring: #2F6BFF;
 
-  --chart-1: #356DFF;
-  --chart-2: #16B8A6;
-  --chart-3: #8B5CF6;
+  --chart-1: #2F6BFF;
+  --chart-2: #12B8A6;
+  --chart-3: #7C5CFF;
   --chart-4: #10B981;
   --chart-5: #F59E0B;
 
-  --sidebar: #101B35;
-  --sidebar-foreground: #E8ECF5;
-  --sidebar-primary: #356DFF;
+  --sidebar: #0A1630;
+  --sidebar-foreground: #E8EEF9;
+  --sidebar-primary: #2F6BFF;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #18243D;
+  --sidebar-accent: #16284B;
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #1E2A4A;
-  --sidebar-ring: #356DFF;
+  --sidebar-border: #1B2C50;
+  --sidebar-ring: #4F8CFF;
 }
 
 .dark {
-  --background: #0B1220;
-  --foreground: #E8ECF5;
-  --card: #101B35;
-  --card-foreground: #E8ECF5;
-  --popover: #101B35;
-  --popover-foreground: #E8ECF5;
+  --background: #081224;
+  --foreground: #E8EEF9;
+  --card: #0E1B33;
+  --card-foreground: #E8EEF9;
+  --popover: #0E1B33;
+  --popover-foreground: #E8EEF9;
   --primary: #5B8CFF;
-  --primary-foreground: #0B1220;
-  --secondary: #18243D;
-  --secondary-foreground: #E8ECF5;
-  --muted: #141F33;
-  --muted-foreground: #9AA8C2;
-  --accent: #1A2740;
-  --accent-foreground: #E8ECF5;
+  --primary-foreground: #081224;
+  --secondary: #16284B;
+  --secondary-foreground: #E8EEF9;
+  --muted: #13213B;
+  --muted-foreground: #98A9C6;
+  --accent: #182A4C;
+  --accent-foreground: #E8EEF9;
   --destructive: #EF4444;
-  --border: #1E2A4A;
-  --input: #1E2A4A;
+  --border: #1B2C50;
+  --input: #1B2C50;
   --ring: #5B8CFF;
 
   --chart-1: #5B8CFF;
@@ -113,13 +113,13 @@
   --chart-4: #34D399;
   --chart-5: #FBBF24;
 
-  --sidebar: #060C19;
-  --sidebar-foreground: #B7C2D6;
+  --sidebar: #060F21;
+  --sidebar-foreground: #C8D4E8;
   --sidebar-primary: #5B8CFF;
-  --sidebar-primary-foreground: #060C19;
-  --sidebar-accent: #101B35;
-  --sidebar-accent-foreground: #E8ECF5;
-  --sidebar-border: #141F33;
+  --sidebar-primary-foreground: #060F21;
+  --sidebar-accent: #101E39;
+  --sidebar-accent-foreground: #E8EEF9;
+  --sidebar-border: #16284B;
   --sidebar-ring: #5B8CFF;
 }
 
@@ -129,31 +129,78 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "cv11", "ss01";
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "ss01", "cv11";
   }
   html {
-    @apply font-sans;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading);
+    font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+  code, kbd, samp, pre, .font-mono {
+    font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 }
 
 @layer components {
   .dashboard-surface {
     background-image:
-      radial-gradient(60rem 30rem at 15% -10%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 60%),
-      radial-gradient(50rem 26rem at 100% 0%, color-mix(in oklab, var(--chart-2) 10%, transparent), transparent 55%);
+      radial-gradient(64rem 32rem at 8% -8%, rgba(47, 107, 255, 0.09), transparent 62%),
+      radial-gradient(50rem 28rem at 100% 0%, rgba(18, 184, 166, 0.07), transparent 58%),
+      linear-gradient(180deg, #F7F9FD 0%, #F2F6FC 100%);
   }
 
   .glass-panel {
-    background-color: color-mix(in oklab, var(--card) 82%, transparent);
-    backdrop-filter: blur(12px);
+    background-color: color-mix(in oklab, var(--card) 84%, transparent);
+    backdrop-filter: blur(16px);
+  }
+
+  .orvia-wordmark {
+    font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.04em;
+  }
+
+  .orvia-photo-card {
+    overflow: hidden;
+    border-radius: 1.25rem;
+    border: 1px solid color-mix(in oklab, var(--border) 86%, transparent);
+    background: var(--card);
+    box-shadow: 0 1px 2px rgba(10, 22, 48, 0.04), 0 16px 40px -32px rgba(10, 22, 48, 0.35);
+    transition:
+      transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 220ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .orvia-photo-card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in oklab, var(--primary) 36%, var(--border));
+      box-shadow: 0 2px 4px rgba(10, 22, 48, 0.05), 0 26px 52px -30px rgba(10, 22, 48, 0.42);
+    }
+  }
+
+  .orvia-grid-pattern {
+    background-image:
+      linear-gradient(to right, rgba(47, 107, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(47, 107, 255, 0.055) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 50% 20%, black 30%, transparent 78%);
+  }
+
+  .orvia-btn-primary {
+    background-image: linear-gradient(135deg, #2F6BFF 0%, #1E4FD8 100%);
+    box-shadow: 0 10px 24px -12px rgba(47, 107, 255, 0.75);
+  }
+  .orvia-btn-primary:hover {
+    background-image: linear-gradient(135deg, #3E7AFF 0%, #2357E2 100%);
   }
 }
 
 .recharts-default-tooltip {
-  border-radius: 0.75rem !important;
+  border-radius: 0.9rem !important;
   border: 1px solid var(--border) !important;
   background-color: var(--popover) !important;
   color: var(--popover-foreground) !important;

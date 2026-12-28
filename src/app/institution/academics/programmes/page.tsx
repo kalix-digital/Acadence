@@ -52,7 +52,7 @@ export default async function ProgrammesPage({
     <div className="space-y-5">
       <div>
         <AcademicsBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Programmes</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Programmes</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           A programme belongs to one department. The courses it requires are linked
           from the courses screen, so a shared course is never duplicated per

@@ -61,7 +61,7 @@ export default async function StudentTimetablePage({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">My timetable</h1>
+        <h1 className="text-2xl font-heading font-semibold tracking-[-0.025em]">My timetable</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Your published classes for{" "}
           {semester ? `${semester.sessionName} · ${semester.name}` : "this semester"}, taken from

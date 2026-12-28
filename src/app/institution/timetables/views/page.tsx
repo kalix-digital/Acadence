@@ -114,7 +114,7 @@ export default async function TimetableViewsPage({
     <div className="space-y-5">
       <div>
         <TimetablesBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Timetable views</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Timetable views</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Every view reads the same live version. Week and day filters narrow the grid without
           changing the timetable.

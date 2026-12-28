@@ -39,7 +39,7 @@ export default async function TimetableVersionsPage({
     <div className="space-y-5">
       <div>
         <TimetablesBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Version history</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Version history</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Published versions are immutable. A new publication supersedes the live version and
           keeps every earlier snapshot.

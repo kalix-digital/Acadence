@@ -58,7 +58,7 @@ export default async function GenerationRunPage({
         >
           <ArrowLeft className="size-3.5" /> Timetable generation
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-2xl font-heading font-semibold tracking-[-0.025em]">
           Generation run #{run.id.slice(0, 8)}
         </h1>
         <p className="text-sm text-muted-foreground">

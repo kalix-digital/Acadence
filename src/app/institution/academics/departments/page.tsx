@@ -57,7 +57,7 @@ export default async function DepartmentsPage({
     <div className="space-y-5">
       <div>
         <AcademicsBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Departments</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Departments</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Every department belongs to exactly one faculty. Faculty administrators
           manage their own departments; department administrators manage their own.

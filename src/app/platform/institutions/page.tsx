@@ -37,7 +37,7 @@ export default async function PlatformInstitutionsPage() {
           <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             Platform administration
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+          <h1 className="mt-1 text-2xl font-heading font-semibold tracking-[-0.025em]">
             Institutions
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">

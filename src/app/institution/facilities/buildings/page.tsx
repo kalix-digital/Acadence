@@ -57,7 +57,7 @@ export default async function BuildingsPage({
     <div className="space-y-5">
       <div>
         <FacilitiesBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Buildings</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Buildings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Buildings sit on a campus. If the institution has no campus yet, the first
           building creates a Main campus automatically.

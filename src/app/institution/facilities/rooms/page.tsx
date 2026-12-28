@@ -83,7 +83,7 @@ export default async function RoomsPage({
     <div className="space-y-5">
       <div>
         <FacilitiesBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Rooms</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Rooms</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Classrooms, lecture halls, laboratories, studios and seminar rooms share one
           list, using the same room types courses require.

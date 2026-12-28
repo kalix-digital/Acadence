@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const SECTIONS = [
   { href: "/institution/facilities", label: "Overview", key: "overview" },
@@ -15,7 +16,7 @@ export function FacilitiesBackLink() {
   return (
     <Link
       href="/institution/facilities"
-      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+      className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
     >
       <ArrowLeft className="size-3.5" /> Classrooms & facilities
     </Link>
@@ -24,18 +25,19 @@ export function FacilitiesBackLink() {
 
 export function FacilitiesNav({ current }: { current: string }) {
   return (
-    <nav className="flex flex-wrap items-center gap-1.5">
+    <nav className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/70 bg-card/70 p-2 backdrop-blur">
       {SECTIONS.map((section) => {
         const active = section.key === current;
         return (
           <Link
             key={section.key}
             href={section.href}
-            className={
+            className={cn(
+              "rounded-xl px-3 py-1.5 text-xs font-semibold transition-all",
               active
-                ? "rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
-                : "rounded-lg border border-border/70 px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-border hover:text-foreground"
-            }
+                ? "bg-gradient-to-br from-[#3270FF] to-[#1E4FD8] text-white shadow-[0_8px_18px_-10px_rgba(47,107,255,0.85)]"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
           >
             {section.label}
           </Link>

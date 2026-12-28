@@ -63,7 +63,7 @@ export default async function TimetableVersionPage({
       <div>
         <TimetablesBackLink />
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-heading font-semibold tracking-[-0.025em]">
             Version {version.version_no}
           </h1>
           <TimetableStatusBadge status={version.status} />

@@ -60,7 +60,7 @@ export default async function TimetablesPage({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Timetable management</h1>
+        <h1 className="text-2xl font-heading font-semibold tracking-[-0.025em]">Timetable management</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Drafts are working documents; publishing snapshots one into an immutable version.
           A new version supersedes the live one, which stays in history.

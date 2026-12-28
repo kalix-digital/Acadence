@@ -71,7 +71,7 @@ export default async function PlatformInstitutionPage({
           <ArrowLeft className="size-3.5" /> Institutions
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-heading font-semibold tracking-[-0.025em]">
             {institution.name}
           </h1>
           <InstitutionStatusBadge status={institution.status} />

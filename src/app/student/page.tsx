@@ -39,7 +39,7 @@ export default async function StudentDashboardPage() {
         <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
           {context.institution?.name}
         </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+        <h1 className="mt-1 text-2xl font-heading font-semibold tracking-[-0.025em]">
           Welcome, {context.user.name.split(" ")[0]}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

@@ -37,7 +37,7 @@ export default async function InstitutionDashboardPage() {
           <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             {institutionName} · {ROLE_LABELS[role]}
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Institutional overview</h1>
+          <h1 className="mt-1 text-2xl font-heading font-semibold tracking-[-0.025em]">Institutional overview</h1>
         </div>
         <Badge variant="outline" className="gap-1.5 border-chart-5/30 text-chart-5">
           <span className="size-1.5 rounded-full bg-chart-5" />

@@ -124,7 +124,7 @@ export default async function AcademicsOverviewPage({
         >
           <ArrowLeft className="size-3.5" /> Dashboard
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">
           Academic administration
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -160,7 +160,7 @@ export default async function AcademicsOverviewPage({
         ].map((stat) => (
           <div
             key={stat.label}
-            className="rounded-xl border border-border/70 bg-card/40 px-3.5 py-3"
+            className="rounded-2xl border border-border/70 bg-card/70 px-3.5 py-3"
           >
             <p className="text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground">
               {stat.label}
@@ -211,7 +211,7 @@ export default async function AcademicsOverviewPage({
             <Link
               key={section.entity}
               href={config.path}
-              className="group rounded-xl border border-border/70 bg-card/40 p-4 transition-colors hover:border-primary/40 hover:bg-card"
+              className="group rounded-2xl border border-border/70 bg-card/70 p-4 transition-colors hover:border-primary/40 hover:bg-card"
             >
               <div className="flex items-center gap-2">
                 <Icon className="size-4 text-primary" />

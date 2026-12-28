@@ -51,7 +51,7 @@ export default async function ProgrammeRequestsPage({
         <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
           Academics
         </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">Programme requests</h1>
+        <h1 className="mt-1 text-2xl font-heading font-semibold tracking-[-0.025em]">Programme requests</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Students requested programmes that are not on the list yet. Approving adds the
           programme to the institution and links it to the student.

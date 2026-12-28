@@ -54,7 +54,7 @@ export default async function InstitutionSettingsPage() {
           <ArrowLeft className="size-3.5" /> Dashboard
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-heading font-semibold tracking-[-0.025em]">
             Institution settings
           </h1>
           <InstitutionStatusBadge status={institution.status} />

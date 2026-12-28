@@ -53,7 +53,7 @@ export default async function FacultiesPage({
     <div className="space-y-5">
       <div>
         <AcademicsBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Faculties</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Faculties</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Faculties sit at institution level and may optionally belong to a campus.
           A faculty administrator only manages their own faculty.

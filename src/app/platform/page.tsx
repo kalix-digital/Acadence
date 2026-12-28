@@ -46,7 +46,7 @@ export default async function PlatformOverviewPage() {
           <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             Platform administration
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+          <h1 className="mt-1 text-2xl font-heading font-semibold tracking-[-0.025em]">
             Orvia platform
           </h1>
         </div>
@@ -68,7 +68,7 @@ export default async function PlatformOverviewPage() {
           return (
             <div
               key={stat.key}
-              className="rounded-xl bg-card p-4 ring-1 ring-foreground/10"
+              className="rounded-2xl bg-card p-4 shadow-[0_1px_2px_rgba(10,22,48,0.04),0_16px_40px_-36px_rgba(10,22,48,0.35)] ring-1 ring-foreground/8"
             >
               <div className="flex items-center justify-between">
                 <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
@@ -76,7 +76,7 @@ export default async function PlatformOverviewPage() {
                 </p>
                 <Icon className="size-4 text-primary" />
               </div>
-              <p className="mt-3 text-3xl font-semibold tracking-tight">
+              <p className="mt-3 text-3xl font-heading font-semibold tracking-[-0.025em]">
                 {summary[stat.key]}
               </p>
             </div>

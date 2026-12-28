@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Bell,
   ChevronRight,
@@ -31,6 +32,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { breadcrumbForPath } from "@/config/visuals";
 import type { ShellIdentity } from "@/components/layout/dashboard-shell";
 
 const notifications = [
@@ -51,14 +53,15 @@ function initials(name: string) {
 }
 
 export function Topbar({ identity }: { identity: ShellIdentity }) {
+  const pathname = usePathname();
   const variant = identity.variant ?? "institution";
   const homeHref = identity.homeHref ?? (variant === "platform" ? "/platform" : "/institution");
   const homeLabel =
     variant === "platform"
       ? "Platform home"
-      : identity.role === "student"
+      : identity.homeHref === "/student"
         ? "Student dashboard"
-        : identity.role === "lecturer"
+        : identity.homeHref === "/lecturer"
           ? "Lecturer dashboard"
           : identity.role === "staff"
             ? "Staff home"
@@ -66,6 +69,8 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
   const institutions = identity.institutions ?? [];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const crumbs = breadcrumbForPath(pathname).slice(0, 2);
+  const rootLabel = variant === "platform" ? "Orvia platform" : identity.institutionName;
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -80,14 +85,14 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
   }
 
   return (
-    <header className="glass-panel sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/70 px-4 lg:px-6">
+    <header className="glass-panel sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/70 px-4 lg:px-8">
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetTrigger asChild>
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation">
             <Menu />
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="w-72 bg-sidebar p-0">
+        <SheetContent side="left" className="w-72 border-sidebar-border bg-sidebar p-0">
           <SheetTitle className="sr-only">Orvia navigation</SheetTitle>
           <SidebarNav
             capabilities={identity.capabilities}
@@ -99,17 +104,28 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
         </SheetContent>
       </Sheet>
 
-      <nav aria-label="Breadcrumb" className="hidden items-center gap-1.5 text-sm md:flex">
+      <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-sm md:flex">
         <Link
           href={homeHref}
-          className="max-w-[16rem] truncate text-muted-foreground transition-colors hover:text-foreground"
+          className="max-w-[13rem] truncate font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          {variant === "platform" ? "Orvia platform" : identity.institutionName}
+          {rootLabel}
         </Link>
-        <ChevronRight className="size-3.5 text-muted-foreground/50" />
-        <span className="font-medium">
-          {variant === "platform" ? "Overview" : "Dashboard"}
-        </span>
+        {crumbs.map((crumb, index) => (
+          <span key={crumb.href} className="flex min-w-0 items-center gap-1.5">
+            <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/45" />
+            {index === crumbs.length - 1 ? (
+              <span className="truncate font-semibold text-foreground">{crumb.label}</span>
+            ) : (
+              <Link
+                href={crumb.href}
+                className="truncate text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {crumb.label}
+              </Link>
+            )}
+          </span>
+        ))}
       </nav>
 
       {variant === "institution" && institutions.length > 1 && (
@@ -119,30 +135,30 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
         />
       )}
 
-      <div className="relative ml-auto w-full max-w-sm">
+      <div className="relative ml-auto hidden w-full max-w-xs sm:block lg:max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="search"
           placeholder="Search courses, lecturers, rooms…"
           aria-label="Search Orvia"
-          className="h-9 rounded-xl border-border/80 bg-card/70 pl-9 pr-14"
+          className="h-10 rounded-2xl border-border/70 bg-card/80 pl-9 pr-14 shadow-[0_1px_2px_rgba(10,22,48,0.04)]"
         />
-        <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[0.65rem] text-muted-foreground sm:block">
+        <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[0.6rem] text-muted-foreground sm:block">
           ⌘K
         </kbd>
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="ml-auto flex items-center gap-1 sm:ml-0">
         <ThemeToggle />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
+            <Button variant="ghost" size="icon" className="relative rounded-full" aria-label="Notifications">
               <Bell />
-              <span className="absolute right-2 top-2 size-1.5 rounded-full bg-destructive ring-2 ring-background" />
+              <span className="absolute right-2.5 top-2.5 size-1.5 rounded-full bg-[#FF5A5F] ring-2 ring-background" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-72">
+          <DropdownMenuContent align="end" className="w-72 rounded-2xl">
             <DropdownMenuLabel className="flex items-center justify-between">
               Notifications
               <Badge variant="secondary">{notifications.length} new</Badge>
@@ -168,23 +184,23 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="ml-1 flex items-center gap-2 rounded-xl p-1 pr-2 transition-colors hover:bg-accent"
+              className="ml-1 flex items-center gap-2 rounded-2xl p-1 pr-2 transition-colors hover:bg-accent"
               aria-label="Account menu"
             >
               <Avatar className="size-8 ring-1 ring-border">
-                <AvatarFallback className="bg-primary/15 text-[0.7rem] font-medium text-primary">
+                <AvatarFallback className="bg-primary/12 text-[0.7rem] font-semibold text-primary">
                   {initials(identity.user.name)}
                 </AvatarFallback>
               </Avatar>
               <span className="hidden text-left leading-tight xl:block">
-                <span className="block text-xs font-medium">{identity.user.name}</span>
+                <span className="block text-xs font-semibold">{identity.user.name}</span>
                 <span className="block text-[0.65rem] text-muted-foreground">
                   {identity.roleLabel}
                 </span>
               </span>
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuContent align="end" className="w-56 rounded-2xl">
             <DropdownMenuLabel>
               <span className="block text-sm">{identity.user.name}</span>
               <span className="block truncate text-xs font-normal text-muted-foreground">

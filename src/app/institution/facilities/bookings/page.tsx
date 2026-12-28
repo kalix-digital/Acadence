@@ -72,7 +72,7 @@ export default async function BookingsPage({
     <div className="space-y-5">
       <div>
         <FacilitiesBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Room bookings</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Room bookings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Bookings are confirmed immediately. The database refuses a slot that overlaps a
           confirmed booking, exceeds the room&apos;s capacity, falls outside the semester

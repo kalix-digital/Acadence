@@ -57,7 +57,7 @@ export default async function CampusesPage({
     <div className="space-y-5">
       <div>
         <AcademicsBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Campuses</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Campuses</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Optional sites. A faculty may belong to one campus, but single-site
           institutions can skip campuses entirely.

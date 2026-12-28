@@ -26,7 +26,7 @@ export default async function NewInstitutionPage() {
         >
           <ArrowLeft className="size-3.5" /> Institutions
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">
           Provision an institution
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

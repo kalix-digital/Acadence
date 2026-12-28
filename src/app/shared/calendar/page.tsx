@@ -151,7 +151,7 @@ export default async function SharedCalendarPage({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Academic calendar</h1>
+        <h1 className="text-2xl font-heading font-semibold tracking-[-0.025em]">Academic calendar</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Session dates, holidays, deadlines and examination weeks for{" "}
           {context.institution?.name ?? "your institution"}. Times in your feed follow{" "}

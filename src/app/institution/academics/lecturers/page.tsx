@@ -63,7 +63,7 @@ export default async function LecturersPage({
     <div className="space-y-5">
       <div>
         <AcademicsBackLink />
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Lecturers</h1>
+        <h1 className="mt-2 text-2xl font-heading font-semibold tracking-[-0.025em]">Lecturers</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Teaching staff belong to a department. Like students, a lecturer is
           recorded before an account is linked.

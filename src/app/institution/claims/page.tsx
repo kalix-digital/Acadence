@@ -57,7 +57,7 @@ export default async function InstitutionClaimsPage({
         <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
           People
         </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">Sign-up claims</h1>
+        <h1 className="mt-1 text-2xl font-heading font-semibold tracking-[-0.025em]">Sign-up claims</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Staff and students who signed up with an identifier. Teaching staff claims must
           match the lecturer roster; non-teaching staff and student claims are reviewed

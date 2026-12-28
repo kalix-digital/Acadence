@@ -59,7 +59,7 @@ export default async function GeneratePage({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Timetable generation</h1>
+        <h1 className="text-2xl font-heading font-semibold tracking-[-0.025em]">Timetable generation</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Generate a draft from the semester&apos;s offerings, rooms, availability and fixed
           entries. Hard constraints are never broken; an offering that cannot be placed is
