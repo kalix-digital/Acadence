@@ -1032,8 +1032,8 @@ All site photography lives in `public/images/orvia/`. Each file is a real-lookin
 | `lecture-hall.jpg` | Full modern tiered lecture theatre in session | Timetables, facilities, timetable covers |
 | `study-library.jpg` | Students studying with laptops in a bright library | Academics, courses, programmes, AI learning |
 | `lecturer-teaching.jpg` | Lecturer teaching at the board in a modern classroom | Lecturer portal, workload, scheduling covers |
-| `campus-quad.jpg` | Green campus quad and buildings at golden hour | Calendar, institution/platform overview |
-| `registration-desk.jpg` | Students arriving at a bright campus welcome desk | Get started, registration, onboarding |
+| `campus-quad.jpg` | Green campus lawn and a modern teaching building in clear daylight | Calendar, institution/platform overview |
+| `registration-desk.jpg` | Four students walking and talking together on campus in warm daylight | Get started, registration, onboarding |
 | `empty-classroom.jpg` | Wide crop of a modern lecture theatre with large windows | Rooms, buildings, availability |
 | `portrait-student.jpg` | Close crop of two smiling students with notebooks | Student profile |
 | `campus-gate.jpg` | Centred crop of the columned university hall and steps | Settings, platform institutions, access denied |

@@ -69,7 +69,10 @@ export function Topbar({ identity }: { identity: ShellIdentity }) {
   const institutions = identity.institutions ?? [];
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const crumbs = breadcrumbForPath(pathname).slice(0, 2);
+  const trail = breadcrumbForPath(pathname);
+  // The root link already names the section (institution, portal or platform),
+  // so drop the duplicate first crumb and keep every step after it.
+  const crumbs = trail.length > 1 ? trail.slice(1) : trail;
   const rootLabel = variant === "platform" ? "Orvia platform" : identity.institutionName;
 
   async function handleSignOut() {
