@@ -169,14 +169,14 @@ export function InstitutionProfileForm({
                 id="logoFile"
                 name="logoFile"
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                accept="image/png,image/jpeg,image/webp"
                 onChange={handleLogoChange}
                 aria-invalid={Boolean(errors.logoUrl)}
                 className="h-9 file:mr-2 file:rounded-md file:border-0 file:bg-muted file:px-2 file:py-1 file:text-xs"
               />
               <p className="text-xs text-muted-foreground">
-                PNG, JPG, WebP or SVG, up to 2 MB. Shown beside your institution
-                on the choose-institution page.
+                PNG, JPG or WebP, up to 2 MB. Shown beside your institution on
+                the choose-institution page.
               </p>
               <ErrorText message={errors.logoUrl} />
             </div>

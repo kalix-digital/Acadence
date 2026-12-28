@@ -15,7 +15,6 @@ const LOGO_TYPES: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
   "image/webp": "webp",
-  "image/svg+xml": "svg",
 };
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
@@ -26,30 +25,29 @@ async function uploadLogo(
 ): Promise<{ url: string } | { error: string }> {
   const extension = LOGO_TYPES[file.type];
   if (!extension) {
-    return { error: "Upload a PNG, JPG, WebP or SVG image." };
+    return { error: "Upload a PNG, JPG or WebP image." };
   }
   if (file.size > MAX_LOGO_BYTES) {
     return { error: "The logo must be 2 MB or smaller." };
   }
 
   const admin = createAdminClient();
-  const { data: bucket, error: bucketError } = await admin.storage.getBucket(LOGO_BUCKET);
+  const { error: bucketError } = await admin.storage.getBucket(LOGO_BUCKET);
+  const bucketOptions = {
+    public: true,
+    fileSizeLimit: MAX_LOGO_BYTES,
+    allowedMimeTypes: Object.keys(LOGO_TYPES),
+  };
   if (bucketError) {
-    const { error: createError } = await admin.storage.createBucket(LOGO_BUCKET, {
-      public: true,
-      fileSizeLimit: MAX_LOGO_BYTES,
-      allowedMimeTypes: Object.keys(LOGO_TYPES),
-    });
+    const { error: createError } = await admin.storage.createBucket(LOGO_BUCKET, bucketOptions);
     if (createError) {
       console.error("[settings] logo bucket setup failed", createError.message);
       return { error: "The logo could not be uploaded. Try again." };
     }
-  } else if (!bucket?.public) {
-    await admin.storage.updateBucket(LOGO_BUCKET, {
-      public: true,
-      fileSizeLimit: MAX_LOGO_BYTES,
-      allowedMimeTypes: Object.keys(LOGO_TYPES),
-    });
+  } else {
+    // Keep the bucket rules current, so types removed from the allowlist (such
+    // as SVG) are refused at the storage layer too.
+    await admin.storage.updateBucket(LOGO_BUCKET, bucketOptions);
   }
 
   const path = `${institutionId}/logo-${Date.now()}.${extension}`;
