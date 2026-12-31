@@ -214,6 +214,7 @@ export async function proxy(request: NextRequest) {
       pathname.startsWith("/sign-up/") ||
       pathname === "/forgot-password" ||
       pathname === "/reset-password" ||
+      pathname === "/get-started" ||
       pathname.startsWith("/auth") ||
       pathname === "/register-institution";
     if (!isPublicAuth) {
